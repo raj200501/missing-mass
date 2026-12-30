@@ -132,8 +132,8 @@ the realised numbers inside the 95% prediction interval (CISI: 1.6 against
   on average on the synthetic replay with four passes and by 31 points on the
   public collection. Only different kinds of pass widen the universe.
 - **Coverage.** The 95% intervals of the default cover in 78% of simulated
-  cases over the whole grid, and in 23% under Zipf discoverability, where the
-  default overestimates `N` by half.
+  cases over the 60 scenarios with at least three passes, and in 23% under
+  Zipf discoverability, where the default overestimates `N` by half.
 - **Correlated passes.** At a latent correlation of 0.6 in the simulation the
   bias of `N` is -7% for the default (coverage 82%) and -41% for Chao2.
 - **Stopping on real passes.** On the public collection the corrected recall
@@ -148,11 +148,13 @@ the realised numbers inside the 95% prediction interval (CISI: 1.6 against
 
 The estimators come from the statistics of closed populations sampled
 repeatedly. The bibliographic records of four classic papers give their
-subjects as: Good (1953), population parameters estimated from the
-frequencies of classes in a sample; Good and Toulmin (1956), the number of
-new classes when a sample is increased; Chao (1987), population size from
-capture-recapture data with unequal capture probabilities; Fienberg (1972),
-the multiple-recapture census as an incomplete `2^k` contingency table.
+subjects as: Good (1953), the population frequencies of species and the
+estimation of population parameters; Good and Toulmin (1956), the number of
+new species, and the increase in population coverage, when a sample is
+increased; Chao (1987), estimating the population size for
+capture-recapture data with unequal catchability; Fienberg (1972), the
+multiple recapture census for closed populations and incomplete `2^k`
+contingency tables.
 
 Orlitsky, Suresh and Wu (2015) state that the estimator of Good and Toulmin
 predicts the yield of a further sample no larger than the one observed, and
