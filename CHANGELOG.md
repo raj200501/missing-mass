@@ -34,9 +34,9 @@ All notable changes to this project are documented here. The format follows
   environment.
 - Closed-world simulator with unequal discoverability, dependence between
   runs and noisy names.
-- Command line: `estimate`, `diagnose`, `forecast`, `stop`, `resolve`,
-  `simulate`, `bench`. Python API: `estimate`, `forecast`, `should_stop`,
-  `diagnose`.
+- Command line: `estimate`, `diagnose`, `forecast`, `report`, `stop`,
+  `resolve`, `simulate`, `bench`. Python API: `estimate`, `estimate_all`,
+  `forecast`, `should_stop`, `diagnose`.
 - Benchmarks with committed results: a simulation study and a retrieval replay
   (`missing-mass bench`).
 - A second replay on a public test collection with human relevance judgements
@@ -54,6 +54,35 @@ All notable changes to this project are documented here. The format follows
   clean virtual environment.
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
+- `missing-mass report`: a static HTML report in one file (no script, no
+  external resource) with the species-accumulation curve, the estimate and
+  its interval, the yield forecast and the tables behind them.
+- Simulation study: the stopping block has four worlds with correlated
+  passes (in pairs and across all passes). The corrected recall rule with the
+  default estimator made no false stop in them and rarely stopped; Chao2
+  stops falsely in 12% to 22% of the sequences even with the correction.
+- `missing-mass bench sim --jobs N`: the simulation study in `N` worker
+  processes with identical results for any `N` (one random stream per task);
+  1024 s with one process, 349 s with four on the machine of the committed
+  run, measured before the stopping block grew.
+- `docs/THEORY.md`: the formulas behind every estimator, interval, forecast
+  and stopping rule as they are implemented, with their derivations and the
+  function that computes each; a test checks that the functions it names
+  exist.
+- An exact upper limit for the case that one run returned every entity found
+  (`containment_upper_limit`). Chapman and the log-linear models put the
+  estimate at the observed count with a variance of zero there; the interval
+  now ends at the largest universe that is still compatible with that run
+  containing everything the other runs found, for every estimator, the
+  bootstrap and the stopping rules. Found on the public replay, fixed starting
+  from failing tests (`tests/test_containment.py`).
+
+### Fixed
+
+Defects found in earlier commits of this repository by probing the commands
+and the Python API with the inputs a caller could plausibly pass. Each fix
+started from a failing test.
+
 - `report -o` and `resolve --output` refuse to write over one of their input
   files; `--threshold` above 1 and `--bootstrap` between 1 and 19 are refused
   with a message that names the option.
@@ -79,25 +108,3 @@ All notable changes to this project are documented here. The format follows
   must be finite non-negative numbers, as in the file loader (an infinite
   cost used to be accepted, a string gave an unrelated error); pooling works
   for runs whose ids are not strings.
-- `missing-mass report`: a static HTML report in one file (no script, no
-  external resource) with the species-accumulation curve, the estimate and
-  its interval, the yield forecast and the tables behind them.
-- Simulation study: the stopping block has four worlds with correlated
-  passes (in pairs and across all passes). The corrected recall rule with the
-  default estimator made no false stop in them and rarely stopped; Chao2
-  stops falsely in 12% to 22% of the sequences even with the correction.
-- `missing-mass bench sim --jobs N`: the simulation study in `N` worker
-  processes with identical results for any `N` (one random stream per task);
-  1024 s with one process, 349 s with four on the machine of the committed
-  run, measured before the stopping block grew.
-- `docs/THEORY.md`: the formulas behind every estimator, interval, forecast
-  and stopping rule as they are implemented, with their derivations and the
-  function that computes each; a test checks that the functions it names
-  exist.
-- An exact upper limit for the case that one run returned every entity found
-  (`containment_upper_limit`). Chapman and the log-linear models put the
-  estimate at the observed count with a variance of zero there; the interval
-  now ends at the largest universe that is still compatible with that run
-  containing everything the other runs found, for every estimator, the
-  bootstrap and the stopping rules. Found on the public replay, fixed starting
-  from failing tests (`tests/test_containment.py`).
