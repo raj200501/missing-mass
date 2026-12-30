@@ -273,6 +273,18 @@ def test_option_values_outside_their_range_are_refused(
         ),
         (["estimate", *paths, "--bootstrap", "-3"], "--bootstrap takes 0"),
         (["estimate", *paths, "--bootstrap", "5"], "--bootstrap takes 0"),
+        (
+            ["estimate", *paths, "--bootstrap", "30", "--seed", "-4"],
+            "--seed must be a non-negative integer, got -4",
+        ),
+        (
+            ["simulate", "--output-dir", str(tmp_path / "w"), "--seed", "-1"],
+            "--seed must be a non-negative integer, got -1",
+        ),
+        (
+            ["bench", "sim", "--smoke", "--out", str(tmp_path / "b"), "--seed", "-2"],
+            "--seed must be a non-negative integer, got -2",
+        ),
     ]
     for arguments, message in cases:
         assert main(arguments) == 2, arguments
@@ -280,6 +292,8 @@ def test_option_values_outside_their_range_are_refused(
         assert message in err, arguments
         assert len(err.strip().splitlines()) == 1, arguments
     assert not (tmp_path / "r.html").exists()
+    assert not (tmp_path / "w").exists()
+    assert not (tmp_path / "b").exists()
     # The ends of the ranges are accepted.
     assert main(["estimate", *paths, "--threshold", "1"]) == 0
     assert main(["estimate", *paths, "--bootstrap", "0"]) == 0

@@ -84,8 +84,8 @@ and the Python API with the inputs a caller could plausibly pass. Each fix
 started from a failing test.
 
 - `report -o` and `resolve --output` refuse to write over one of their input
-  files; `--threshold` above 1 and `--bootstrap` between 1 and 19 are refused
-  with a message that names the option.
+  files; `--threshold` above 1, `--bootstrap` between 1 and 19 and a negative
+  `--seed` are refused with a message that names the option.
 - `CaptureHistory.select_runs`, `prefix` and `pool` check run positions: a
   negative position counts from the end and is recognised as the run it names
   (pooling positions `0` and `-k` used to count that run twice), a position

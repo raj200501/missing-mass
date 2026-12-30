@@ -962,6 +962,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        seed = getattr(args, "seed", None)
+        if seed is not None and seed < 0:
+            raise ValueError(f"--seed must be a non-negative integer, got {seed}")
         return int(args.func(args))
     except MissingMassError as exc:
         if getattr(args, "json", False):
