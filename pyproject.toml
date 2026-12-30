@@ -32,6 +32,8 @@ missing-mass = "missing_mass.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/raj200501/missing-mass"
+Documentation = "https://github.com/raj200501/missing-mass/tree/main/docs"
+Changelog = "https://github.com/raj200501/missing-mass/blob/main/CHANGELOG.md"
 Issues = "https://github.com/raj200501/missing-mass/issues"
 
 [tool.hatch.build.targets.wheel]
