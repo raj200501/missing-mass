@@ -683,6 +683,11 @@ full run.
   with status 2 and names the first problem with its file and line, and the
   two options that decide how the files are read. Empty runs with nothing
   malformed remain a valid input.
+* `simulate` refuses a world it cannot draw. The world is held in memory,
+  about 200 bytes per entity and run, and `--entities 100000000` ended with
+  the process killed by the operating system, which reports nothing about
+  the cause. `--entities` times `--runs` is limited to 10,000,000 (about
+  2 GB); the message names both options.
 * Option values are checked where a slip is likely. `--threshold` is a
   similarity between 0 and 1; the Python API reads a larger value as "no
   fuzzy merging", but on the command line `--threshold 90` is far more likely

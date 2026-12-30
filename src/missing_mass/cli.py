@@ -607,9 +607,20 @@ def _refuse_stale_runs(directory: str, names: Sequence[str]) -> None:
         )
 
 
+#: ``simulate`` draws the whole world in memory, about 200 bytes per entity and
+#: run.  Beyond this many entity-run pairs it refuses instead of trying.
+_MAX_SIMULATED_PAIRS = 10_000_000
+
+
 def _cmd_simulate(args: argparse.Namespace) -> int:
     from missing_mass.simulate import WorldConfig, simulate_world
 
+    if args.entities > 0 and args.runs > 0 and args.entities * args.runs > _MAX_SIMULATED_PAIRS:
+        raise ValueError(
+            f"--entities {args.entities} times --runs {args.runs} is more than the "
+            f"{_MAX_SIMULATED_PAIRS} entity-run pairs this command draws in memory "
+            "(about 200 bytes each); simulate a smaller world"
+        )
     _refuse_stale_runs(
         args.output_dir, [f"{args.prefix}{t}.jsonl" for t in range(1, args.runs + 1)]
     )

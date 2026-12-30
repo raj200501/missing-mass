@@ -300,6 +300,31 @@ def test_option_values_outside_their_range_are_refused(
     assert main(["estimate", *paths, "--bootstrap", "20", "--method", "chapman"]) == 0
 
 
+def test_simulate_refuses_a_world_that_cannot_be_drawn_in_memory(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # The world is drawn in memory, about 200 bytes per entity and run: one
+    # zero too many in --entities used to end with the process killed.
+    target = tmp_path / "world"
+    for sizes in (
+        ["--entities", "100000000"],
+        ["--entities", "10000001", "--runs", "1"],
+        ["--entities", "3", "--runs", "4000000"],
+    ):
+        assert main(["simulate", "--output-dir", str(target), *sizes]) == 2, sizes
+        err = capsys.readouterr().err
+        assert "--entities" in err, sizes
+        assert "--runs" in err, sizes
+        assert "10000000" in err, sizes
+        assert not target.exists(), sizes
+    assert main(["simulate", "--output-dir", str(target), "--entities", "50", "--runs", "2"]) == 0
+    assert sorted(path.name for path in target.iterdir()) == [
+        "run1.jsonl",
+        "run2.jsonl",
+        "truth.json",
+    ]
+
+
 def test_simulate_does_not_leave_runs_of_another_world_in_the_directory(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

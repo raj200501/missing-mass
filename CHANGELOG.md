@@ -108,6 +108,9 @@ started from a failing test.
   does not fit the files) is reported as such, with the file and line of the
   first problem. The commands used to answer "no runs were given", "nothing
   to diagnose" or, for `stop` and `resolve`, a result for zero runs.
+- `simulate` refuses a world of more than 10,000,000 entity-run pairs, which
+  it cannot draw in memory, and names the two options. One zero too many in
+  `--entities` used to end with the process killed for lack of memory.
 - A reader that stops early (`missing-mass ... | head`) is no longer reported
   as bad input: no "Broken pipe" message, exit status 141 instead of 2.
 - `should_stop` refuses an unknown estimator name. The rule reads an

@@ -485,7 +485,9 @@ Writes `<prefix><t>.jsonl` for every run (per-run layout) and `truth.json`:
 The same object is printed with `--json`. Files of an earlier invocation with
 the same names are replaced; if the directory holds any other `.jsonl` file
 the command exits with status 2 and writes nothing, because a glob over the
-directory would read the runs of two worlds as one set.
+directory would read the runs of two worlds as one set. The world is drawn in
+memory, about 200 bytes per entity and run, so `--entities` times `--runs` is
+limited to 10,000,000; a larger world is refused with status 2.
 
 ### `bench`
 
