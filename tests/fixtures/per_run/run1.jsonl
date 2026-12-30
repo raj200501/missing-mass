@@ -1,0 +1,5 @@
+{"run_cost": 1.5}
+{"id": "c-001", "name": "Northwind Robotics", "url": "https://northwind-robotics.example", "location": "Austin, TX"}
+{"name": "Bluebird Logistics", "url": "bluebird-logistics.example", "count": 3}
+{"name": "Cedar Analytics", "domain": "cedar-analytics.example"}
+{"id": 42, "name": "Harbor Foods"}

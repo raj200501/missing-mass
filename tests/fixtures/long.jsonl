@@ -1,0 +1,7 @@
+{"run": "alpha", "run_cost": 0.75}
+{"run": "alpha", "name": "Northwind Robotics", "url": "northwind-robotics.example"}
+{"run": "beta", "name": "Bluebird Logistics", "url": "bluebird-logistics.example", "run_cost": 1.25}
+{"run": "alpha", "name": "Cedar Analytics", "url": "cedar-analytics.example", "count": 2}
+{"run": "beta", "name": "Northwind Robotics", "url": "northwind-robotics.example"}
+{"run": "gamma", "run_cost": 0.5}
+{"run": 4, "id": "c-009", "name": "Juniper Books"}

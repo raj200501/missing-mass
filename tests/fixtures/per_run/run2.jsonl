@@ -1,0 +1,4 @@
+{"name": "Northwind Robotics Inc.", "url": "http://www.northwind-robotics.example/about", "run_cost": 2}
+{"name": "Cedar Analytics", "url": "cedar-analytics.example", "count": 2, "source": "ignored field"}
+
+{"name": "Juniper Books", "url": "juniper-books.example", "location": "Portland, OR"}

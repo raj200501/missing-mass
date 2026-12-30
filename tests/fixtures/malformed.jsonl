@@ -1,0 +1,12 @@
+{"name": "Northwind Robotics", "url": "northwind-robotics.example", "run_cost": 1.0}
+{"name": "Broken Brackets", "url": 
+["a", "list", "not", "an", "object"]
+{"location": "Austin, TX"}
+{"name": "Bluebird Logistics", "count": 0}
+{"name": "Cedar Analytics", "count": "three"}
+{"name": "Harbor Foods", "run_cost": -2}
+
+{"name": "Juniper Books", "run_cost": 4.0}
+{"name": "   ", "url": ""}
+{"name": "Maple Street Cafe", "count": 2}
+42

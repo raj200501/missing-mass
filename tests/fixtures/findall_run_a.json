@@ -1,0 +1,131 @@
+{
+  "run": {
+    "findall_id": "findall_a1b2c3d4e5f60001",
+    "status": {
+      "status": "completed",
+      "is_active": false,
+      "metrics": {
+        "generated_candidates_count": 6,
+        "matched_candidates_count": 4
+      },
+      "termination_reason": "candidates_exhausted"
+    },
+    "generator": "base",
+    "metadata": {
+      "cost": 2.5,
+      "label": "recorded fixture"
+    },
+    "created_at": "2025-09-10T21:02:08.626446Z",
+    "modified_at": "2025-09-10T21:09:41.127376Z"
+  },
+  "candidates": [
+    {
+      "candidate_id": "candidate_0a01",
+      "name": "Northwind Robotics",
+      "url": "northwind-robotics.example",
+      "match_status": "matched",
+      "description": "Warehouse robots.",
+      "output": {
+        "builds_warehouse_robots": {
+          "value": "yes",
+          "type": "match_condition",
+          "is_matched": true
+        }
+      },
+      "basis": [
+        {
+          "field": "builds_warehouse_robots",
+          "citations": [
+            {
+              "title": "Northwind Robotics - products",
+              "url": "https://northwind-robotics.example/products",
+              "excerpts": [
+                "Autonomous carts for warehouse aisles."
+              ]
+            }
+          ],
+          "reasoning": "The product page describes warehouse automation hardware.",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "candidate_id": "candidate_0a02",
+      "name": "Bluebird Automation",
+      "url": "https://www.bluebird-automation.example",
+      "match_status": "matched",
+      "output": {
+        "builds_warehouse_robots": {
+          "value": "yes",
+          "type": "match_condition",
+          "is_matched": true
+        }
+      },
+      "basis": [
+        {
+          "field": "builds_warehouse_robots",
+          "citations": [
+            {
+              "title": "Bluebird Automation - products",
+              "url": "https://www.bluebird-automation.example/products",
+              "excerpts": [
+                "Autonomous carts for warehouse aisles."
+              ]
+            }
+          ],
+          "reasoning": "The product page describes warehouse automation hardware.",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "candidate_id": "candidate_0a03",
+      "name": "Cedar Machines",
+      "url": "cedar-machines.example",
+      "match_status": "matched"
+    },
+    {
+      "candidate_id": "candidate_0a04",
+      "name": "Harbor Mechatronics",
+      "url": "https://harbor-mechatronics.example/",
+      "match_status": "matched",
+      "description": "Sorting arms."
+    },
+    {
+      "candidate_id": "candidate_0a05",
+      "name": "Juniper Software",
+      "url": "juniper-software.example",
+      "match_status": "unmatched",
+      "output": {
+        "builds_warehouse_robots": {
+          "value": "no",
+          "type": "match_condition",
+          "is_matched": false
+        }
+      },
+      "basis": [
+        {
+          "field": "builds_warehouse_robots",
+          "citations": [
+            {
+              "title": "Juniper Software - products",
+              "url": "https://juniper-software.example/products",
+              "excerpts": [
+                "Autonomous carts for warehouse aisles."
+              ]
+            }
+          ],
+          "reasoning": "The product page describes software only.",
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "candidate_id": "candidate_0a06",
+      "name": "Kestrel Holdings",
+      "url": "kestrel-holdings.example",
+      "match_status": "discarded"
+    }
+  ],
+  "last_event_id": "evt_0001_0042"
+}

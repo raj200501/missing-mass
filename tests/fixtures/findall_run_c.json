@@ -1,0 +1,87 @@
+{
+  "run": {
+    "findall_id": "findall_a1b2c3d4e5f60003",
+    "status": {
+      "status": "completed",
+      "is_active": false,
+      "metrics": {
+        "generated_candidates_count": 7,
+        "matched_candidates_count": 5
+      },
+      "termination_reason": "candidates_exhausted"
+    },
+    "generator": "base",
+    "metadata": {},
+    "created_at": "2025-09-10T21:02:08.626446Z",
+    "modified_at": "2025-09-10T21:09:41.127376Z"
+  },
+  "candidates": [
+    {
+      "candidate_id": "candidate_0c01",
+      "name": "Bluebird Automation",
+      "url": "bluebird-automation.example",
+      "match_status": "matched"
+    },
+    {
+      "candidate_id": "candidate_0c02",
+      "name": "Harbor Mechatronics",
+      "url": "harbor-mechatronics.example",
+      "match_status": "matched",
+      "output": {
+        "builds_warehouse_robots": {
+          "value": "yes",
+          "type": "match_condition",
+          "is_matched": true
+        }
+      },
+      "basis": [
+        {
+          "field": "builds_warehouse_robots",
+          "citations": [
+            {
+              "title": "Harbor Mechatronics - products",
+              "url": "https://harbor-mechatronics.example/products",
+              "excerpts": [
+                "Autonomous carts for warehouse aisles."
+              ]
+            }
+          ],
+          "reasoning": "The product page describes warehouse automation hardware.",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "candidate_id": "candidate_0c03",
+      "name": "Lakeside Conveyors",
+      "url": "http://lakeside-conveyors.example",
+      "match_status": "matched"
+    },
+    {
+      "candidate_id": "candidate_0c04",
+      "name": "Orchard Robotics",
+      "url": "orchard-robotics.example",
+      "match_status": "matched",
+      "description": "Picking robots."
+    },
+    {
+      "candidate_id": "candidate_0c05",
+      "name": "Northwind Robotics",
+      "url": "northwind-robotics.example",
+      "match_status": "matched"
+    },
+    {
+      "candidate_id": "candidate_0c06",
+      "name": "Kestrel Holdings",
+      "url": "kestrel-holdings.example",
+      "match_status": "discarded"
+    },
+    {
+      "candidate_id": "candidate_0c07",
+      "name": "Pinecrest Tooling",
+      "url": "pinecrest-tooling.example",
+      "match_status": "unmatched"
+    }
+  ],
+  "last_event_id": "evt_0003_0042"
+}

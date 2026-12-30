@@ -1,0 +1,115 @@
+{"run_cost": 2.5}
+{"name": "Riverbend Textiles", "url": "https://riverbend-textiles.example", "location": "Paris"}
+{"name": "Hollis Freight", "location": "Cairo"}
+{"name": "cedar travel", "url": "https://cedar-travel.example", "location": "Osaka"}
+{"name": "Greenfield Textiles", "url": "https://greenfield-textiles.example", "location": "Mumbai"}
+{"name": "Hawthorne Energy", "url": "https://hawthorne-energy.example", "location": "London"}
+{"name": "Thornbury Gardens", "url": "https://thornbury-gardens.example", "location": "Mexico City"}
+{"name": "Birchwood Software", "location": "Manila"}
+{"name": "Greenfield Energy", "url": "https://greenfield-energy.example", "location": "Shanghai"}
+{"name": "Valemont Bakery", "url": "https://valemont-bakery.example", "location": "Manila"}
+{"name": "Silverline Design", "url": "https://silverline-design.example", "location": "Manila"}
+{"name": "Sunridge Media", "url": "https://sunridge-media.example", "location": "Rio de Janeiro"}
+{"name": "Oakfield Design", "url": "https://oakfield-design.example", "location": "Rio de Janeiro"}
+{"name": "Harbor Studios", "location": "Los Angeles"}
+{"name": "PARKSIDE HOSPITALITY", "url": "https://parkside-hospitality.example", "location": "Sao Paulo"}
+{"name": "Oakfield Books", "url": "https://oakfield-books.example", "location": "Nagoya"}
+{"name": "Fairhaven Ceramics", "location": "Nairobi"}
+{"name": "Glenview Furniture", "url": "https://glenview-furniture.example", "location": "Nagoya"}
+{"name": "Eastbrook Consulting", "url": "https://eastbrook-consulting.example", "location": "Madrid"}
+{"name": "Amberley Furniture", "location": "Nairobi"}
+{"name": "Clearview Outfitters", "location": "Karachi"}
+{"name": "Hollis Holdings", "location": "Berlin"}
+{"name": "Meadow Furniture", "location": "Delhi"}
+{"name": "Ashford Engineering", "url": "https://ashford-engineering.example", "location": "Osaka"}
+{"name": "Dunmore Publishing", "url": "https://dunmore-publishing.example", "location": "Jakarta"}
+{"name": "Elmhuist Furniture", "location": "Sao Paulo"}
+{"name": "Harbor Cycles LLC", "url": "https://harbor-cycles.example", "location": "Lima"}
+{"name": "Maple Aviation Ltd", "location": "Toronto"}
+{"name": "Hollis Instruments", "url": "https://hollis-instruments.example", "location": "Toronto"}
+{"name": "Thornbury Brewing", "url": "https://thornbury-brewing.example", "location": "Karachi"}
+{"name": "Coldstream Hospitality", "url": "https://coldstream-hospitality.example", "location": "Toronto"}
+{"name": "Clearview Textiles", "url": "https://clearview-textiles.example", "location": "Paris"}
+{"name": "Fairhaven Publishing", "url": "https://fairhaven-publishing.example", "location": "Rio de Janeiro"}
+{"name": "COLDSTREAM TOOLS", "location": "Paris"}
+{"name": "Hollis Shipping", "url": "https://hollis-shipping.example", "location": "Jakarta"}
+{"name": "Riverbend Aviation", "url": "https://riverbend-aviation.example", "location": "Lima"}
+{"name": "brightwater publishing", "url": "https://brightwater-publishing.example", "location": "Cairo"}
+{"name": "Westgate Energy", "url": "https://westgate-energy.example", "location": "Mumbai"}
+{"name": "Zephyr Software", "url": "https://zephyr-software.example", "location": "Bangkok"}
+{"name": "Bayview Works", "url": "https://bayview-works.example", "location": "Mumbai"}
+{"name": "Ridgeway Freight", "url": "https://ridgeway-freight.example", "location": "Buenos Aires"}
+{"name": "Fairhaven Tools", "url": "https://fairhaven-tools.example", "location": "Mumbai"}
+{"name": "Greenfield Freight.", "url": "https://greenfield-freight.example", "location": "New York"}
+{"name": "Islington Instruments", "location": "Osaka"}
+{"name": "Parkside Networks", "url": "https://parkside-networks.example", "location": "Toronto"}
+{"name": "Ridgeway Outfitters", "url": "https://ridgeway-outfitters.example", "location": "Karachi"}
+{"name": "Islington Robotics", "url": "https://islington-robotics.example", "location": "Berlin"}
+{"name": "Elmhurst Studios", "url": "https://elmhurst-studios.example", "location": "Rio de Janeiro"}
+{"name": "Bluebbird Solar", "url": "https://bluebird-solar.example", "location": "Paris"}
+{"name": "Larkspur Textiles", "url": "https://larkspur-textiles.example", "location": "Delhi"}
+{"name": "Oafield Media", "location": "London"}
+{"name": "Birchwood Bakery", "url": "https://birchwood-bakery.example", "location": "Mexico City"}
+{"name": "Windmere Aviation", "url": "https://windmere-aviation.example", "location": "Chicago"}
+{"name": "Jasper Instrumenus", "url": "https://jasper-instruments.example", "location": "Tokyo"}
+{"name": "Garnet Otics", "url": "https://garnet-optics.example", "location": "Beijing"}
+{"name": "Valemont Studios", "url": "https://valemont-studios.example", "location": "Nagoya"}
+{"name": "Hawthorne Motors", "url": "https://hawthorne-motors.example", "location": "Sao Paulo"}
+{"name": "Birchwood Foods", "location": "Seoul"}
+{"name": "Ridgeway Consulting", "location": "Berlin"}
+{"name": "Lakeside Surveying", "url": "https://lakeside-surveying.example", "location": "Sydney"}
+{"name": "Bayview Kitchens", "url": "https://bayview-kitchens.example", "location": "Los Angeles"}
+{"name": "Bluebird Ceramics", "location": "Madrid"}
+{"name": "Redwood Mills", "url": "https://redwood-mills.example", "location": "Buenos Aires"}
+{"name": "Garnet Tools", "url": "https://garnet-tools.example", "location": "Bangkok"}
+{"name": "Granite Capital", "location": "Shanghai"}
+{"name": "Juniper Furniture", "url": "https://juniper-furniture.example", "location": "New York"}
+{"name": "Fairmont Tools", "url": "https://fairmont-tools.example", "location": "Chicago"}
+{"name": "Hawthorne Media", "url": "https://hawthorne-media.example", "location": "London"}
+{"name": "Yellowpine Shipping", "url": "https://yellowpine-shipping.example", "location": "Karachi"}
+{"name": "Riverbend Foods", "url": "https://riverbend-foods.example", "location": "Singapore"}
+{"name": "Quarry Software", "url": "https://quarry-software.example", "location": "Paris"}
+{"name": "Sunridge botors", "url": "https://sunridge-motors.example", "location": "Dhaka"}
+{"name": "Westgate Systems", "url": "https://westgate-systems.example", "location": "Manila"}
+{"name": "Upland-Optics", "url": "https://upland-optics.example", "location": "Toronto"}
+{"name": "Ridgeway, Ceramics", "url": "https://ridgeway-ceramics.example", "location": "Sydney"}
+{"name": "Harbor Ceramics", "location": "Tokyo"}
+{"name": "Copper Ventures", "url": "https://copper-ventures.example", "location": "Mumbai"}
+{"name": "Copper Audio", "location": "Jakarta"}
+{"name": "Garnet Ventures", "url": "https://garnet-ventures.example", "location": "Sao Paulo"}
+{"name": "Islington Architects", "url": "https://islington-architects.example", "location": "Dhaka"}
+{"name": "Hawthorne Mills", "url": "https://hawthorne-mills.example", "location": "Los Angeles"}
+{"name": "Zephyr Hospitality", "url": "https://zephyr-hospitality.example", "location": "Lagos"}
+{"name": "Newhavxen Bakery", "url": "https://newhaven-bakery.example", "location": "Bangkok"}
+{"name": "Eastbrook Systems", "location": "Toronto"}
+{"name": "Harbor Furniture", "location": "Karachi"}
+{"name": "Quarry Logistics", "url": "https://quarry-logistics.example", "location": "Seoul"}
+{"name": "Highland Mills", "url": "https://highland-mills.example", "location": "Beijing"}
+{"name": "Ridgeway Books", "url": "https://ridgeway-books.example", "location": "Mexico City"}
+{"name": "Westgate Cycles", "location": "Cairo"}
+{"name": "Fairhaven Systems", "url": "https://fairhaven-systems.example", "location": "Bangkok"}
+{"name": "Greenfield Instruments", "location": "Sydney"}
+{"name": "Hawthorne Surveying", "url": "https://hawthorne-surveying.example", "location": "Shanghai"}
+{"name": "Birchwood Optics", "location": "Nagoya"}
+{"name": "Newhaven Books", "url": "https://newhaven-books.example", "location": "Sydney"}
+{"name": "Copper Publishing", "location": "Paris"}
+{"name": "Juniper Shipping", "location": "Istanbul"}
+{"name": "Hawthorne Robotics", "url": "https://hawthorne-robotics.example", "location": "Berlin"}
+{"name": "Dunmore Outfitters", "location": "Mexico City"}
+{"name": "Hollis Brewing", "url": "https://hollis-brewing.example", "location": "Istanbul"}
+{"name": "Crestline Motors", "url": "https://crestline-motors.example", "location": "Cairo"}
+{"name": "Mebdow Roasters", "url": "https://meadow-roasters.example", "location": "Seoul"}
+{"name": "Bluebird Mills", "url": "https://bluebird-mills.example", "location": "Lima"}
+{"name": "Brightwater Kitchens", "url": "https://brightwater-kitchens.example", "location": "Shanghai"}
+{"name": "Stonebridge Audio", "location": "Tokyo"}
+{"name": "Oakfield Software", "url": "https://oakfield-software.example", "location": "Mumbai"}
+{"name": "Pinecrest Design", "url": "https://pinecrest-design.example", "location": "Paris"}
+{"name": "Windmere Hospitality", "location": "Seoul"}
+{"name": "Driftwood Furniture", "url": "https://driftwood-furniture.example", "location": "Paris"}
+{"name": "Eastbrook-Supply", "location": "Shanghai"}
+{"name": "Quarry Robotics", "url": "https://quarry-robotics.example", "location": "Berlin"}
+{"name": "Garnet Partners", "location": "Lima"}
+{"name": "Ashford Design", "url": "https://ashford-design.example", "location": "Cairo"}
+{"name": "Granite Works", "url": "https://granite-works.example", "location": "Sydney"}
+{"name": "Elmhurst Engineering", "url": "https://elmhurst-engineering.example", "location": "Tokyo"}
+{"name": "Ashford Gardens", "url": "https://ashford-gardens.example", "location": "Manila"}
