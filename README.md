@@ -56,10 +56,13 @@ over entities known, is 100% by construction.
 4. **Recall** is `found / N`. Because `found` is known exactly, the interval
    for `N` maps to an interval for recall with the same coverage.
 5. **Forecast and stopping.** A Good-Toulmin style forecast gives the expected
-   number of new entities in the next passes and the cost per new entity. Two
-   stopping rules use it: stop when recall is at least `r` with confidence
-   `1 - delta` (with a correction for looking after every pass), or stop when
-   the marginal cost per new entity exceeds a budget.
+   number of new entities in the next passes and the cost per new entity.
+   There are two stopping rules: stop when the lower confidence bound for
+   recall reaches a target `r` at confidence `1 - delta` (from the interval
+   for `N`, with a correction for looking after every pass), or stop when the
+   forecast cost per new entity exceeds a budget.
+6. **Report.** The same numbers as text, as JSON, or as one static HTML page
+   with the accumulation curve.
 
 Recall here always means recall over the *discoverable universe*: the entities
 that passes of this kind can return. Entities that no pass can reach are
