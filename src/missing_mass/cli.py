@@ -229,11 +229,16 @@ def _comparison_lines(history: CaptureHistory, level: float) -> list[str]:
     return lines
 
 
+#: Every bootstrap replicate fits the estimator once more; beyond this many
+#: the command would run for hours, and a count that large is a slip.
+_MAX_BOOTSTRAP = 100_000
+
+
 def _cmd_estimate(args: argparse.Namespace) -> int:
-    if args.bootstrap < 0 or 0 < args.bootstrap < 20:
+    if args.bootstrap < 0 or 0 < args.bootstrap < 20 or args.bootstrap > _MAX_BOOTSTRAP:
         raise ValueError(
-            f"--bootstrap takes 0 (analytic interval) or at least 20 replicates, "
-            f"got {args.bootstrap}"
+            f"--bootstrap takes 0 (analytic interval) or at least 20 and at most "
+            f"{_MAX_BOOTSTRAP} replicates, got {args.bootstrap}"
         )
     loaded, resolution = _load(args)
     history = resolution.history

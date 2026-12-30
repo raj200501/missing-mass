@@ -127,6 +127,9 @@ started from a failing test.
   (`--target-recall must be a recall above 0 and at most 1, got 1.5`). The
   messages named arguments of the Python API (`target_recall`, `max_looks`,
   `n_entities`) or suggested `allow_long_horizon=True`.
+- `estimate --bootstrap` accepts at most 100,000 replicates. A larger count,
+  one that would run for hours or never finish, is refused with the name of
+  the option.
 - A reader that stops early (`missing-mass ... | head`) is no longer reported
   as bad input: no "Broken pipe" message, exit status 141 instead of 2.
 - `should_stop` refuses an unknown estimator name. The rule reads an

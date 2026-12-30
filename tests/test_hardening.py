@@ -386,6 +386,23 @@ def test_a_value_out_of_range_is_reported_with_the_name_of_its_option(
     assert not (tmp_path / "world").exists()
 
 
+def test_bootstrap_replicates_that_would_never_finish_are_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    paths = _write(
+        tmp_path,
+        {
+            "a.jsonl": _ids(*range(30)),
+            "b.jsonl": _ids(*range(15, 45)),
+            "c.jsonl": _ids(*range(25, 60)),
+        },
+    )
+    assert main(["estimate", *paths, "--bootstrap", "1000000000"]) == 2
+    message = capsys.readouterr().err
+    assert "--bootstrap" in message
+    assert "100000" in message
+
+
 def test_simulate_refuses_a_world_that_cannot_be_drawn_in_memory(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
