@@ -3,7 +3,9 @@
 This file records the engineering and statistical decisions behind
 `missing-mass`, in the order they were taken, with the alternative that was
 rejected and the reason. When a choice was a judgement call the conservative
-option was taken and is marked as such.
+option was taken and is marked as such. Numbers quoted here come from the
+committed benchmark results (`bench/sim/RESULTS.md`, `bench/replay/RESULTS.md`)
+unless the text says otherwise.
 
 ## 1. Data model
 
@@ -84,14 +86,7 @@ discoverable universe of the runs: entities that a pass of this kind can
 return. Entities no pass can reach are invisible to every estimator. The
 statement is attached to CLI output and JSON (`recall_note`).
 
-## 3. Default estimator
-
-`method="auto"` uses Chapman for two runs (nothing else is estimable without
-further assumptions) and the bias-corrected Chao2 lower bound for three or
-more. A lower bound is the conservative default until the simulation study has
-measured the alternatives; the default will be revisited with those results.
-
-## 4. Bootstrap
+## 3. Bootstrap
 
 Bootstrap replicates resample entities from the estimated population:
 `round(N_hat)` draws with replacement from the `D` observed entities plus
@@ -101,13 +96,355 @@ sampling. Alternative rejected: resampling the observed rows only, which holds
 the amount of unseen mass fixed and gives intervals that are too narrow. The
 whole estimator is rerun on each replicate, model selection included.
 
-## 5. Process decisions
+## 4. Log-linear models
+
+**Model family.** The table of capture patterns (`2**k - 1` observed cells) is
+fitted by Poisson regression with a log link. Every model has an intercept and
+a main effect per run, so runs may have any sizes. Two kinds of interaction
+terms can be added:
+
+* a *heterogeneity* term, one column equal to `C(j, 2)` for a pattern with `j`
+  detections (the number of pairs of runs that both found the entity). One
+  coefficient serves all pairs. Given the main effects this is the column
+  `j**2 / 2` of the quasi-symmetry model of Darroch, Fienberg, Glonek and
+  Junker (1993): it describes entities that differ in discoverability in the
+  same way for every run;
+* a *pair* term `x_a x_b` for two specific runs, which describes dependence
+  between those two runs only (two formulations that share most of their
+  words, say).
+
+The estimate is `N_hat = D + exp(b0)`, the fitted count of the cell that no
+run reached, with variance `mu0 + mu0**2 Var(b0)`.
+
+**Own Poisson regression.** `missing_mass.glm` implements Fisher scoring with
+a QR decomposition of the column-scaled weighted design, step halving and an
+explicit rank check that raises instead of returning an arbitrary solution.
+The tests compare coefficients and covariance with a direct maximisation of
+the likelihood by `scipy.optimize` on random problems. Alternative rejected: a
+dependency on statsmodels; the runtime requirement is numpy and scipy only,
+and a Poisson regression is a small amount of linear algebra.
+
+**Which terms: a forward search.** The search starts at the independence
+model and at each step fits every model with one more term, keeping the one
+with the lowest AIC if it improves on the current model. At most eight terms
+are added in automatic mode. Alternative rejected: fitting all subsets of
+terms, which is `2**(1 + k(k-1)/2)` models (65,536 for six runs, more than
+500 million for eight).
+
+**AIC, not BIC.** With BIC the search stops earlier and keeps the independence
+model more often; when discoverability is unequal that model overstates recall.
+The simulation study has both rows (`loglinear` and `loglinear-bic`). Over its
+grid the BIC variant has the same error (RMSE of recall 7.7 against 7.6
+points) but lower interval coverage (74% against 78%) and more intervals that
+overstate recall (11% against 7%); under mild heterogeneity (lognormal 0.5,
+independent passes) it underestimates `N` by 6% with a coverage of 70% against
+86%. BIC is available as `criterion="bic"`; its sample size is the number of
+observed entities, not the number of cells.
+
+**Identifiability guard (judgement call).** A model with many interaction
+terms can fit the observed cells well and leave the unseen cell undetermined:
+the overlaps are explained by dependence alone and the fitted `N` runs away,
+together with its standard error. On one replay table of four passes and 109
+entities a model with four pair terms has a lower AIC than the model the
+guarded search selects, and estimates more than 700 entities with a standard
+error of more than 700 (the table is in `tests/test_loglinear.py`). A
+candidate is
+therefore eligible only if its standard error is at most half of its own
+estimate of `N` (and `mu0 <= 1e4 D`, a backstop). The independence model is
+exempt, so there is always a model to report.
+
+Two alternatives were tried and rejected. A cap on the standard error of
+`log(mu0)` (the relative error of the unseen count) rejects good models when
+recall is close to 100%: an unseen count of half an entity has a large
+relative error although `N` is known to within one entity. No guard at all
+lets single estimates of `N` come out several times too large on the replay.
+The constant 0.5 was compared with 0.25, 0.35, 0.7 and 1 in a side experiment
+(not part of the committed benchmarks) on a simulation grid of 48 scenarios
+and on the replay with true identities. In simulation the mean absolute error
+of recall was 5.9 to 6.0 points for 0.5, 0.7 and 1, 6.3 for 0.35 and 6.9 for
+0.25, with interval coverage of 84%, 84%, 84%, 83% and 79%. On the replay
+smaller constants reduced the largest errors. 0.5 is the smallest constant
+that cost nothing in simulation. Because that comparison used the replay
+itself, the replay figures of the default estimator are not out-of-sample
+with respect to this one constant.
+
+**Ties are broken by the estimates, never by run order.** Two different models
+can have exactly the same criterion on a small table with repeated counts.
+The candidate with the larger `N_hat` (the lower recall) is taken, then the
+larger standard error. The estimate is then invariant under permutation of the
+runs, which the property tests check for every estimator.
+
+**Model averaging by default.** Reporting the single selected model ignores
+that the data rarely single out one model, and the interval of the selected
+model is too narrow as a result. `loglinear(model="auto")` therefore reports
+the Akaike-weighted average over the eligible models that the search fitted
+(the neighbours of every model on the search path): `w_m` proportional to
+`exp(-(AIC_m - AIC_min) / 2)`, `N_hat = sum w_m N_m`, and the unconditional
+standard error `sum w_m sqrt(se_m**2 + (N_m - N_hat)**2)` of Buckland, Burnham
+and Augustin (1997), which adds the disagreement between models to the
+sampling error of each. The simulation study reports the single selected model
+as `loglinear-single` next to the default: averaging raises interval coverage
+over the grid from 74% to 78%, lowers the share of intervals that overstate
+recall from 10% to 7% and leaves the error unchanged (RMSE of recall 7.6
+against 7.9 points). The gain is modest and the coverage is still below the
+nominal 95%. `average=False` gives the single model; the profile-likelihood
+interval belongs to one model and switches averaging off.
+
+**Intervals.** The default is the log-normal interval on the unseen count
+(section 2) with the standard error above. `interval="profile"` inverts the
+likelihood-ratio test of the multinomial likelihood in `N` for the selected
+model; it needs no standard error and is the better choice for very small
+tables, at the cost of ignoring model uncertainty.
+
+## 5. Default estimator
+
+`method="auto"` uses
+
+* Chao1 for a single run with repeated detections,
+* Chapman for two runs,
+* the averaged log-linear estimate for three to twelve runs,
+* Chao2 beyond twelve runs (the pattern table has `2**k` cells and the search
+  would fit thousands of models).
+
+**Why the log-linear family.** It is the only family here that models unequal
+run sizes, unequal discoverability and dependence between specific runs at the
+same time, and the only one whose interval can widen when the data cannot tell
+these apart. The frequency-count estimators (Chao2, ICE, jackknife) treat runs
+as exchangeable replicates. Chao2 is a lower bound on `N` under unequal
+discoverability, so the recall it reports is biased upwards, and its interval
+is centred on the bound, not on `N`.
+
+**Evidence, and where it is mixed.** In the simulation study, where the
+universe is unambiguous, the default has the smallest error of all estimators
+over the grid (mean error of recall -1.1 points, RMSE 7.6, interval coverage
+78%), while Chao2 overstates recall by 19 points on average with a coverage of
+15%, and ICE and Chapman are similar (first table of `bench/sim/RESULTS.md`).
+Two things are wrong with the default even there. Its coverage is below the
+nominal 95%. And under Zipf-distributed discoverability no estimator works:
+the log-linear models overestimate `N` by about half (coverage 23%) and the
+others underestimate it by 16% to 43%. On the retrieval replay the picture
+depends on the
+reference. With true identities and four or more passes, the default is
+within one point of the full-ground-truth figure on average and Chao2
+overstates it by 9 to 13 points; against the entities that the finite pool of
+formulations reaches, Chao2 is within about four points and the default
+understates recall by 8 to 10 points. The quantity being
+estimated lies between the two references, so neither estimator is refuted,
+but the default is clearly not uniformly better. It is kept because the
+direction of its error is the cheaper one for a tool whose purpose is to say
+how much is still missing: understated recall costs extra passes, overstated
+recall ends a search that is not finished. Chao2 and ICE remain one option
+away (`--method chao2`) and `estimate --all` prints every estimator side by
+side.
+
+**Two runs.** With two runs the three observed cells are fitted exactly by the
+independence model; any dependence or heterogeneity is confounded with `N` and
+cannot be tested. Chapman is reported with a warning that says so.
+
+## 6. Entity resolution
+
+**Deterministic rules, not a trained matcher.** Records are linked by exact
+keys from a list of normalisers (caller id, registered domain, normalised name
+with location, normalised name) and then by fuzzy comparison of names:
+normalised Levenshtein similarity at or above a threshold, within blocks.
+Every link made or refused is in a merge log with the rule that caused it, so
+any merge can be explained in one line (`missing-mass resolve --explain`).
+Alternative rejected: probabilistic record linkage or embedding similarity;
+both need training data or a model, and neither can explain a merge without
+reference to it.
+
+**Order independence.** Records are reduced to signatures and sorted by
+content before any link is made; links are processed in a fixed order
+(strongest normaliser first, then decreasing similarity, ties
+lexicographically). The result does not depend on the order of records or
+runs, and the links at one threshold are a subset of the links at any lower
+threshold.
+
+**Vetoes.** Two clusters with different caller ids, or with registered domains
+and none in common, are never merged by a weaker rule.
+
+**Threshold 0.90 (conservative).** Resolution errors bias the estimate in
+opposite directions: a missed merge leaves two singletons where there was one
+recaptured entity, which raises `N_hat` and lowers recall; a wrong merge
+removes an entity and adds a recapture, which raises recall. The default
+errs on the side of missing merges. `resolve --sensitivity` reruns the
+estimate over a range of thresholds so that the dependence of the estimate on
+this choice is visible, and both benchmarks measure it: the simulation study
+has a block with noisy names, and the replay reports every result with
+resolved and with true identities.
+
+## 7. Diagnostics
+
+**Tests, not thresholds on descriptive statistics.** Heterogeneity is tested
+by the likelihood-ratio test of the heterogeneity term against the
+independence model. Dependence between two runs is tested by adding their pair
+term to a baseline (the heterogeneity model when the heterogeneity test is
+significant, otherwise the independence model), with Holm adjustment over the
+pairs. Descriptive measures (overlap, Jaccard, containment, the pairwise
+Chapman estimate) are reported next to the tests but do not decide anything.
+
+**Assumption report.** For every estimator the report states whether it
+applies to the input and which of its assumptions the tests contradict:
+equal discoverability for Chapman, Schnabel, Schumacher-Eschmeyer and the
+independence model; independent runs for all estimators without pair terms;
+exchangeable runs of similar size for the frequency-count estimators.
+
+**Run design.** A separate list of findings covers what no estimator can
+repair: runs with no overlap, runs contained in other runs, one run that
+dominates, too few recaptures. The guidance text on making passes usefully
+different is fixed and printed with every report.
+
+## 8. Yield forecast
+
+**A bracket, and a point forecast inside it.** With `T_j = Q_j / C(k, j)` the
+expected number of new entities in the next run lies between the one-node
+Gauss quadrature value `T_1**2 / (T_1 + T_2)` and the Good-Turing value
+`T_1 = Q_1 / k`; both bounds hold in expectation for any distribution of
+discoverability when passes are exchangeable. The default forecast is the
+small-sample form of the lower bound. Its marginal yields decay geometrically
+and add up to the bias-corrected Chao2 estimate of the unseen count, so
+forecast and population estimate agree by construction. `method="plugin"`
+makes the forecast consistent with any other estimator's unseen count.
+
+**The raw Good-Toulmin series is not used.** Its coefficients `1 / C(k, j)`
+grow again for `j > k/2`, so the high-order terms are driven by the few
+entities that nearly every run returns. The partial sums are exposed for
+inspection only.
+
+**Valid range.** The point forecast is reported for horizons up to the number
+of runs made, flagged as an extrapolation up to twice that number and refused
+beyond unless explicitly allowed. The forecast assumes that future passes are
+as different from past ones as the past ones were from each other.
+
+**Prediction interval.** The number of new entities actually returned is
+modelled as negative binomial with the forecast as mean and the predictive
+variance `u + Var(u_hat)`.
+
+## 9. Stopping rules
+
+**Recall rule.** Stop after run `t` when the one-sided lower confidence bound
+for recall at level `1 - delta_t` reaches the target. **Cost rule.** Stop when
+the cost of the next run divided by its expected number of new entities
+exceeds a budget; the confident version divides by an upper confidence limit
+of the expected yield (the exact Poisson limit of the Good-Turing bound) so
+that neither noise nor heterogeneity can trigger an early stop.
+
+**Sequential correction: error spending with a union bound.** A rule that is
+checked after every run has several chances to stop on a fluke. Look `t`
+receives the share `delta_t = delta * 6 / (pi**2 t**2)` of the total error
+probability (the shares add up to `delta` over any number of looks), and the
+probability of stopping at some look whose true recall is below the target is
+at most the sum of the shares. The bound needs no assumption about the
+dependence between looks. A fixed number of looks can use equal shares
+(`schedule="bonferroni"`); `schedule="none"` switches the correction off and
+is there for comparison. Alternatives rejected: group-sequential boundaries
+(they need the joint distribution of the estimates at successive looks, which
+is not available for these estimators) and no correction.
+
+**The guarantee is conditional on the interval.** The bound holds when the
+upper limit for `N` at each look has its nominal one-sided coverage. The
+simulation study measures the realised false-stop rate with and without the
+correction (section "Sequential stopping" of `bench/sim/RESULTS.md`, target
+80%, nominal error 5%). With an interval that covers (equal discoverability,
+default estimator) the uncorrected rule stops falsely in 0.5% of the
+replicates and the corrected one in none, at a price of 0.6 runs on average
+(6.5 against 5.8 runs; an oracle needs 5.0). With an interval that does not
+cover (Chao2 under lognormal discoverability) the uncorrected rule stops
+falsely in 43% of the replicates and equal shares still in 10.5%; the default
+schedule gets to 1% only by almost never stopping. No schedule repairs an
+interval that is centred below `N`.
+
+**First look after three runs (judgement call).** With two runs the only
+estimate is Chapman's and its assumptions cannot be checked from the data. On
+the example runs in `examples/runs`, a rule with a target of 60% that looks
+after two runs stops there, with a lower bound for recall of 69% when the true
+recall is 36%. The
+default therefore starts looking after the third run (`min_runs=3`); a first
+look after two runs is available by setting `min_runs=2`. The simulation study
+reports the false-stop rate of both and finds no difference in its design
+(independent passes, target 80%: the Chapman bound after two runs stays below
+the target), so this decision rests on the argument and on the example, not on
+the simulation.
+
+## 10. Input and adapters
+
+**Two layouts, detected per file.** One file per run (records without a `run`
+field; the file stem is the run id) or one file with a `run` field on every
+record. Runs that returned nothing must be present, because leaving them out
+biases the estimate upwards; an empty file or a metadata record declares one.
+
+**Malformed records are skipped and reported, not fatal.** `load_runs`
+returns the runs together with every issue (file, line, reason); the CLI
+prints the count and the first issues. `--strict` turns any issue into an
+error. Alternative rejected: failing on the first bad line, which makes a
+million-line export unusable because of one truncated record.
+
+**FindAll adapter.** `adapter="findall"` reads the result object of the
+Parallel FindAll API as documented (run status, candidates with name, URL and
+match status). Only matched candidates become records by default. The
+`candidate_id` is deliberately not used as the identity: it is generated per
+run, so the same company has a different id in every run and no overlap would
+ever be observed. The fixtures under `tests/fixtures` are written to the
+documented response shape; they are not recordings of live calls. The live
+adapter (`fetch_findall_result`) reads its key from the environment, uses the
+standard library only and is not exercised by the tests, the demo or the
+benchmarks.
+
+## 11. Benchmarks
+
+**Simulation study.** Closed worlds with known `N` from
+`missing_mass.simulate`: discoverability that is equal, lognormal or Zipf
+distributed; dependence between passes through a Gaussian copula with exact
+marginals; three to eight runs; noisy names for the resolution block. Every
+estimator is scored on bias, RMSE, interval coverage and on how often the
+whole interval overstates recall.
+
+**Retrieval replay.** A seeded corpus of fictional companies, a BM25
+implementation in the package and several query formulations per information
+need, each formulation being one pass. Two decisions shape how its results
+must be read:
+
+* *Two references.* The recall over "entities that passes of this kind can
+  return" is not observable even here. It lies between found/pool (entities
+  that any formulation in the finite pool returns; an upper bound on recall)
+  and found/all (every relevant entity; a lower bound). Both are reported, and
+  every interval is scored against both.
+* *Two identity variants.* Results are computed with the identities that
+  entity resolution produces (what a user gets) and with true identities
+  (which isolates the error of the estimators). The difference is the cost of
+  resolution errors.
+
+**Stopping rules are scored against an oracle** that knows the true recall or
+the true yield of the next pass: cost saved against always running every
+pass, cost wasted against the oracle, and the number of stops that came too
+early.
+
+**A second replay on a public collection is not part of this milestone.** The
+offline corpus is synthetic. A public test collection with relevance
+judgements is the natural second test bed; see the roadmap in the README.
+
+**Single process, fixed seeds.** Every study runs in one process and derives
+all random streams from one seed, so the committed results are reproducible
+bit for bit on the same versions of numpy and scipy. Parallel execution was
+rejected because the order in which workers consume random numbers would then
+depend on the number of cores.
+
+**Smoke mode.** `missing-mass bench all --smoke` runs a reduced version of
+both studies in a few seconds and writes nothing unless an output directory is
+given. Continuous integration runs it; the committed results come from the
+full run.
+
+## 12. Process decisions
 
 * The repository is public from the first push: no generated data larger than
   a few hundred kilobytes, no credentials, no scratch files.
 * Runtime dependencies are numpy and scipy only.
 * Benchmark engines live inside the package (`missing_mass.bench`) so that
-  `missing-mass bench` works from an installed wheel; the study definitions and
-  the committed results live under `bench/sim` and `bench/replay`.
-* Benchmarks run in a single process. Results are deterministic for a given
-  seed and do not depend on the number of cores.
+  `missing-mass bench` works from an installed wheel; the committed results
+  live under `bench/sim` and `bench/replay`.
+* The package exports the functions `estimate`, `forecast`, `should_stop` and
+  `diagnose`. The module that implements the forecast is called
+  `missing_mass.forecasting` so that importing it cannot shadow the function
+  `missing_mass.forecast`.
+* Example data come from the simulator (`missing-mass simulate`), so the true
+  recall of the example runs is known and stored next to them.

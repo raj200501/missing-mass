@@ -234,6 +234,24 @@ def normalize_location(location: str) -> str:
 # ------------------------------------------------------------------ similarity
 
 
+def _common_affix_length(a: str, b: str, *, suffix: bool) -> int:
+    """Length of the longest common prefix (or suffix) of ``a`` and ``b``.
+
+    Found by bisection on slice comparisons, so two long names that differ only
+    at one end cost ``O(n log n)`` character comparisons in compiled code rather
+    than one interpreted step per shared character.
+    """
+    low, high = 0, min(len(a), len(b))
+    while low < high:
+        mid = (low + high + 1) // 2
+        same = a[len(a) - mid :] == b[len(b) - mid :] if suffix else a[:mid] == b[:mid]
+        if same:
+            low = mid
+        else:
+            high = mid - 1
+    return low
+
+
 def _bounded_distance(a: str, b: str, limit: int) -> int:
     """Levenshtein distance between ``a`` and ``b``, or ``limit + 1`` if it exceeds ``limit``.
 
@@ -246,14 +264,11 @@ def _bounded_distance(a: str, b: str, limit: int) -> int:
     over = limit + 1
     if abs(len(a) - len(b)) > limit:
         return over
-    start = 0
-    stop_a, stop_b = len(a), len(b)
-    while start < stop_a and start < stop_b and a[start] == b[start]:
-        start += 1
-    while stop_a > start and stop_b > start and a[stop_a - 1] == b[stop_b - 1]:
-        stop_a -= 1
-        stop_b -= 1
-    a, b = a[start:stop_a], b[start:stop_b]
+    start = _common_affix_length(a, b, suffix=False)
+    a, b = a[start:], b[start:]
+    tail = _common_affix_length(a, b, suffix=True)
+    if tail:
+        a, b = a[:-tail], b[:-tail]
     if len(a) > len(b):
         a, b = b, a
     la, lb = len(a), len(b)

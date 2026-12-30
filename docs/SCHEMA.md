@@ -56,7 +56,8 @@ result = load_runs(["monday.jsonl", "tuesday.jsonl"])
 ```
 
 Two per-run files with the same stem are rejected, because they would silently
-be merged into one run.
+be merged into one run. For the same reason a per-run file is rejected when its
+stem is also a run id of a long-layout file given in the same call.
 
 #### Long layout
 
@@ -98,7 +99,7 @@ All fields are optional, but **at least one of `id`, `name` and `url` (or
 | `url`      | string            | Web address or bare host of the entity. Passed on unchanged; normalisation is done by entity resolution. |
 | `domain`   | string            | Alternative to `url`; read only when `url` is absent or empty. |
 | `location` | string            | Free-text location, used to tell apart entities that share a name. Never sufficient as an identifier on its own. |
-| `count`    | positive integer  | How many times the run returned this entity (for example the number of retrieved documents that mention it). Default 1. An integral float such as `3.0` is accepted. |
+| `count`    | positive integer  | How many times the run returned this entity (for example the number of retrieved documents that mention it). Default 1. An integral float such as `3.0` is accepted. The largest accepted value is `2**63 - 1`. |
 | `run`      | string or integer | Run id. Required on every record in the long layout; integers are converted to strings. |
 | `run_cost` | number ≥ 0        | Cost of the run this record belongs to; see below. |
 
@@ -165,7 +166,8 @@ file path and the 1-based line number. A line is skipped when
 * it is not a JSON object,
 * it has no usable identifier (none of `id`, `name`, `url`/`domain`),
 * `id`, `name`, `url`, `domain` or `location` has the wrong type,
-* `count` is not a positive integer,
+* `count` is not a positive integer, or is larger than `2**63 - 1` (counts are
+  stored as 64-bit integers),
 * `run_cost` is not a finite non-negative number,
 * `run` is missing or unusable in a file read with `layout="long"`.
 
@@ -184,7 +186,8 @@ With `strict=True` the first problem of any kind raises
 
 Independently of `strict`, `InputError` is raised for input that cannot be used
 at all: a missing or unreadable file, a file that mixes the two layouts, two
-per-run files with the same stem, or an unknown option value. `InputError`
+per-run files with the same stem, a per-run file whose stem repeats a
+long-layout run id, or an unknown option value. `InputError`
 derives from `missing_mass.core.MissingMassError`.
 
 ### Reading other field names: `field_map`
@@ -221,6 +224,12 @@ run becomes a record with that `id`; a key that occurs `m` times in a run gets
 metadata record when the cost is known or the run is empty, then one record per
 entity. Fields that are absent and a `count` of 1 are omitted. Loading the file
 gives back the same runs.
+
+`write_run_files(runs, directory)` writes the per-run layout instead: one file
+`<directory>/<run id>.jsonl` per run, with the same metadata record and with
+records that carry no `run` field. A run id that cannot be a file name (it
+contains a path separator or starts with a dot) is rejected before anything is
+written. `missing-mass simulate` uses it.
 
 ### The `findall` adapter
 
@@ -297,8 +306,11 @@ neither a name nor a URL is skipped and reported with its index
 array is skipped as a whole and reported: it cannot be told apart from a run
 that was never recorded, so it is not turned into an empty run. For JSON Lines
 the issue carries the line number of the result; for a single JSON document and
-for `runs_from_findall` the line is 0. `field_map` and `layout` do not apply to
-this adapter.
+for `runs_from_findall` the line is 0. A file that is not a JSON document and
+has no line holding a JSON object (a truncated document, for example) is
+reported once, with the line of the first syntax error, not once per line.
+`runs_from_findall` also accepts a single result object in place of a
+sequence. `field_map` and `layout` do not apply to this adapter.
 
 ### Live adapter
 
@@ -313,9 +325,135 @@ example needs network access.
 | API key  | `api_key`  | `PARALLEL_API_KEY`               | none; `InputError` if neither is set |
 | Base URL | `base_url` | `MISSING_MASS_FINDALL_BASE_URL`  | `https://api.parallel.ai` |
 
-An argument takes precedence over its environment variable. The request is
+An argument takes precedence over its environment variable. The base URL must
+be `http(s)://host`, optionally with a path prefix, without query or fragment.
+The request is
 `GET {base_url}/v1beta/findall/runs/{findall_id}/result` with the key in the
 `x-api-key` header. The key is never written to logs, error messages or return
-values. A failed request, a response that is not JSON, or a response that is
+values, and it is sent with the original request only: it is not forwarded if
+the server answers with a redirect. A failed request, a response that is not JSON, or a response that is
 not a JSON object raises `InputError` with the HTTP status or the transport
 error.
+
+## Output
+
+Every command prints text by default and one JSON document with `--json`.
+Numbers that are not finite (an unbounded upper limit, an undefined standard
+error) are `null` in JSON. On failure the exit status is 2, the message goes to
+standard error, and with `--json` standard output holds
+`{"error": "<message>", "type": "<exception class>"}`.
+
+All commands that read runs put the same `input` object first:
+
+| Field | Meaning |
+|-------|---------|
+| `n_runs`, `run_ids`, `costs` | The runs in execution order; `costs` is `null` when no run has a cost |
+| `n_observed` | Distinct entities after entity resolution (`D`) |
+| `run_sizes`, `new_per_run`, `recaptures` | Per run: distinct entities, entities not seen before, entities seen before |
+| `incidence_freq` | `Q_1..Q_k`: entities found by exactly `j` runs |
+| `total_incidences`, `total_detections` | Sum of run sizes; the same counting repeats inside a run |
+| `records`, `skipped_records`, `issues` | Records read, records skipped, and up to 20 `path:line: message` strings |
+| `resolution` | Counters of the entity-resolution step (`n_records`, `n_entities`, `n_exact_merges`, `n_fuzzy_merges`, `n_vetoed`, `n_within_run_duplicates`, `n_dropped`, blocking counters) |
+
+### `estimate --json`
+
+`{"input": ..., "estimate": ..., "recall_note": "..."}`, plus `all_estimators`
+with `--all` (estimator name to an `estimate` object, or to the reason it does
+not apply).
+
+| Field of `estimate` | Meaning |
+|---------------------|---------|
+| `method` | Estimator that produced the result |
+| `n_hat`, `se` | Estimated number of discoverable entities and its standard error |
+| `ci`, `level`, `interval_method` | Interval for `N`, its level, and how it was built (`log`, `wald`, `profile`, `exact`, `bootstrap`, ...) |
+| `n_observed`, `n_runs` | `D` and `k` |
+| `unseen` | `n_hat - n_observed` |
+| `recall`, `recall_ci` | `n_observed / n_hat` and the image of `ci` under that map |
+| `warnings` | Conditions that weaken the estimate (no overlap, two runs only, ...) |
+| `details` | Estimator-specific values; `selected_by: "auto"` when the default rule chose the method |
+
+For the log-linear estimator `details` holds `model` (the model the search
+selected), `averaged` and `n_models_averaged`, `criterion`, `aic`, `bic`,
+`deviance`, `df_resid`, `n_params`, `converged` and `coefficients` of the
+selected model, `mu0` (the reported unseen count), `n_models_considered`, and
+`criterion_table`: up to 30 rows `{model, aic, bic, n_hat, weight}` ordered by
+the criterion, where `weight` is the share of the model in the average.
+
+### `diagnose --json`
+
+`{"input": ..., "diagnostics": ...}` with
+
+| Field of `diagnostics` | Meaning |
+|------------------------|---------|
+| `n_runs`, `n_observed`, `recaptures` | Size of the input and the number of re-detections |
+| `heterogeneity` | `{cv, lr_statistic, p_value, testable, verdict}`: likelihood-ratio test of the heterogeneity term and the coefficient of variation of detection probabilities |
+| `dependence_baseline` | Model the pair tests were added to: `independence` or `heterogeneity` |
+| `pairs` | One object per pair of runs: `runs`, `overlap`, `jaccard`, `containment`, `pairwise_n` (Chapman on the pair), `log_odds`, `se`, `lr_statistic`, `p_value`, `p_adjusted` (Holm), `flagged` |
+| `assumptions` | One object per estimator: `method`, `applicable`, `ok`, `violations` |
+| `design` | Findings about the runs: `{severity, message}` with severity `info`, `warning` or `error` |
+| `guidance` | The fixed list of recommendations for designing passes |
+
+### `forecast --json`
+
+`{"input": ..., "forecast": ...}` with
+
+| Field of `forecast` | Meaning |
+|---------------------|---------|
+| `horizon`, `valid_horizon` | Number of future runs forecast, and the horizon up to which the point forecast is reliable (the number of runs made) |
+| `expected_new`, `cumulative_new` | Expected new entities in each future run, and their running sum |
+| `se_next` | Standard error of `expected_new[0]` |
+| `lower_next`, `upper_next` | Lower bound (one-node quadrature) and Good-Turing upper bound for the next run, in expectation |
+| `prediction_interval_next`, `level` | Interval for the number of new entities the next run actually returns |
+| `cost_next`, `cost_per_new`, `cost_per_new_ci` | Cost of the next run, cost per expected new entity, and its interval; `null` without costs |
+| `method` | `gauss1` (default lower-bound forecast) or `plugin` (consistent with an estimator's unseen count) |
+| `warnings` | Extrapolation and input caveats |
+
+### `stop --json`
+
+`{"input": ..., "decision": ...}` with
+
+| Field of `decision` | Meaning |
+|---------------------|---------|
+| `rule`, `schedule`, `delta` | The rule, the error-spending schedule and the total error probability (`null` for the point version) |
+| `stop`, `stopped_at` | Whether the rule has fired, and the run after which it first fired |
+| `message` | One-sentence summary |
+| `looks` | One object per look, in run order |
+
+Each look has `run_index`, `n_observed`, `n_hat`, `recall_hat`, `recall_lower`
+(the one-sided lower bound at this look's confidence), `expected_new` and
+`cost_per_new` for the next run, `cumulative_cost`, `delta_spent`, `stop` and
+`reason`. With `--exit-code` the exit status is 0 when the rule says stop and 1
+when it says continue.
+
+### `resolve --json`
+
+`{"config", "stats", "entities", "merges", "history", "skipped_records"}`, plus
+`sensitivity` with `--sensitivity`. `entities` holds `{key, name, aliases,
+runs, n_records}` per resolved entity; `merges` is the log of every link made
+or refused, with the normaliser or similarity that caused it; `sensitivity`
+holds one row `{threshold, n_entities, n_fuzzy_merges, n_hat, ci_low, ci_high,
+recall}` per merge threshold (`threshold: null` means exact keys only).
+`--output FILE` writes the resolved runs in the long layout with the entity key
+as `id`, so later commands need no resolution.
+
+### `simulate`
+
+Writes `<prefix><t>.jsonl` for every run (per-run layout) and `truth.json`:
+
+| Field of `truth.json` | Meaning |
+|-----------------------|---------|
+| `n_entities` | True number of entities in the world |
+| `n_found`, `true_recall` | Entities found by at least one run, and their share |
+| `true_recall_after_each_run` | Cumulative true recall after run 1, 2, ... |
+| `seed`, `config` | The seed and every option the world was drawn with |
+| `files` | Names of the run files |
+
+The same object is printed with `--json`.
+
+### `bench`
+
+A full run writes `results.json` and `RESULTS.md` under `<output-dir>/sim` and
+`<output-dir>/replay` (default output directory `bench`). `results.json` holds
+everything that was measured, the `command` that produced it, the `seed`, and
+an `environment` object (`date_utc`, `cpu`, `cpu_count`, `platform`, `python`,
+`numpy`, `scipy`, `missing_mass`); `RESULTS.md` is rendered from it.

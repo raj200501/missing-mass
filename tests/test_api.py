@@ -48,7 +48,7 @@ def test_as_history_accepts_the_three_input_shapes() -> None:
 
 def test_default_method_rule() -> None:
     assert default_method(CaptureHistory.from_runs([["a"], ["a"]])) == "chapman"
-    assert default_method(THREE) == "chao2"
+    assert default_method(THREE) == "loglinear"
     assert default_method(CaptureHistory.from_matrix([[1] * 13])) == "chao2"
     assert default_method(CaptureHistory.from_runs([["a", "a"]])) == "chao1"
 
@@ -63,7 +63,7 @@ def test_estimate_dispatches_by_name_and_reports_recall() -> None:
     assert high == pytest.approx(65 / e.ci_low)
     auto = estimate(THREE)
     assert auto.details["selected_by"] == "auto"
-    assert auto.method == "chao2"
+    assert auto.method == "loglinear"
     for name in METHODS:
         if name in ("chao1", "ace"):
             continue
@@ -132,3 +132,21 @@ def test_to_dict_is_strict_json() -> None:
     payload = estimate(disjoint, "chapman").to_dict()
     text = json.dumps(payload, allow_nan=False)
     assert json.loads(text)["ci"][1] is None
+
+
+def test_package_exports_the_entry_points_as_functions() -> None:
+    import missing_mass
+
+    for name in ("estimate", "estimate_all", "forecast", "should_stop", "diagnose"):
+        assert callable(getattr(missing_mass, name)), name
+        assert name in missing_mass.__all__
+    # Importing the submodules must not replace the functions of the same kind.
+    import missing_mass.diagnostics
+    import missing_mass.forecasting
+    import missing_mass.stopping
+
+    assert callable(missing_mass.forecast)
+    runs = [range(30), range(20, 50), range(10, 45)]
+    assert missing_mass.estimate(runs).n_hat == pytest.approx(estimate(runs).n_hat)
+    assert missing_mass.forecast(runs).horizon == 1
+    assert missing_mass.should_stop(runs, target_recall=0.5).rule == "recall"

@@ -793,3 +793,43 @@ def test_many_conflicting_ids_under_one_name_stay_linear() -> None:
     assert res.history.detections.max() == 2
     assert res.entities[0].key == "id:branch-0000"
     assert res.entities[0].runs == ("a", "b")
+
+
+def _plain_levenshtein(a: str, b: str) -> int:
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+@given(
+    st.text(alphabet="ab ", max_size=6),
+    st.text(alphabet="ab ", max_size=8),
+    st.text(alphabet="ab ", max_size=8),
+    st.text(alphabet="ab ", max_size=6),
+    st.integers(min_value=0, max_value=9),
+)
+@settings(max_examples=300, deadline=None)
+def test_banded_distance_matches_the_full_table_with_shared_ends(
+    head: str, left: str, right: str, tail: str, limit: int
+) -> None:
+    from missing_mass.resolution import _bounded_distance
+
+    a, b = head + left + tail, head + right + tail
+    exact = _plain_levenshtein(a, b)
+    assert _bounded_distance(a, b, limit) == (exact if exact <= limit else limit + 1)
+
+
+def test_long_names_with_a_long_shared_prefix_resolve_quickly() -> None:
+    # Regression: the shared prefix used to be skipped one interpreted step per character.
+    stem = "north " * 500
+    names = [f"{stem}{i:03d}" for i in range(200)]
+    start = time.perf_counter()
+    res = resolve([Run("a", tuple(Record(name=name) for name in names))])
+    assert time.perf_counter() - start < 3.0
+    assert res.stats["n_names"] == 200
+    assert res.stats["n_entities"] == 1
+    assert similarity(names[0], names[1]) == pytest.approx(1.0 - 1.0 / len(names[0]))

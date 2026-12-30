@@ -1,4 +1,4 @@
-"""Public Python API: ``estimate`` and helpers.
+"""Public Python API: ``estimate``, ``forecast`` and ``should_stop``.
 
 These functions accept runs in three shapes and normalise them to a
 :class:`~missing_mass.history.CaptureHistory`:
@@ -23,7 +23,9 @@ from missing_mass.history import CaptureHistory
 from missing_mass.records import Run
 
 if TYPE_CHECKING:
+    from missing_mass.forecasting import YieldForecast
     from missing_mass.resolution import ResolutionConfig
+    from missing_mass.stopping import StopDecision
 
 __all__ = [
     "DEFAULT_METHOD_RULE",
@@ -34,6 +36,8 @@ __all__ = [
     "default_method",
     "estimate",
     "estimate_all",
+    "forecast",
+    "should_stop",
 ]
 
 RunsLike = CaptureHistory | Sequence[Run] | Sequence[Iterable[Hashable]]
@@ -48,9 +52,31 @@ RECALL_NOTE = (
 
 #: How ``method="auto"`` picks an estimator.
 DEFAULT_METHOD_RULE = (
-    "auto: one run with repeated detections -> chao1; two runs -> chapman; three or more "
-    "runs -> chao2 (bias-corrected lower bound)"
+    "auto: one run with repeated detections -> chao1; two runs -> chapman; three to twelve "
+    "runs -> loglinear (main effects per run plus heterogeneity and pairwise dependence "
+    "terms, averaged with Akaike weights over the models of a forward search); more than "
+    "twelve runs -> chao2"
 )
+
+#: Largest number of runs the log-linear models accept (2**k cells).
+MAX_LOGLINEAR_RUNS = 12
+
+
+def _loglinear(model: str) -> Callable[..., Estimate]:
+    def run(
+        history: CaptureHistory,
+        level: float = 0.95,
+        criterion: str = "aic",
+        interval: str = "log",
+        average: bool | None = None,
+    ) -> Estimate:
+        from missing_mass.loglinear import loglinear
+
+        return loglinear(
+            history, level, model=model, criterion=criterion, interval=interval, average=average
+        )
+
+    return run
 
 
 def _jackknife(order: int) -> Callable[..., Estimate]:
@@ -72,13 +98,20 @@ METHODS: dict[str, Callable[..., Estimate]] = {
     "jackknife2": _jackknife(2),
     "ace": est.ace,
     "ice": est.ice,
+    "loglinear": _loglinear("auto"),
+    "loglinear-independence": _loglinear("independence"),
+    "loglinear-heterogeneity": _loglinear("heterogeneity"),
 }
 
+_LOGLINEAR_OPTIONS = frozenset({"criterion", "interval"})
 _METHOD_OPTIONS: dict[str, frozenset[str]] = {
     "chao1": frozenset({"bias_corrected"}),
     "chao2": frozenset({"bias_corrected"}),
     "ace": frozenset({"cutoff"}),
     "ice": frozenset({"cutoff"}),
+    "loglinear": _LOGLINEAR_OPTIONS | {"average"},
+    "loglinear-independence": _LOGLINEAR_OPTIONS,
+    "loglinear-heterogeneity": _LOGLINEAR_OPTIONS,
 }
 
 
@@ -114,6 +147,8 @@ def default_method(history: CaptureHistory) -> str:
         return "chao1"
     if k == 2:
         return "chapman"
+    if k <= MAX_LOGLINEAR_RUNS:
+        return "loglinear"
     return "chao2"
 
 
@@ -236,8 +271,9 @@ def estimate(
     resolution:
         Entity-resolution settings, used only when ``runs`` are ``Run`` objects.
     options:
-        Estimator-specific options, for example ``bias_corrected=False`` for
-        the Chao estimators.
+        Estimator-specific options, for example ``criterion="bic"`` or
+        ``interval="profile"`` for the log-linear models,
+        ``bias_corrected=False`` for the Chao estimators.
 
     Returns
     -------
@@ -306,3 +342,82 @@ def estimate_all(
         except InsufficientDataError as exc:
             out[name] = str(exc)
     return out
+
+
+def forecast(
+    runs: RunsLike,
+    horizon: int = 1,
+    *,
+    method: str | None = None,
+    next_size: float | None = None,
+    next_cost: float | None = None,
+    level: float = 0.95,
+    allow_long_horizon: bool = False,
+) -> YieldForecast:
+    """Expected number of new entities in the next ``horizon`` runs.
+
+    By default the forecast is the smoothed Good-Toulmin extrapolation that is
+    consistent with the Chao2 lower bound.  With ``method`` given, the unseen
+    count of that estimator is plugged in instead, so that forecast and
+    population estimate agree.  See :func:`missing_mass.forecasting.forecast_yield`
+    for the valid range.
+    """
+    from missing_mass.forecasting import forecast_yield
+
+    history = as_history(runs)
+    unseen: float | None = None
+    if method is not None:
+        value = estimate(history, method, level=level).unseen
+        unseen = value if math.isfinite(value) and value > 0 else None
+    return forecast_yield(
+        history,
+        horizon,
+        unseen=unseen,
+        next_size=next_size,
+        next_cost=next_cost,
+        level=level,
+        allow_long_horizon=allow_long_horizon,
+    )
+
+
+def should_stop(
+    runs: RunsLike,
+    *,
+    rule: str = "recall",
+    target_recall: float | None = None,
+    budget: float | None = None,
+    delta: float | None = 0.05,
+    method: str = "auto",
+    schedule: str = "basel",
+    max_looks: int | None = None,
+    min_runs: int = 3,
+) -> StopDecision:
+    """Apply a stopping rule after every run and report the decision.
+
+    ``rule="recall"`` stops when recall is at least ``target_recall`` with
+    confidence ``1 - delta``; ``rule="cost"`` stops when the marginal cost per
+    expected new entity exceeds ``budget``.  The rule is evaluated after each
+    run in order, starting after ``min_runs`` runs, and the error probability
+    ``delta`` is spread over the looks by ``schedule`` so that looking
+    repeatedly does not inflate it.  The first look comes after three runs by
+    default, because the interval from two runs rests on assumptions that
+    cannot be checked.  See :mod:`missing_mass.stopping`.
+    """
+    from missing_mass.stopping import evaluate_stopping
+
+    history = as_history(runs)
+
+    def estimator(prefix: CaptureHistory, level: float) -> Estimate:
+        return estimate(prefix, method, level=level)
+
+    return evaluate_stopping(
+        history,
+        estimator,
+        rule=rule,
+        target_recall=target_recall,
+        budget=budget,
+        delta=delta,
+        schedule=schedule,
+        max_looks=max_looks,
+        min_runs=min_runs,
+    )

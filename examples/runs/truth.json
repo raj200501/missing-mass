@@ -1,0 +1,31 @@
+{
+  "n_entities": 400,
+  "n_found": 225,
+  "true_recall": 0.5625,
+  "true_recall_after_each_run": [
+    0.2375,
+    0.355,
+    0.47,
+    0.5625
+  ],
+  "seed": 7,
+  "config": {
+    "entities": 400,
+    "runs": 4,
+    "detection": 0.25,
+    "heterogeneity": "lognormal",
+    "sigma": 1.0,
+    "zipf_exponent": 1.0,
+    "rho": 0.2,
+    "duplicate_rate": 0.0,
+    "name_noise": 0.15,
+    "url_rate": 0.7,
+    "cost": 2.5
+  },
+  "files": [
+    "pass1.jsonl",
+    "pass2.jsonl",
+    "pass3.jsonl",
+    "pass4.jsonl"
+  ]
+}

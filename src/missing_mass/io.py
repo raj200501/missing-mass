@@ -26,6 +26,7 @@ from __future__ import annotations
 import http.client
 import json
 import math
+import numbers
 import os
 import urllib.error
 import urllib.parse
@@ -47,6 +48,7 @@ __all__ = [
     "load_runs",
     "runs_from_findall",
     "runs_from_keys",
+    "write_run_files",
     "write_runs",
 ]
 
@@ -57,6 +59,9 @@ _LAYOUTS = ("auto", "per-run", "long")
 _ADAPTERS = ("generic", "findall")
 _CANONICAL_FIELDS = ("id", "name", "url", "domain", "location", "count", "run", "run_cost")
 _ENTITY_FIELDS = ("id", "name", "url", "domain", "location", "count")
+# Largest accepted multiplicity: counts are stored in 64-bit integer arrays
+# downstream, so a larger value is refused here instead of overflowing there.
+_MAX_COUNT = 2**63 - 1
 
 _API_KEY_ENV = "PARALLEL_API_KEY"
 _BASE_URL_ENV = "MISSING_MASS_FINDALL_BASE_URL"
@@ -186,15 +191,18 @@ def _clean_key(value: object, name: str) -> str | None:
         return None
     if isinstance(value, bool):
         raise _Reject(f"field {name!r} must be a string or an integer, got boolean")
-    if isinstance(value, int):
-        return str(value)
+    if isinstance(value, numbers.Integral):
+        try:
+            return str(int(value))
+        except ValueError:
+            raise _Reject(f"field {name!r} is an integer with too many digits") from None
     if isinstance(value, str):
         return value.strip() or None
     raise _Reject(f"field {name!r} must be a string or an integer, got {_type_name(value)}")
 
 
 def _clean_count(value: object, name: str) -> int:
-    """Parse a multiplicity: a positive integer (integral floats are accepted)."""
+    """Parse a multiplicity: an integer in ``1 .. 2**63 - 1`` (integral floats pass)."""
     if value is None:
         return 1
     if isinstance(value, bool):
@@ -203,18 +211,21 @@ def _clean_count(value: object, name: str) -> int:
         if not math.isfinite(value) or value != math.floor(value):
             raise _Reject(f"bad {name}: expected a positive integer, got {value!r}")
         value = int(value)
-    if not isinstance(value, int):
+    if not isinstance(value, numbers.Integral):
         raise _Reject(f"bad {name}: expected a positive integer, got {_type_name(value)}")
-    if value < 1:
-        raise _Reject(f"bad {name}: expected a positive integer, got {value}")
-    return value
+    count = int(value)
+    if abs(count) > _MAX_COUNT:
+        raise _Reject(f"bad {name}: outside the supported range 1 to 2**63 - 1")
+    if count < 1:
+        raise _Reject(f"bad {name}: expected a positive integer, got {count}")
+    return count
 
 
 def _clean_cost(value: object, name: str) -> float | None:
     """Parse a run cost: a finite non-negative number, or ``None`` for null."""
     if value is None:
         return None
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if isinstance(value, bool) or not isinstance(value, numbers.Real):
         raise _Reject(f"bad {name}: expected a non-negative number, got {_type_name(value)}")
     try:
         cost = float(value)
@@ -222,7 +233,7 @@ def _clean_cost(value: object, name: str) -> float | None:
         raise _Reject(f"bad {name}: the value is too large") from None
     if not math.isfinite(cost) or cost < 0.0:
         raise _Reject(f"bad {name}: expected a finite non-negative number, got {cost!r}")
-    return cost
+    return cost + 0.0  # turns a negative zero into a plain zero
 
 
 def _resolve_field_map(field_map: Mapping[str, str] | None) -> dict[str, str]:
@@ -243,14 +254,21 @@ def _resolve_field_map(field_map: Mapping[str, str] | None) -> dict[str, str]:
 
 
 def _check_statuses(include_statuses: Sequence[str]) -> frozenset[str]:
-    statuses = (include_statuses,) if isinstance(include_statuses, str) else tuple(include_statuses)
+    statuses: tuple[object, ...]
+    if isinstance(include_statuses, str):
+        statuses = (include_statuses,)
+    else:
+        try:
+            statuses = tuple(include_statuses)
+        except TypeError:
+            raise InputError("include_statuses must be a sequence of match statuses") from None
     unknown = [status for status in statuses if status not in FINDALL_STATUSES]
     if unknown:
         raise InputError(
             f"unknown match status {unknown[0]!r}; expected a subset of "
             f"{', '.join(FINDALL_STATUSES)}"
         )
-    return frozenset(statuses)
+    return frozenset(status for status in statuses if isinstance(status, str))
 
 
 # --------------------------------------------------------------------------- #
@@ -267,6 +285,9 @@ def _open_binary(path: Path) -> Any:
         raise InputError(f"{path}: is a directory, expected a file") from None
     except OSError as exc:
         raise InputError(f"{path}: cannot be read ({exc.strerror or type(exc).__name__})") from exc
+    except ValueError:
+        # For example a path with an embedded null character.
+        raise InputError(f"{str(path)!r}: not a usable file path") from None
 
 
 def _json_objects(path: Path, sink: _Sink) -> Iterator[tuple[int, dict[str, Any]]]:
@@ -341,6 +362,11 @@ def _load_generic(
                 f"{path}: duplicate run id {run_id!r}; the per-run layout takes the run id "
                 f"from the file stem, which is already used by {stems[run_id]}"
             )
+        if run_id in builders:
+            raise InputError(
+                f"{path}: duplicate run id {run_id!r}; the per-run layout takes the run id "
+                "from the file stem, which is already used by a run of a long-layout file"
+            )
         stems[run_id] = path
         declare(run_id)
         return run_id
@@ -367,6 +393,11 @@ def _load_generic(
                     run_id = _clean_key(run_value, names["run"])
                     if run_id is None:
                         raise _Reject(f"missing or empty {names['run']!r} field")
+                    if run_id in stems:
+                        raise InputError(
+                            f"{name}:{number}: duplicate run id {run_id!r}; it is already "
+                            f"used by the per-run file {stems[run_id]}"
+                        )
                 else:
                     assert file_run is not None
                     run_id = file_run
@@ -422,7 +453,7 @@ def _findall_run(
         sink.skip(path, line, f"expected a FindAll result object, got {_type_name(result)}")
         return None
     candidates = result.get("candidates")
-    if not isinstance(candidates, list):
+    if not isinstance(candidates, (list, tuple)):
         sink.skip(path, line, "not a FindAll result: required field 'candidates' is not an array")
         return None
 
@@ -514,7 +545,8 @@ def runs_from_findall(
     Parameters
     ----------
     results
-        Result objects, in run order.
+        Result objects, in run order.  A single result object is accepted in
+        place of a one-element sequence.
     include_statuses
         The ``match_status`` values to keep; a subset of
         :data:`FINDALL_STATUSES`.  The default keeps the candidates the API
@@ -537,10 +569,17 @@ def runs_from_findall(
         If ``include_statuses`` contains an unknown status.
     """
     include = _check_statuses(include_statuses)
+    given: object = results
+    if isinstance(given, (str, bytes)) or not isinstance(given, Iterable):
+        raise InputError("results must be a sequence of FindAll result objects")
+    if costs is not None and not isinstance(costs, Mapping):
+        raise InputError("costs must be a mapping from findall_id to cost")
+    # A single result object is accepted in place of a one-element sequence.
+    items: Iterable[object] = [given] if isinstance(given, Mapping) else given
     sink = _Sink(strict=False)
     seen: set[str] = set()
     runs: list[Run] = []
-    for index, result in enumerate(results):
+    for index, result in enumerate(items):
         run = _findall_run(result, index + 1, include, costs, sink, f"results[{index}]", 0, seen)
         if run is not None:
             runs.append(run)
@@ -572,8 +611,8 @@ def _findall_documents(path: Path, sink: _Sink) -> Iterator[tuple[int, object]]:
         return
     try:
         document = json.loads(text)
-    except (ValueError, RecursionError):
-        document = None
+    except (ValueError, RecursionError) as exc:
+        error: Exception = exc
     else:
         if isinstance(document, list):
             for item in document:
@@ -581,11 +620,38 @@ def _findall_documents(path: Path, sink: _Sink) -> Iterator[tuple[int, object]]:
         else:
             yield 0, document
         return
-    # Split on line feeds only: str.splitlines would also break on separators
-    # such as U+2028, which may legally occur inside JSON strings.
-    for number, raw in enumerate(text.split("\n"), start=1):
-        if not raw.strip():
-            continue
+
+    def lines() -> Iterator[tuple[int, str]]:
+        # Split on line feeds only (str.splitlines would also break on
+        # separators such as U+2028, which may legally occur inside JSON
+        # strings) and one line at a time, so the text is not held twice.
+        start = 0
+        number = 0
+        while start < len(text):
+            end = text.find("\n", start)
+            if end < 0:
+                end = len(text)
+            number += 1
+            raw = text[start:end]
+            start = end + 1
+            if raw.strip():
+                yield number, raw
+
+    def is_object(raw: str) -> bool:
+        try:
+            return isinstance(json.loads(raw), dict)
+        except (ValueError, RecursionError):
+            return False
+
+    if not any(is_object(raw) for _, raw in lines()):
+        # No line holds a result object, so this is not JSON Lines but one
+        # damaged document (truncated, say): report it once, not once per line.
+        if isinstance(error, json.JSONDecodeError):
+            sink.skip(name, error.lineno, f"invalid JSON: {error.msg} (column {error.colno})")
+        else:
+            sink.skip(name, 0, "invalid JSON: the document cannot be parsed")
+        return
+    for number, raw in lines():
         try:
             value = json.loads(raw)
         except json.JSONDecodeError as exc:
@@ -663,13 +729,15 @@ def load_runs(
     ------
     InputError
         For a missing or unreadable file, a file that mixes layouts, two
-        per-run files with the same stem, an unknown option value, or, with
-        ``strict=True``, the first malformed record.
+        per-run files with the same stem, a per-run file whose stem repeats a
+        long-layout run id, an unknown option value, or, with ``strict=True``,
+        the first malformed record.
 
     Notes
     -----
     Entity records need at least one of ``id``, ``name`` and ``url`` (or
-    ``domain``); ``count`` is a positive integer with default 1.  A record
+    ``domain``); ``count`` is a positive integer of at most ``2**63 - 1``
+    (counts are stored as 64-bit integers downstream) with default 1.  A record
     with ``run_cost`` and no entity field is a run metadata record: it sets
     the cost of its run and declares that the run took place, which is how a
     run that returned nothing is represented.  In the per-run layout an empty
@@ -719,9 +787,15 @@ def _record_object(run_id: str, record: Record) -> dict[str, Any]:
         obj[key] = value
     if len(obj) == 1 or not any((obj.get(key) or "").strip() for key in ("id", "name", "url")):
         raise InputError(f"run {run_id!r}: a record has none of id, name and url")
-    count = record.count
-    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
-        raise InputError(f"run {run_id!r}: record count must be a positive integer, got {count!r}")
+    raw_count: object = record.count
+    if raw_count is None or isinstance(raw_count, float):
+        raise InputError(f"run {run_id!r}: record count must be a positive integer")
+    try:
+        count = _clean_count(raw_count, "count")
+    except _Reject as exc:
+        raise InputError(
+            f"run {run_id!r}: record count must be a positive integer ({exc})"
+        ) from None
     if count != 1:
         obj["count"] = count
     return obj
@@ -744,22 +818,94 @@ def write_runs(runs: Sequence[Run], path: str | os.PathLike[str]) -> None:
     ------
     InputError
         If the runs cannot be represented: an empty or repeated run id, a
-        record without ``id``, ``name`` and ``url``, a count below 1, or a
-        negative or non-finite cost.  Everything is validated before the file
+        record without ``id``, ``name`` and ``url``, a count that is not an
+        integer between 1 and ``2**63 - 1``, a negative or non-finite cost, or
+        an element that is not a ``Run`` of ``Record`` objects.  Everything is
+        validated before the file
         is opened, so a failed call leaves no partial file behind.
     """
-    lines: list[bytes] = []
+    lines = [line for _, run_lines in _encode_runs(runs, with_run_field=True) for line in run_lines]
+    _write_lines(path, lines)
+
+
+def write_run_files(runs: Sequence[Run], directory: str | os.PathLike[str]) -> tuple[Path, ...]:
+    """Write one JSON Lines file per run, in the per-run layout.
+
+    Run ``r`` goes to ``<directory>/<r>.jsonl``: a run metadata record
+    ``{"run_cost": ...}`` when the cost is known or the run is empty, followed
+    by one record per entity without a ``run`` field (the run id is the file
+    stem).  The directory is created if needed.  ``load_runs`` on the returned
+    paths gives the same runs, under the conditions stated for
+    :func:`write_runs`.
+
+    Returns
+    -------
+    tuple of Path
+        The files written, in run order.
+
+    Raises
+    ------
+    InputError
+        As for :func:`write_runs`, and when a run id cannot serve as a file
+        stem (it contains a path separator or starts with a dot).  Everything
+        is validated before the first file is written.
+    """
+    encoded = _encode_runs(runs, with_run_field=False)
+    for run_id, _ in encoded:
+        if "/" in run_id or "\\" in run_id or "\x00" in run_id or run_id.startswith("."):
+            raise InputError(f"run id {run_id!r} cannot be used as a file name")
+    try:
+        target = Path(directory)
+        target.mkdir(parents=True, exist_ok=True)
+    except (OSError, ValueError, TypeError) as exc:
+        raise InputError(f"{directory!r}: cannot be used as an output directory") from exc
+    paths: list[Path] = []
+    for run_id, lines in encoded:
+        path = target / f"{run_id}.jsonl"
+        _write_lines(path, lines)
+        paths.append(path)
+    return tuple(paths)
+
+
+def _write_lines(path: str | os.PathLike[str], lines: Sequence[bytes]) -> None:
+    try:
+        with open(path, "wb") as handle:
+            for line in lines:
+                handle.write(line)
+                handle.write(b"\n")
+    except OSError as exc:
+        raise InputError(
+            f"{os.fspath(path)}: cannot be written ({exc.strerror or type(exc).__name__})"
+        ) from exc
+
+
+def _encode_runs(runs: Sequence[Run], *, with_run_field: bool) -> list[tuple[str, list[bytes]]]:
+    """Validate ``runs`` and encode every run as JSON lines (metadata record first)."""
+    out: list[tuple[str, list[bytes]]] = []
     seen: set[str] = set()
 
     def encode(run_id: str, obj: dict[str, Any]) -> bytes:
+        if not with_run_field:
+            obj = {key: value for key, value in obj.items() if key != "run"}
         try:
             return json.dumps(obj, ensure_ascii=False).encode("utf-8")
         except ValueError:
             # Unpaired surrogates, or an integer too long to be printed.
             raise InputError(f"run {run_id!r}: a value cannot be encoded as UTF-8 JSON") from None
 
-    for run in runs:
+    given: object = runs
+    if isinstance(given, (str, bytes, Run)) or not isinstance(given, Iterable):
+        raise InputError("runs must be a sequence of Run objects")
+    for item in given:
+        if not isinstance(item, Run):
+            raise InputError(f"runs must hold Run objects, got {type(item).__name__}")
+        run = item
         run_id = run.run_id
+        entries: object = run.records
+        if not isinstance(entries, (tuple, list)):
+            raise InputError(f"run {run_id!r}: records must be a tuple of Record objects")
+        if not all(isinstance(entry, Record) for entry in entries):
+            raise InputError(f"run {run_id!r}: records must be a tuple of Record objects")
         if not isinstance(run_id, str) or not run_id.strip() or run_id != run_id.strip():
             raise InputError(
                 f"run id {run_id!r} must be a non-empty string without surrounding whitespace"
@@ -771,19 +917,13 @@ def write_runs(runs: Sequence[Run], path: str | os.PathLike[str]) -> None:
             cost = _clean_cost(run.cost, "cost")
         except _Reject as exc:
             raise InputError(f"run {run_id!r}: {exc}") from None
+        lines: list[bytes] = []
         if cost is not None or not run.records:
             lines.append(encode(run_id, {"run": run_id, "run_cost": cost}))
         for record in run.records:
             lines.append(encode(run_id, _record_object(run_id, record)))
-    try:
-        with open(path, "wb") as handle:
-            for line in lines:
-                handle.write(line)
-                handle.write(b"\n")
-    except OSError as exc:
-        raise InputError(
-            f"{os.fspath(path)}: cannot be written ({exc.strerror or type(exc).__name__})"
-        ) from exc
+        out.append((run_id, lines))
+    return out
 
 
 def runs_from_keys(
@@ -815,12 +955,18 @@ def runs_from_keys(
     """
     if isinstance(runs, (str, bytes)):
         raise InputError("runs must be a sequence of collections of keys, not a string")
-    batches = list(runs)
+    try:
+        batches = list(runs)
+    except TypeError:
+        raise InputError("runs must be a sequence of collections of keys") from None
     n_runs = len(batches)
     if run_ids is None:
         ids = [f"run{index}" for index in range(1, n_runs + 1)]
     else:
-        ids = [run_ids] if isinstance(run_ids, str) else list(run_ids)
+        try:
+            ids = [run_ids] if isinstance(run_ids, str) else list(run_ids)
+        except TypeError:
+            raise InputError("run_ids must be a sequence of strings") from None
         if len(ids) != n_runs:
             raise InputError(f"got {len(ids)} run ids for {n_runs} runs")
         for run_id in ids:
@@ -834,7 +980,10 @@ def runs_from_keys(
     else:
         if isinstance(costs, (str, bytes, int, float)):
             raise InputError("costs must be a sequence with one entry per run")
-        raw_costs = list(costs)
+        try:
+            raw_costs = list(costs)
+        except TypeError:
+            raise InputError("costs must be a sequence with one entry per run") from None
         if len(raw_costs) != n_runs:
             raise InputError(f"got {len(raw_costs)} costs for {n_runs} runs")
         try:
@@ -918,18 +1067,24 @@ def fetch_findall_result(
     if not key.isprintable() or not key.isascii():
         raise InputError("the API key contains characters that cannot be sent in an HTTP header")
 
-    base = base_url or os.environ.get(_BASE_URL_ENV) or _DEFAULT_BASE_URL
+    base: object = base_url or os.environ.get(_BASE_URL_ENV) or _DEFAULT_BASE_URL
+    if not isinstance(base, str):
+        raise InputError("base_url must be a string such as https://host")
     try:
         parts = urllib.parse.urlsplit(base)
     except ValueError:
         raise InputError(f"invalid base URL {base!r}") from None
     if parts.scheme not in ("http", "https") or not parts.netloc:
         raise InputError(f"invalid base URL {base!r}: expected http(s)://host")
+    if parts.query or parts.fragment:
+        raise InputError(f"invalid base URL {base!r}: it must not carry a query or a fragment")
     identifier = urllib.parse.quote(findall_id.strip(), safe="")
     url = f"{base.rstrip('/')}/v1beta/findall/runs/{identifier}/result"
 
-    headers = {"x-api-key": key, "Accept": "application/json"}
-    request = urllib.request.Request(url, headers=headers, method="GET")
+    request = urllib.request.Request(url, headers={"Accept": "application/json"}, method="GET")
+    # The key is an unredirected header: it is sent with this request only and
+    # is not copied to the target if the server answers with a redirect.
+    request.add_unredirected_header("x-api-key", key)
     # Error messages are built from the status code or the transport reason
     # only, and exceptions are not chained, so that request headers can never
     # end up in a traceback.

@@ -25,6 +25,7 @@ from missing_mass.io import (
     load_runs,
     runs_from_findall,
     runs_from_keys,
+    write_run_files,
     write_runs,
 )
 from missing_mass.records import Record, Run
@@ -277,12 +278,27 @@ def test_good_counts(tmp_path: Path) -> None:
             {"name": "B", "count": 7.0},
             {"name": "C", "count": None},
             {"name": "D"},
-            {"name": "E", "count": 10**30},
+            {"name": "E", "count": 2**63 - 1},
         ],
     )
     result = load_runs([path])
-    assert [record.count for record in result.runs[0].records] == [1, 7, 1, 1, 10**30]
+    assert [record.count for record in result.runs[0].records] == [1, 7, 1, 1, 2**63 - 1]
     assert result.issues == ()
+
+
+@pytest.mark.parametrize("count", [2**63, 10**30, 1e308])
+def test_counts_beyond_64_bits_are_skipped(tmp_path: Path, count: Any) -> None:
+    # Counts end up in 64-bit integer arrays downstream; a larger value is
+    # reported here instead of overflowing there.
+    path = write_lines(tmp_path / "r.jsonl", [{"name": "A", "count": count}, {"name": "B"}])
+    result = load_runs([path])
+    assert [record.name for record in result.runs[0].records] == ["B"]
+    assert result.n_skipped == 1
+    assert result.issues[0].line == 1
+    assert "2**63 - 1" in result.issues[0].message
+    with pytest.raises(InputError, match="count"):
+        write_runs([Run("a", (Record(name="A", count=10**30),))], tmp_path / "out.jsonl")
+    assert not (tmp_path / "out.jsonl").exists()
 
 
 @pytest.mark.parametrize("cost", [-0.5, "3", True, [1], float("inf"), float("nan"), 10**400])
@@ -556,8 +572,11 @@ def test_arbitrary_json_never_escapes_as_a_raw_error(
     write_lines(path, values)
     result = load_runs([path], layout=layout)
     assert result.n_records == sum(len(run.records) for run in result.runs)
-    assert result.n_skipped <= len(values)
-    assert all(1 <= issue.line <= len(values) for issue in result.issues)
+    # A generated string is written verbatim and may itself contain line
+    # feeds, so the bound is the number of physical lines, not of values.
+    n_lines = path.read_bytes().count(b"\n")
+    assert result.n_skipped <= n_lines
+    assert all(1 <= issue.line <= n_lines for issue in result.issues)
     for run in result.runs:
         assert run.cost is None or run.cost >= 0.0
         for record in run.records:
@@ -881,7 +900,9 @@ def test_fetch_findall_result_with_monkeypatched_urlopen(clean_env: pytest.Monke
     )
     assert request.get_method() == "GET"
     assert request.get_header("X-api-key") == "key-from-environment"
-    assert set(request.headers) == {"X-api-key", "Accept"}
+    assert {name for name, _ in request.header_items()} == {"X-api-key", "Accept"}
+    # The key must not be copied to the target of an HTTP redirect.
+    assert set(request.headers) == {"Accept"}
     assert timeout == 5.0
 
     runs, issues = runs_from_findall([document])
@@ -956,3 +977,176 @@ def test_fetch_findall_result_errors_never_echo_the_key(clean_env: pytest.Monkey
             fetch_findall_result(**{"api_key": secret, **kwargs})
         assert secret not in str(excinfo.value)
     assert fake.calls == []
+
+
+# --------------------------------------------------------------------------- #
+# Regression tests for degenerate input
+# --------------------------------------------------------------------------- #
+
+
+def test_per_run_stem_and_long_run_id_do_not_merge(tmp_path: Path) -> None:
+    long_file = write_lines(tmp_path / "all.jsonl", [{"run": "r1", "name": "A"}])
+    per_run_file = write_lines(tmp_path / "r1.jsonl", [{"name": "B"}])
+    with pytest.raises(InputError, match="duplicate run id 'r1'"):
+        load_runs([long_file, per_run_file])
+    with pytest.raises(InputError, match=r"all\.jsonl:1: duplicate run id 'r1'"):
+        load_runs([per_run_file, long_file])
+
+
+def test_unusable_path_is_an_input_error() -> None:
+    with pytest.raises(InputError, match="not a usable file path"):
+        load_runs(["bad\x00name.jsonl"])
+
+
+def test_damaged_findall_document_is_reported_once(tmp_path: Path) -> None:
+    text = FINDALL[0].read_text(encoding="utf-8")
+    assert text.count("\n") > 10
+    path = tmp_path / "truncated.json"
+    path.write_text(text[: len(text) // 2], encoding="utf-8")
+    result = load_runs([path], adapter="findall")
+    assert result.runs == ()
+    assert result.n_skipped == 1
+    assert len(result.issues) == 1
+    assert result.issues[0].line >= 1
+    assert result.issues[0].message.startswith("invalid JSON")
+    with pytest.raises(InputError, match=r"truncated\.json:\d+: invalid JSON"):
+        load_runs([path], adapter="findall", strict=True)
+
+
+def test_findall_accepts_one_result_and_rejects_non_sequences() -> None:
+    result = json.loads(FINDALL[0].read_text(encoding="utf-8"))
+    assert runs_from_findall(result) == runs_from_findall([result])
+    as_tuple = {**result, "candidates": tuple(result["candidates"])}
+    assert runs_from_findall([as_tuple])[0] == runs_from_findall([result])[0]
+    bad_calls: list[Any] = [
+        lambda: runs_from_findall(None),  # type: ignore[arg-type]
+        lambda: runs_from_findall("text"),  # type: ignore[arg-type]
+        lambda: runs_from_findall([result], include_statuses=None),  # type: ignore[arg-type]
+        lambda: runs_from_findall([result], costs=[1.0]),  # type: ignore[arg-type]
+    ]
+    for call in bad_calls:
+        with pytest.raises(InputError):
+            call()
+
+
+def test_write_runs_rejects_objects_that_are_not_runs(tmp_path: Path) -> None:
+    out = tmp_path / "out.jsonl"
+    bad_inputs: list[Any] = [
+        None,
+        "text",
+        Run("a"),
+        [{"run_id": "a"}],
+        [Run("a", ({"name": "A"},))],  # type: ignore[arg-type]
+        [Run("a", None)],  # type: ignore[arg-type]
+        [Run("a", (Record(name="A", count=2.5),))],  # type: ignore[arg-type]
+    ]
+    for bad in bad_inputs:
+        with pytest.raises(InputError):
+            write_runs(bad, out)
+        assert not out.exists()
+
+
+def test_integer_like_values_from_arrays_are_accepted(tmp_path: Path) -> None:
+    np = pytest.importorskip("numpy")
+    runs = runs_from_keys([np.array([3, 3, 4]), np.array(["x"])], costs=np.array([1.0, 2.0]))
+    assert runs[0].records == (Record(id="3", count=2), Record(id="4"))
+    assert runs[1].records == (Record(id="x"),)
+    assert [run.cost for run in runs] == [1.0, 2.0]
+    out = tmp_path / "out.jsonl"
+    write_runs([Run("a", (Record(name="A", count=np.int64(3)),), cost=np.int64(2))], out)
+    assert load_runs([out]).runs == (Run("a", (Record(name="A", count=3),), cost=2.0),)
+
+
+def test_runs_from_keys_degenerate_arguments() -> None:
+    bad_calls: list[Any] = [
+        lambda: runs_from_keys(None),  # type: ignore[arg-type]
+        lambda: runs_from_keys([["a"]], run_ids=5),  # type: ignore[arg-type]
+        lambda: runs_from_keys([["a"]], costs=object()),  # type: ignore[arg-type]
+        lambda: runs_from_keys([[10**5000]]),  # type: ignore[list-item]
+    ]
+    for call in bad_calls:
+        with pytest.raises(InputError):
+            call()
+
+
+def test_negative_zero_cost_is_plain_zero(tmp_path: Path) -> None:
+    path = write_lines(tmp_path / "r.jsonl", ['{"run_cost": -0.0}'])
+    assert repr(load_runs([path]).runs[0].cost) == "0.0"
+
+
+def test_fetch_findall_result_rejects_unusable_base_url(clean_env: pytest.MonkeyPatch) -> None:
+    def fail(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("no request may be sent")
+
+    clean_env.setattr(urllib.request, "urlopen", fail)
+    for base_url in (5, "https://host.example/?page=1", "https://host.example/#part"):
+        with pytest.raises(InputError, match="base") as excinfo:
+            fetch_findall_result("x", api_key="k-value", base_url=base_url)  # type: ignore[arg-type]
+        assert "k-value" not in str(excinfo.value)
+
+
+# ------------------------------------------------------------- one file per run
+
+
+def test_write_run_files_round_trip(tmp_path: Path) -> None:
+    runs = (
+        Run(
+            "alpha",
+            (
+                Record(id="1", name="Acme", url="https://acme.example", location="Oslo", count=2),
+                Record(name="Globex"),
+            ),
+            2.5,
+        ),
+        Run("beta", (), None),
+        Run("gamma", (Record(id="3"),), None),
+    )
+    paths = write_run_files(runs, tmp_path / "out" / "nested")
+    assert [p.name for p in paths] == ["alpha.jsonl", "beta.jsonl", "gamma.jsonl"]
+    loaded = load_runs(paths)
+    assert loaded.runs == runs
+    assert loaded.n_skipped == 0
+    first = paths[0].read_text(encoding="utf-8").splitlines()
+    assert json.loads(first[0]) == {"run_cost": 2.5}
+    assert len(first) == 3
+    # The run id is the file stem; records carry no run field.
+    assert all("run" not in json.loads(line) for line in first[1:])
+    # An empty run still gets a file that loads as an empty run.
+    assert paths[1].read_text(encoding="utf-8").strip() != ""
+    # A run with records and no cost needs no metadata record.
+    assert len(paths[2].read_text(encoding="utf-8").splitlines()) == 1
+
+
+def test_write_run_files_and_write_runs_agree(tmp_path: Path) -> None:
+    runs = (
+        Run("a", (Record(id="x"), Record(id="y", count=3)), 1.0),
+        Run("b", (Record(id="y"), Record(name="Initech", location="Austin")), 4.0),
+    )
+    per_run = load_runs(write_run_files(runs, tmp_path / "per_run")).runs
+    write_runs(runs, tmp_path / "long.jsonl")
+    long = load_runs([tmp_path / "long.jsonl"]).runs
+    assert per_run == long == runs
+
+
+@pytest.mark.parametrize("run_id", ["a/b", "a\\b", ".hidden", "nul\x00byte"])
+def test_write_run_files_rejects_ids_that_are_not_file_names(tmp_path: Path, run_id: str) -> None:
+    with pytest.raises(InputError, match="file name"):
+        write_run_files([Run(run_id, (Record(id="1"),))], tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+
+def test_write_run_files_validates_everything_before_writing(tmp_path: Path) -> None:
+    runs = [Run("ok", (Record(id="1"),)), Run("bad/name", (Record(id="2"),))]
+    with pytest.raises(InputError):
+        write_run_files(runs, tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+    with pytest.raises(InputError):
+        write_run_files([Run("same", (Record(id="1"),)), Run("same", ())], tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+
+def test_write_run_files_reports_an_unusable_directory(tmp_path: Path) -> None:
+    blocker = tmp_path / "file"
+    blocker.write_text("x", encoding="utf-8")
+    with pytest.raises(InputError, match="output directory"):
+        write_run_files([Run("a", (Record(id="1"),))], blocker / "sub")
