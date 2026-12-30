@@ -571,3 +571,17 @@ def test_options_of_forecast_stop_and_simulate_that_change_the_result(
         for line in path.read_text(encoding="utf-8").splitlines()
     ]
     assert not [record for record in records if "url" in record]
+
+
+def test_the_package_runs_as_a_module() -> None:
+    # `python -m missing_mass` is the command for an environment whose scripts
+    # directory is not on the path.
+    done = subprocess.run(
+        [sys.executable, "-m", "missing_mass", "estimate", *EXAMPLES[:2]],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.startswith("2 runs, ")
+    assert "estimated recall" in done.stdout

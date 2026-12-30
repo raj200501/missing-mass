@@ -54,6 +54,8 @@ All notable changes to this project are documented here. The format follows
   clean virtual environment.
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
+- `python -m missing_mass` runs the command, for environments whose scripts
+  directory is not on the path.
 - `tools/property_sweep.sh`, which runs the property tests with random cases
   once per seed; an ordinary test run now draws the same cases every time.
 - `docs/PAPER.md`, a short technical report: problem, method, evaluation
