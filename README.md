@@ -1,7 +1,47 @@
 # missing-mass
 
-Recall without a gold set: capture-recapture estimators, confidence intervals
-and stopping rules for entity-discovery systems.
+`missing-mass` estimates the recall of an entity-discovery system ("find every
+company that matches these criteria") when there is no gold set. It reads the
+results of repeated passes over the same question and turns how much they
+overlap into an estimate of how many entities there are to find
+(capture-recapture), with a confidence interval, a forecast of what one more
+pass would add and a rule for when to stop.
+
+Four passes over a simulated world of 400 companies, of which they found 225:
+
+```bash
+missing-mass estimate examples/runs/pass*.jsonl
+```
+
+<!-- begin: run: missing-mass estimate examples/runs/pass*.jsonl -->
+```text
+4 runs, 225 distinct entities after resolution
+  run                         size     new  seen before      cost
+  pass1                         95      95            0       2.5
+  pass2                        100      47           53       2.5
+  pass3                        108      46           62       2.5
+  pass4                        114      37           77       2.5
+
+method: loglinear (selected by auto), weighted average of 23 models (best:
+    heterogeneity+pair(0,1)+pair(1,3))
+  estimated total N    433.7   (se 72.7)
+  95% interval for N   [332.6, 630.0]   (log)
+  estimated unseen     208.7
+  estimated recall     51.9%   95% interval [35.7%, 67.7%]
+  naive recall         100.0%   (found / union of all runs, by construction)
+
+Recall is relative to the discoverable universe of these runs: the entities that
+    a pass of this kind can return. Entities that no pass can ever reach are
+    invisible to every estimator and are not counted.
+```
+<!-- end -->
+
+The true recall is 225 / 400 = 56%, inside the interval; the naive figure is
+100% by construction. [Results](#results) measures how often that holds on
+simulated worlds, on a synthetic retrieval replay and on a public test
+collection with human relevance judgements (the figure there shows it query
+by query), and [Limitations](#limitations) lists where it does not.
+[Quickstart](#quickstart) has the installation and the other commands.
 
 ## The problem
 
@@ -11,13 +51,10 @@ has no gold set in production, so nobody knows what fraction of the matching
 entities a run returned. Repeated, differently formulated passes over the same
 question do carry that information in how much they overlap: if the passes
 keep returning the same entities, little is left to find; if each pass returns
-mostly new ones, a lot is. `missing-mass` turns that overlap into an estimate
-of the number of entities the passes could have found, a confidence interval
-for it, and from there recall, a forecast of what one more pass would add, and
-a rule for when to stop.
+mostly new ones, a lot is.
 
-**Worked example.** `examples/runs` holds four passes over a simulated world
-of 400 companies. Pass 1 returned 95 companies and pass 2 returned 100, of
+**Worked example.** `examples/runs` holds the four passes of the example
+above. Pass 1 returned 95 companies and pass 2 returned 100, of
 which 53 were already in pass 1. If pass 2 is an independent sample of the
 same universe, 53 of 100 means pass 1 holds about 53% of it, so the universe
 has about 95 x 100 / 53 = 179 companies. That is the whole idea, and on these
@@ -26,8 +63,7 @@ every pass, and passes 1 and 2 were generated to be correlated, both of which
 inflate the overlap. With all four passes and a model that has a term for
 unequal discoverability and terms for dependent pairs of passes, the estimate
 is 434 companies (95% interval 333 to 630), that is a recall of 52% (36% to
-68%). The true recall is 225 / 400 = 56%. The naive figure, entities found
-over entities known, is 100% by construction.
+68%) against a true recall of 56%.
 
 ## How it works
 
@@ -82,28 +118,7 @@ pip install -e ".[dev]"
 missing-mass estimate examples/runs/pass*.jsonl
 ```
 
-<!-- begin: run: missing-mass estimate examples/runs/pass*.jsonl -->
-```text
-4 runs, 225 distinct entities after resolution
-  run                         size     new  seen before      cost
-  pass1                         95      95            0       2.5
-  pass2                        100      47           53       2.5
-  pass3                        108      46           62       2.5
-  pass4                        114      37           77       2.5
-
-method: loglinear (selected by auto), weighted average of 23 models (best:
-    heterogeneity+pair(0,1)+pair(1,3))
-  estimated total N    433.7   (se 72.7)
-  95% interval for N   [332.6, 630.0]   (log)
-  estimated unseen     208.7
-  estimated recall     51.9%   95% interval [35.7%, 67.7%]
-  naive recall         100.0%   (found / union of all runs, by construction)
-
-Recall is relative to the discoverable universe of these runs: the entities that
-    a pass of this kind can return. Entities that no pass can ever reach are
-    invisible to every estimator and are not counted.
-```
-<!-- end -->
+The last command prints the estimate shown at the top of this page.
 
 Should we stop? The rule below asks for a recall of at least 80% with 95%
 confidence and looks after every pass from the third on:
