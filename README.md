@@ -682,8 +682,9 @@ missing-mass bench all --smoke
 Continuous integration runs these on Python 3.11, 3.12 and 3.13 and the tests
 once more against the lowest supported numpy and scipy.
 `tools/release_check.sh` repeats all of it, and the quickstart above, from a
-fresh clone. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and
-[`CHANGELOG.md`](CHANGELOG.md).
+fresh clone. The property tests draw the same cases on every run;
+`tools/property_sweep.sh` runs them with random cases over 300 seeds. See
+[`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 
