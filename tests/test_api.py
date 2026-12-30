@@ -4,9 +4,18 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import pytest
 
-from missing_mass import CaptureHistory, InsufficientDataError, Record, Run
+from missing_mass import (
+    CaptureHistory,
+    InsufficientDataError,
+    Record,
+    Run,
+    diagnose,
+    forecast,
+    should_stop,
+)
 from missing_mass.api import (
     METHODS,
     as_history,
@@ -150,3 +159,60 @@ def test_package_exports_the_entry_points_as_functions() -> None:
     assert missing_mass.estimate(runs).n_hat == pytest.approx(estimate(runs).n_hat)
     assert missing_mass.forecast(runs).horizon == 1
     assert missing_mass.should_stop(runs, target_recall=0.5).rule == "recall"
+
+
+def test_a_count_matrix_is_not_read_as_runs_of_entity_keys() -> None:
+    rng = np.random.default_rng(3)
+    matrix = (rng.random((200, 4)) < 0.3).astype(int)
+    calls = (
+        estimate,
+        estimate_all,
+        diagnose,
+        lambda runs: forecast(runs, 1),
+        lambda runs: should_stop(runs, target_recall=0.8),
+    )
+    for call in calls:
+        # Read as runs, the 200 rows would be 200 runs that each returned the keys 0 and 1.
+        with pytest.raises(TypeError, match=r"CaptureHistory\.from_matrix"):
+            call(matrix)
+    # The two readings of an array, spelled out.
+    by_matrix = estimate(CaptureHistory.from_matrix(matrix))
+    assert by_matrix.n_runs == 4
+    rows_as_runs = estimate(np.array([[1, 2, 3], [2, 3, 4], [1, 3, 5]]).tolist())
+    assert (rows_as_runs.n_runs, rows_as_runs.n_observed) == (3, 5)
+    # A list of arrays is one array of entity keys per run, which is not ambiguous.
+    listed = estimate([np.array([1, 2, 3]), np.array([2, 3, 4]), np.array([1, 3, 5])])
+    assert (listed.n_runs, listed.n_observed) == (3, 5)
+    assert listed.n_hat == rows_as_runs.n_hat
+
+
+def test_arguments_of_the_wrong_kind_are_named() -> None:
+    history = CaptureHistory.from_patterns(
+        {(1, 0, 0): 30, (0, 1, 0): 25, (1, 1, 0): 12, (0, 1, 1): 9}
+    )
+    wrong_runs = (None, 5, 2.5, "abc", b"abc", {"a": ["x"], "b": ["x", "y"]}, {1: ["x"]}, [1, 2])
+    for bad in wrong_runs:
+        with pytest.raises(TypeError, match="runs must be a CaptureHistory"):
+            estimate(bad)  # type: ignore[arg-type]
+    for bad_level in ("0.95", None, [0.95], 0, 1, 95, math.nan, True):
+        with pytest.raises(ValueError, match="level must be strictly between 0 and 1"):
+            estimate(history, level=bad_level)  # type: ignore[arg-type]
+        with pytest.raises(ValueError, match="level must be strictly between 0 and 1"):
+            estimate_all(history, level=bad_level)  # type: ignore[arg-type]
+    for bad_boot in (20.0, "50", True, -5, 1, 19, None):
+        with pytest.raises(ValueError, match="bootstrap must be 0 or an integer of at least 20"):
+            estimate(history, "chao2", bootstrap=bad_boot)  # type: ignore[arg-type]
+    assert estimate(history, "chao2", bootstrap=np.int64(20), seed=1).interval_method == "bootstrap"
+    # A numpy scalar is a number like any other, for every estimator and for the forecast.
+    for method in ("auto", "chao2", "loglinear", "schnabel"):
+        narrow = estimate(history, method, level=np.float32(0.9))
+        assert narrow.level == pytest.approx(0.9)
+        assert type(narrow.level) is float
+        wide = estimate(history, method, level=float(np.float32(0.9)))
+        assert (narrow.ci_low, narrow.ci_high) == (wide.ci_low, wide.ci_high)
+    assert (
+        forecast(history, 1, level=np.float32(0.9)).expected_new
+        == forecast(history, 1, level=0.9).expected_new
+    )
+    with pytest.raises(TypeError, match="diagnose needs a CaptureHistory"):
+        diagnose([["a", "b"], ["b", "c"]])  # type: ignore[arg-type]

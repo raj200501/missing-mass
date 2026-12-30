@@ -641,6 +641,13 @@ full run.
   positions), and a pool without runs is refused instead of becoming an empty
   run with an empty name. Found by probing the method with the inputs a
   caller could plausibly pass.
+* An array is not guessed at. `estimate(matrix)` with a 200 by 4 numpy count
+  matrix used to return a result: the rows were read as 200 runs, each
+  returning the entity keys 0 and 1, and the estimate was 2 entities, both
+  found (interval 2 to 9). A two-dimensional array can equally be one row of
+  entity keys per run, so neither reading is taken: the entry points raise and name both spellings,
+  `CaptureHistory.from_matrix(array)` and `array.tolist()`. A list of arrays
+  (one array of keys per run) is unambiguous and accepted.
 * A history built through the Python API obeys the rules of one read from
   files. Costs are finite non-negative numbers in both (the constructor used
   to accept an infinite cost, which turns every cost per new entity into

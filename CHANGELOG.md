@@ -62,6 +62,15 @@ All notable changes to this project are documented here. The format follows
   (pooling positions `0` and `-k` used to count that run twice), a position
   outside the history, a fractional position, a boolean and an empty pool are
   errors.
+- `estimate`, `estimate_all`, `forecast` and `should_stop` refuse a numpy
+  array as runs (a count matrix used to be read as one run per row, each
+  returning the keys 0 and 1) and say how to pass either reading; `None`, a
+  number, bytes or a mapping as runs, a level that is not a number in (0, 1)
+  and a bootstrap count that is not 0 or an integer of at least 20 are
+  refused with a message that names the argument; a numpy scalar is accepted
+  as a level by every estimator (the log-linear models and the forecast used
+  to refuse a 32-bit one); `diagnose` names its argument when it is not a
+  `CaptureHistory`.
 - `CaptureHistory.from_matrix` accepts unsigned integer matrices (a small
   `uint64` matrix used to be refused as too large); costs passed to a history
   must be finite non-negative numbers, as in the file loader (an infinite

@@ -652,7 +652,7 @@ def profile_interval(
     InsufficientDataError, missing_mass.glm.RankDeficientError
         As for :func:`fit_loglinear`.
     """
-    if not (isinstance(level, (int, float)) and 0.0 < level < 1.0):
+    if not (isinstance(level, (int, float, np.floating)) and 0.0 < level < 1.0):
         raise ValueError(f"confidence level must be in (0, 1), got {level!r}")
     k, d = _check_history(history)
     partial, _ = design_matrix(k, _check_model(model))
@@ -826,7 +826,7 @@ def loglinear(
         Unknown ``model``, ``criterion`` or ``interval``, ``level`` outside
         (0, 1), or the profile interval requested for a model average.
     """
-    if not (isinstance(level, (int, float)) and 0.0 < level < 1.0):
+    if not (isinstance(level, (int, float, np.floating)) and 0.0 < level < 1.0):
         raise ValueError(f"confidence level must be in (0, 1), got {level!r}")
     crit = _check_criterion(criterion)
     if interval not in _INTERVALS:

@@ -444,7 +444,7 @@ def forecast_yield(
         raise ValueError(f"horizon must be a positive integer, got {horizon!r}")
     if horizon > MAX_HORIZON:
         raise ValueError(f"horizon is limited to {MAX_HORIZON} runs, got {horizon}")
-    if not isinstance(level, (int, float)) or not 0.0 < level < 1.0:
+    if not isinstance(level, (int, float, np.floating)) or not 0.0 < level < 1.0:
         raise ValueError(f"level must be in (0, 1), got {level!r}")
     k = history.n_runs
     if k < 2:

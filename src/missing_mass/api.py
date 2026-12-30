@@ -12,7 +12,7 @@ These functions accept runs in three shapes and normalise them to a
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Hashable, Iterable, Sequence
+from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
@@ -115,11 +115,44 @@ _METHOD_OPTIONS: dict[str, frozenset[str]] = {
 }
 
 
+_RUNS_KINDS = (
+    "runs must be a CaptureHistory, a sequence of Run objects, or a sequence of "
+    "collections of entity keys (one collection per run)"
+)
+
+
+def _check_level(level: float) -> float:
+    """The confidence level as a plain float; anything else than a number in (0, 1) is refused."""
+    try:
+        valid = 0.0 < level < 1.0
+    except TypeError:
+        valid = False
+    if isinstance(level, (bool, np.bool_)) or not valid:
+        raise ValueError(f"level must be strictly between 0 and 1, got {level!r}")
+    return float(level)
+
+
 def as_history(runs: RunsLike, resolution: ResolutionConfig | None = None) -> CaptureHistory:
-    """Normalise any accepted input to a :class:`CaptureHistory`."""
+    """Normalise any accepted input to a :class:`CaptureHistory`.
+
+    A numpy array is refused: it could be an entity-by-run count matrix or one
+    row of entity keys per run, and the two readings give different answers.
+    """
     if isinstance(runs, CaptureHistory):
         return runs
-    items = list(runs)
+    given: object = runs
+    if isinstance(given, np.ndarray):
+        raise TypeError(
+            "a numpy array is ambiguous as runs: pass CaptureHistory.from_matrix(array) for an "
+            "entity-by-run count matrix, or array.tolist() when every row lists the entity "
+            "keys of one run"
+        )
+    if isinstance(runs, (str, bytes, Mapping)):
+        raise TypeError(_RUNS_KINDS)
+    try:
+        items = list(runs)
+    except TypeError:
+        raise TypeError(_RUNS_KINDS) from None
     records = [item for item in items if isinstance(item, Run)]
     if items and len(records) == len(items):
         from missing_mass.resolution import resolve
@@ -128,11 +161,11 @@ def as_history(runs: RunsLike, resolution: ResolutionConfig | None = None) -> Ca
     keyed: list[list[Hashable]] = []
     for item in items:
         if isinstance(item, (Run, str, bytes)):
-            raise TypeError(
-                "runs must be a CaptureHistory, a sequence of Run objects, or a sequence of "
-                "collections of entity keys (one collection per run)"
-            )
-        keyed.append(list(cast(Iterable[Hashable], item)))
+            raise TypeError(_RUNS_KINDS)
+        try:
+            keyed.append(list(cast(Iterable[Hashable], item)))
+        except TypeError:
+            raise TypeError(_RUNS_KINDS) from None
     return CaptureHistory.from_runs(keyed)
 
 
@@ -304,8 +337,14 @@ def estimate(
         When the runs cannot support the estimate (no entities, a single run
         without repeated detections, too few runs for the chosen method).
     """
-    if not 0.0 < level < 1.0:
-        raise ValueError("level must be strictly between 0 and 1")
+    level = _check_level(level)
+    if (
+        isinstance(bootstrap, (bool, np.bool_))
+        or not isinstance(bootstrap, (int, np.integer))
+        or bootstrap < 0
+        or 0 < bootstrap < 20
+    ):
+        raise ValueError(f"bootstrap must be 0 or an integer of at least 20, got {bootstrap!r}")
     history = as_history(runs, resolution)
     if history.n_runs == 0:
         raise InsufficientDataError("no runs were given")
@@ -350,6 +389,7 @@ def estimate_all(
     Useful for comparing estimators on one input.  The value for a method is
     either its :class:`Estimate` or the reason it could not be computed.
     """
+    level = _check_level(level)
     history = as_history(runs)
     names = tuple(methods) if methods is not None else METHODS
     if history.n_observed == 0:

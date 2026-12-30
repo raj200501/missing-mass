@@ -530,6 +530,12 @@ def diagnose(history: CaptureHistory, alpha: float = 0.05) -> Diagnostics:
     test is significant and the independence model otherwise; the p-values
     are Holm-adjusted over all pairs.  Both tests need at least three runs.
     """
+    given: object = history
+    if not isinstance(given, CaptureHistory):
+        raise TypeError(
+            "diagnose needs a CaptureHistory (build one with CaptureHistory.from_runs or "
+            f"CaptureHistory.from_matrix), got {type(given).__name__}"
+        )
     if not 0.0 < alpha < 1.0:
         raise ValueError("alpha must be strictly between 0 and 1")
     if history.n_observed == 0:
