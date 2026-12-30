@@ -591,7 +591,8 @@ The ones that shape the results:
 * **Heavy tails.** See the Zipf result above: with a few very prominent
   entities and a long tail the default overestimates `N` by half.
 * **Coverage.** The 95% intervals of the default cover in 78% of simulated
-  cases over the whole grid. Treat them as a lower bound on the uncertainty.
+  cases over the 60 scenarios with at least three passes. Treat them as a
+  lower bound on the uncertainty.
 * **Forecast.** Reliable for about as many future passes as were made, under
   exchangeable passes; see the replay check above.
 * **Speed.** The pattern table doubles with every pass and the model search
