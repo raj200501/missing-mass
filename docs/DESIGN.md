@@ -661,6 +661,13 @@ full run.
   unsigned 64-bit matrix was refused as "too large" whatever it held, because
   the conversion to signed integers was attempted with a cast that numpy
   never allows for that type.
+* `simulate` does not leave two worlds in one directory. It replaces the
+  files it writes, so repeating a command is harmless; but three runs
+  followed by two into the same directory left `run3.jsonl` of the first
+  world beside the two new runs and a `truth.json` that describes only the
+  second, and `estimate dir/run*.jsonl` then read all three as one set. A
+  directory that holds a run file the command would not replace is refused
+  before anything is written.
 * Option values are checked where a slip is likely. `--threshold` is a
   similarity between 0 and 1; the Python API reads a larger value as "no
   fuzzy merging", but on the command line `--threshold 90` is far more likely

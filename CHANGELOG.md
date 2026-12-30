@@ -100,6 +100,10 @@ started from a failing test.
   as a level by every estimator (the log-linear models and the forecast used
   to refuse a 32-bit one); `diagnose` names its argument when it is not a
   `CaptureHistory`.
+- `simulate` refuses an output directory that holds run files it would not
+  replace. A second, shorter simulation into the same directory used to leave
+  the last run of the first world next to the new ones, where `run*.jsonl`
+  reads them as one set of runs.
 - `should_stop` refuses an unknown estimator name. The rule reads an
   estimator that fails at a look as "continue", so a misspelt name used to
   give a rule that never stops.

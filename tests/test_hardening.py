@@ -286,6 +286,33 @@ def test_option_values_outside_their_range_are_refused(
     assert main(["estimate", *paths, "--bootstrap", "20", "--method", "chapman"]) == 0
 
 
+def test_simulate_does_not_leave_runs_of_another_world_in_the_directory(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "world"
+    base = ["simulate", "--output-dir", str(out), "--entities", "50"]
+    assert main([*base, "--runs", "3"]) == 0
+    first = {path.name: path.read_bytes() for path in out.iterdir()}
+    assert sorted(first) == ["run1.jsonl", "run2.jsonl", "run3.jsonl", "truth.json"]
+    capsys.readouterr()
+    # Two runs written into the same directory would leave run3.jsonl of the
+    # first world next to them, and "run*.jsonl" would then mix the two worlds.
+    assert main([*base, "--runs", "2"]) == 2
+    err = capsys.readouterr().err
+    assert "run3.jsonl" in err
+    assert len(err.strip().splitlines()) == 1
+    assert {path.name: path.read_bytes() for path in out.iterdir()} == first
+    assert main([*base, "--runs", "3", "--prefix", "pass"]) == 2
+    assert "run1.jsonl, run2.jsonl, run3.jsonl" in capsys.readouterr().err
+    assert {path.name: path.read_bytes() for path in out.iterdir()} == first
+    # The same command again replaces its own files; a longer one replaces and adds.
+    assert main([*base, "--runs", "3"]) == 0
+    assert {path.name: path.read_bytes() for path in out.iterdir()} == first
+    assert main([*base, "--runs", "4"]) == 0
+    names = sorted(path.name for path in out.iterdir())
+    assert names == ["run1.jsonl", "run2.jsonl", "run3.jsonl", "run4.jsonl", "truth.json"]
+
+
 # ------------------------------------------------------------------ huge counts
 
 

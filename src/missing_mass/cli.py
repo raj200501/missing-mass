@@ -573,9 +573,31 @@ def _cmd_resolve(args: argparse.Namespace) -> int:
 # ------------------------------------------------------------------ simulate
 
 
+def _refuse_stale_runs(directory: str, names: Sequence[str]) -> None:
+    """Refuse to write a simulated world next to run files of another one.
+
+    Files that this invocation writes are replaced.  A run file that it would
+    leave alone belongs to something else, and a glob over the directory
+    would then read both as one set of runs.
+    """
+    target = Path(directory)
+    if not target.is_dir():
+        return
+    stale = sorted(path.name for path in target.glob("*.jsonl") if path.name not in set(names))
+    if stale:
+        shown = ", ".join(stale[:3]) + (", ..." if len(stale) > 3 else "")
+        raise ValueError(
+            f"{directory} already holds {shown}, which this command would not replace, so the "
+            "directory would mix two sets of runs; choose an empty directory or remove them"
+        )
+
+
 def _cmd_simulate(args: argparse.Namespace) -> int:
     from missing_mass.simulate import WorldConfig, simulate_world
 
+    _refuse_stale_runs(
+        args.output_dir, [f"{args.prefix}{t}.jsonl" for t in range(1, args.runs + 1)]
+    )
     config = WorldConfig(
         n_entities=args.entities,
         n_runs=args.runs,
