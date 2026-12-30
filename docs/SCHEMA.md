@@ -167,7 +167,8 @@ file path and the 1-based line number. A line is skipped when
 * it has no usable identifier (none of `id`, `name`, `url`/`domain`),
 * `id`, `name`, `url`, `domain` or `location` has the wrong type,
 * `count` is not a positive integer, or is larger than `2**63 - 1` (counts are
-  stored as 64-bit integers),
+  stored as 64-bit integers; in addition the counts of all records together
+  must stay below `2**62`, otherwise the command exits with an error),
 * `run_cost` is not a finite non-negative number,
 * `run` is missing or unusable in a file read with `layout="long"`.
 

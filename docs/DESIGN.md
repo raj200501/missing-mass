@@ -29,6 +29,17 @@ the count of unseen entities is the thing being estimated.
 **Run order matters and is preserved.** Schnabel, Schumacher-Eschmeyer, the
 yield forecast and the stopping rules read the runs as a sequence.
 
+**Limits on counts.** A cell holds a 64-bit integer and the sum of all cells
+must stay below `2**62`; a matrix beyond that is refused with an error instead
+of wrapping around silently (a row whose sum overflowed used to be dropped as
+"all zero"). The frequency table `f_j` is exact up to `j = 1000` and pools
+every larger total in one last cell. No estimator reads a frequency beyond
+that (ACE limits its cutoff to the same value), and the table then needs a
+thousand cells however large the largest count is; indexing it by the largest
+total needed memory proportional to that total. Alternative rejected:
+arbitrary-precision counts, which would cost every estimator its vectorised
+arithmetic for inputs that carry no extra information.
+
 ## 2. Estimators
 
 **One result type.** Every estimator returns an `Estimate` holding the point
@@ -95,6 +106,16 @@ distinct entities then varies between replicates as it does under repeated
 sampling. Alternative rejected: resampling the observed rows only, which holds
 the amount of unseen mass fixed and gives intervals that are too narrow. The
 whole estimator is rerun on each replicate, model selection included.
+
+Interval limits are order statistics of the replicate estimates, rounded
+outwards (the lower limit down, the upper limit up), not interpolated
+quantiles. Rounding outwards is the conservative direction, and it keeps the
+limits defined when some replicates have no finite estimate (a replicate
+without any re-found entity estimates an unbounded universe): the upper limit
+is then reported as unbounded when more than `alpha/2` of the replicates are,
+where interpolation between a finite and an infinite value is undefined. A
+replicate on which the estimator fails is counted and reported, not dropped
+silently.
 
 ## 4. Log-linear models
 
@@ -448,3 +469,22 @@ full run.
   `missing_mass.forecast`.
 * Example data come from the simulator (`missing-mass simulate`), so the true
   recall of the example runs is known and stored next to them.
+* Numerical warnings are errors in the test suite, and so is any warning
+  attributed to this package. A division by zero or an overflow that numpy
+  only warns about produces a NaN or an infinity somewhere downstream, and
+  the place to find out is the test that triggers it. Deprecation warnings
+  that third-party libraries raise in each other stay warnings: they are not
+  ours to fix, and they differ between the library versions that continuous
+  integration installs.
+* Degenerate inputs have defined results. Every command is run in the tests
+  on empty runs, a single run, no overlap, complete overlap, repeats inside a
+  run, malformed records and extreme counts and costs, and must either print
+  a result without NaN or exit with status 2 and a one-line message. An
+  estimate that does not exist (no overlap at all) is reported as unbounded,
+  with a recall interval that starts at zero, not as an error: "the data do
+  not bound the universe" is a result.
+* Every measured number in the README sits in a block that
+  `tools/sync_readme.py` copies from command output or from the committed
+  benchmark reports, and a test fails when a block is stale. Sentences that
+  interpret the tables quote numbers by hand and are checked against the
+  tables when the benchmarks are regenerated; the tables are the reference.

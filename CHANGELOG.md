@@ -39,3 +39,11 @@ All notable changes to this project are documented here. The format follows
   `diagnose`.
 - Benchmarks with committed results: a simulation study and a retrieval replay
   (`missing-mass bench`).
+- Defined behaviour on degenerate input, tested for every command: empty
+  runs, a single run, no overlap, complete overlap, repeats inside a run,
+  malformed records, very large counts and costs. A result is printed without
+  NaN, or the command exits with status 2 and a one-line message.
+- Continuous integration on Python 3.11 and 3.12: lint, formatting, strict
+  type check, tests, benchmark smoke run and the demo.
+- `tools/sync_readme.py`, which copies command output and benchmark tables
+  into the README; a test fails when the README is stale.
