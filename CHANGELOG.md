@@ -54,6 +54,10 @@ All notable changes to this project are documented here. The format follows
   clean virtual environment.
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
+- `missing-mass bench sim --jobs N`: the simulation study in `N` worker
+  processes with identical results for any `N` (one random stream per task);
+  1024 s with one process, 349 s with four on the machine of the committed
+  run.
 - `docs/THEORY.md`: the formulas behind every estimator, interval, forecast
   and stopping rule as they are implemented, with their derivations and the
   function that computes each; a test checks that the functions it names

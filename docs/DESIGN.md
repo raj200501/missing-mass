@@ -554,11 +554,21 @@ this package. The decisions:
   (the true number of relevant documents is at least the judged number) and
   not what the estimators see.
 
-**Single process, fixed seeds.** Every study runs in one process and derives
-all random streams from one seed, so the committed results are reproducible
-bit for bit on the same versions of numpy and scipy. Parallel execution was
-rejected because the order in which workers consume random numbers would then
-depend on the number of cores.
+**Fixed seeds, one random stream per task.** Every study derives all random
+streams from one seed, so the committed results are reproducible bit for bit
+on the same versions of numpy and scipy. In the simulation study every
+scenario, the resolution block and every row of the sequential block has a
+stream of its own (`SeedSequence([seed, task])`), which makes the tasks
+independent of the order in which they run. `missing-mass bench sim --jobs N`
+spreads them over `N` worker processes. The results are identical for any
+`N`: a test asserts it on the smoke configuration, and the full study with
+four processes reproduced the committed single-process results exactly while
+its wall time fell from 1024 s to 349 s on the four-core machine of the
+committed run. An earlier version of this decision rejected parallel
+execution on the grounds that the order in which workers consume random
+numbers would depend on the number of cores; that holds for a shared stream
+and does not arise with one stream per task. The two replays run in one
+process.
 
 **Smoke mode.** `missing-mass bench all --smoke` runs a reduced version of
 both studies in a few seconds and writes nothing unless an output directory is

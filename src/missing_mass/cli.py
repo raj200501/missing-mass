@@ -580,6 +580,7 @@ def _cmd_bench(args: argparse.Namespace) -> int:
         seed=args.seed,
         data_dir=args.data_dir,
         download=args.download,
+        jobs=args.jobs,
     )
     return EXIT_OK
 
@@ -791,6 +792,13 @@ def _add_bench(sub: Any) -> None:
         "--reps", type=int, default=None, help="replicates per scenario / draws per need"
     )
     parser.add_argument("--seed", type=int, default=None, help="seed of the studies")
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        default=1,
+        metavar="N",
+        help="sim: worker processes (default 1); the results do not depend on it",
+    )
     parser.add_argument(
         "--data-dir",
         default=None,

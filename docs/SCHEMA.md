@@ -461,7 +461,9 @@ A full run writes `results.json` and `RESULTS.md` under `<output-dir>/sim`,
 output directory `bench`). `results.json` holds everything that was measured,
 the `command` that produced it, the `seed`, and an `environment` object
 (`date_utc`, `cpu`, `cpu_count`, `platform`, `python`, `numpy`, `scipy`,
-`missing_mass`); `RESULTS.md` is rendered from it. `bench public` reads a test
+`missing_mass`); `RESULTS.md` is rendered from it. The simulation study also
+records `jobs`, the number of worker processes (`--jobs`, default 1), which
+changes its wall time and none of its numbers. `bench public` reads a test
 collection in the SMART format from `--data-dir` (three files, `CISI.ALL`,
 `CISI.QRY` and `CISI.REL`; default directory `bench/public/data`) and records
 its `collection` (name, address, SHA-256 of the files, sizes) and the

@@ -17,7 +17,10 @@ compared with the truth.  Four blocks are run:
     The recall stopping rule applied after every run, with and without the
     sequential correction, to measure the false-stop rate.
 
-Everything is deterministic for a given seed and runs in one process.
+Everything is deterministic for a given seed.  Every scenario, the resolution
+block and every row of the sequential block draw from their own stream of
+random numbers, so the study can be spread over worker processes (``jobs``)
+without changing a single number.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ from __future__ import annotations
 import math
 import time
 from collections.abc import Callable, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -338,113 +342,146 @@ _SEQUENCE_ROWS: tuple[tuple[str, str, str, int], ...] = (
 )
 
 
-def _sequential_block(reps: int, seed: int, k: int = _SEQUENCE_RUNS) -> list[dict[str, Any]]:
-    """False-stop rate of the recall rule with and without sequential correction.
+def _sequential_row(
+    row: tuple[str, str, str, int], reps: int, seed: int, k: int = _SEQUENCE_RUNS
+) -> list[dict[str, Any]]:
+    """One row of the sequential block under the three error-spending schedules.
 
     Rows that share a world are evaluated on the same simulated sequences of
-    ``k`` runs, so their differences are not sampling noise.
+    ``k`` runs (the stream of random numbers depends on the world only), so
+    their differences are not sampling noise.
     """
-    rows: list[dict[str, Any]] = []
+    label, kind, method, min_runs = row
     target, delta = 0.8, 0.05
     kinds = sorted({kind for _, kind, _, _ in _SEQUENCE_ROWS})
-    for label, kind, method, min_runs in _SEQUENCE_ROWS:
-        config = WorldConfig(
-            n_entities=_SEQUENCE_ENTITIES,
-            n_runs=k,
-            heterogeneity=kind,
-            sigma=1.0,
-            mean_detection=_SEQUENCE_DETECTION,
-            rho=0.0,
-        )
-        schedules: tuple[tuple[str, int | None], ...] = (
-            ("none", None),
-            ("basel", None),
-            ("bonferroni", k - min_runs + 1),
-        )
-        counts = {
-            name: {"false": 0, "stopped": 0, "runs": 0.0, "oracle": 0.0} for name, _ in schedules
-        }
-        rng = _rng(seed, 2000 + kinds.index(kind))
-        for _ in range(reps):
-            world = simulate_world(config, rng)
-            history = world.history()
-            true_recall = [world.recall_after(t) for t in range(1, k + 1)]
-            oracle = next((t for t in range(1, k + 1) if true_recall[t - 1] >= target), k)
-            fn = _FitOnce(_estimator(method))
-            for name, max_looks in schedules:
-                decision = evaluate_stopping(
-                    history,
-                    fn,
-                    rule="recall",
-                    target_recall=target,
-                    delta=delta,
-                    schedule=name,
-                    max_looks=max_looks,
-                    min_runs=min_runs,
-                )
-                stopped = decision.stopped_at
-                c = counts[name]
-                c["oracle"] += oracle
-                if stopped is None:
-                    c["runs"] += k
-                    continue
-                c["stopped"] += 1
-                c["runs"] += stopped
-                if true_recall[stopped - 1] < target:
-                    c["false"] += 1
-        for name, _ in schedules:
-            c = counts[name]
-            rows.append(
-                {
-                    "world": label,
-                    "estimator": method,
-                    "first_look": min_runs,
-                    "schedule": name,
-                    "target_recall": target,
-                    "delta": delta,
-                    "reps": reps,
-                    "n_runs": k,
-                    "n_entities": _SEQUENCE_ENTITIES,
-                    "mean_detection": _SEQUENCE_DETECTION,
-                    "false_stop_rate": c["false"] / reps,
-                    "stop_rate": c["stopped"] / reps,
-                    "mean_runs": c["runs"] / reps,
-                    "oracle_mean_runs": c["oracle"] / reps,
-                }
+    config = WorldConfig(
+        n_entities=_SEQUENCE_ENTITIES,
+        n_runs=k,
+        heterogeneity=kind,
+        sigma=1.0,
+        mean_detection=_SEQUENCE_DETECTION,
+        rho=0.0,
+    )
+    schedules: tuple[tuple[str, int | None], ...] = (
+        ("none", None),
+        ("basel", None),
+        ("bonferroni", k - min_runs + 1),
+    )
+    counts = {name: {"false": 0, "stopped": 0, "runs": 0.0, "oracle": 0.0} for name, _ in schedules}
+    rng = _rng(seed, 2000 + kinds.index(kind))
+    for _ in range(reps):
+        world = simulate_world(config, rng)
+        history = world.history()
+        true_recall = [world.recall_after(t) for t in range(1, k + 1)]
+        oracle = next((t for t in range(1, k + 1) if true_recall[t - 1] >= target), k)
+        fn = _FitOnce(_estimator(method))
+        for name, max_looks in schedules:
+            decision = evaluate_stopping(
+                history,
+                fn,
+                rule="recall",
+                target_recall=target,
+                delta=delta,
+                schedule=name,
+                max_looks=max_looks,
+                min_runs=min_runs,
             )
+            stopped = decision.stopped_at
+            c = counts[name]
+            c["oracle"] += oracle
+            if stopped is None:
+                c["runs"] += k
+                continue
+            c["stopped"] += 1
+            c["runs"] += stopped
+            if true_recall[stopped - 1] < target:
+                c["false"] += 1
+    rows: list[dict[str, Any]] = []
+    for name, _ in schedules:
+        c = counts[name]
+        rows.append(
+            {
+                "world": label,
+                "estimator": method,
+                "first_look": min_runs,
+                "schedule": name,
+                "target_recall": target,
+                "delta": delta,
+                "reps": reps,
+                "n_runs": k,
+                "n_entities": _SEQUENCE_ENTITIES,
+                "mean_detection": _SEQUENCE_DETECTION,
+                "false_stop_rate": c["false"] / reps,
+                "stop_rate": c["stopped"] / reps,
+                "mean_runs": c["runs"] / reps,
+                "oracle_mean_runs": c["oracle"] / reps,
+            }
+        )
     return rows
 
 
+_Task = tuple[Callable[..., Any], tuple[Any, ...]]
+
+
+def _run_tasks(tasks: Sequence[_Task], jobs: int) -> list[Any]:
+    """Run the tasks, in worker processes when ``jobs > 1``; results keep the task order.
+
+    Every task draws from its own stream of random numbers, so the results do
+    not depend on how many processes share the work or in which order tasks
+    finish.
+    """
+    if jobs <= 1:
+        return [fn(*args) for fn, args in tasks]
+    with ProcessPoolExecutor(max_workers=jobs) as pool:
+        futures = [pool.submit(fn, *args) for fn, args in tasks]
+        return [future.result() for future in futures]
+
+
 def run_simulation_study(
-    *, smoke: bool = False, reps: int | None = None, seed: int = 20261230
+    *, smoke: bool = False, reps: int | None = None, seed: int = 20261230, jobs: int = 1
 ) -> dict[str, Any]:
-    """Run the study and return the results as a JSON-ready dictionary."""
+    """Run the study and return the results as a JSON-ready dictionary.
+
+    ``jobs`` is the number of worker processes.  The scenarios, the resolution
+    block and the rows of the sequential block are independent tasks with
+    their own random streams, so every number in the results is the same for
+    any ``jobs``; only the wall time changes.
+    """
+    if jobs < 1:
+        raise ValueError("jobs must be a positive integer")
     started = time.perf_counter()
     grid = smoke_grid() if smoke else default_grid()
+    small = [] if smoke else small_grid()
     grid_reps = reps if reps is not None else (5 if smoke else 60)
-    results: dict[str, Any] = {
+    resolution_reps, sequence_reps, sequence_runs = (
+        (2, 5, 5) if smoke else (20, 200, _SEQUENCE_RUNS)
+    )
+    tasks: list[_Task] = [
+        (_run_scenario, (scenario, grid_reps, seed, index, ESTIMATORS))
+        for index, scenario in enumerate(grid)
+    ]
+    tasks += [
+        (_run_scenario, (scenario, grid_reps, seed, 500 + index, ESTIMATORS))
+        for index, scenario in enumerate(small)
+    ]
+    tasks.append((_resolution_block, (resolution_reps, seed)))
+    tasks += [
+        (_sequential_row, (row, sequence_reps, seed, sequence_runs)) for row in _SEQUENCE_ROWS
+    ]
+    done = _run_tasks(tasks, jobs)
+    n_grid, n_small = len(grid), len(small)
+    return {
         "seed": seed,
         "level": LEVEL,
         "reps": grid_reps,
+        "jobs": jobs,
         "estimators": list(ESTIMATORS),
-        "grid": [
-            _run_scenario(scenario, grid_reps, seed, index, ESTIMATORS)
-            for index, scenario in enumerate(grid)
-        ],
+        "grid": done[:n_grid],
+        "small": done[n_grid : n_grid + n_small],
+        "resolution": done[n_grid + n_small],
+        "sequential": [row for rows in done[n_grid + n_small + 1 :] for row in rows],
+        "elapsed_seconds": round(time.perf_counter() - started, 1),
     }
-    if smoke:
-        results["small"] = []
-        results["resolution"] = _resolution_block(2, seed)
-        results["sequential"] = _sequential_block(5, seed, 5)
-    else:
-        results["small"] = [
-            _run_scenario(scenario, grid_reps, seed, 500 + index, ESTIMATORS)
-            for index, scenario in enumerate(small_grid())
-        ]
-        results["resolution"] = _resolution_block(20, seed)
-        results["sequential"] = _sequential_block(200, seed)
-    results["elapsed_seconds"] = round(time.perf_counter() - started, 1)
-    return results
 
 
 # ------------------------------------------------------------------- reporting

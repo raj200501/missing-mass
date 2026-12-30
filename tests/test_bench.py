@@ -31,6 +31,7 @@ from missing_mass.bench.sim import (
     small_grid,
     smoke_grid,
 )
+from missing_mass.cli import main
 from missing_mass.simulate import WorldConfig, simulate_world
 
 
@@ -114,6 +115,51 @@ def test_the_sequential_correction_never_stops_earlier(sim_results: dict[str, An
         assert by["bonferroni"]["stop_rate"] <= by["none"]["stop_rate"]
         assert by["basel"]["mean_runs"] >= by["none"]["mean_runs"]
         assert by["basel"]["false_stop_rate"] <= by["none"]["false_stop_rate"]
+
+
+def test_simulation_results_do_not_depend_on_the_number_of_processes() -> None:
+    one = run_simulation_study(smoke=True, reps=2, seed=11)
+    three = run_simulation_study(smoke=True, reps=2, seed=11, jobs=3)
+    assert one["jobs"] == 1
+    assert three["jobs"] == 3
+    for key in ("grid", "small", "resolution", "sequential", "reps", "seed", "estimators"):
+        assert one[key] == three[key], key
+    with pytest.raises(ValueError, match="jobs"):
+        run_simulation_study(smoke=True, jobs=0)
+
+
+def test_jobs_are_recorded_in_the_command_and_the_report(tmp_path: Path) -> None:
+    messages: list[str] = []
+    out = run_benchmarks(
+        "sim", smoke=True, output_dir=tmp_path, reps=1, jobs=2, log=messages.append
+    )
+    stored = json.loads((tmp_path / "sim" / "results.json").read_text())
+    assert stored["command"] == "missing-mass bench sim --smoke --reps 1 --jobs 2"
+    assert stored["jobs"] == 2 == out["sim"]["jobs"]
+    report = (tmp_path / "sim" / "RESULTS.md").read_text()
+    assert "logical CPUs, 2 processes" in report
+    single = run_benchmarks("sim", smoke=True, output_dir=tmp_path / "single", reps=1, log=print)
+    assert single["sim"]["command"] == "missing-mass bench sim --smoke --reps 1"
+    assert "logical CPUs, one process" in (tmp_path / "single" / "sim" / "RESULTS.md").read_text()
+    with pytest.raises(ValueError, match="--jobs applies"):
+        run_benchmarks("replay", smoke=True, jobs=2)
+    with pytest.raises(ValueError, match="jobs must be"):
+        run_benchmarks("sim", smoke=True, jobs=0)
+
+
+def test_command_line_accepts_jobs_for_the_simulation_only(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["bench", "sim", "--smoke", "--reps", "1", "--jobs", "2"]) == 0
+    out = capsys.readouterr().out
+    assert "`missing-mass bench sim --smoke --reps 1 --jobs 2`" in out
+    assert "2 processes" in out
+    assert main(["bench", "replay", "--smoke", "--jobs", "2"]) == 2
+    captured = capsys.readouterr()
+    assert captured.err.count("\n") == 1
+    assert "--jobs applies to 'bench sim'" in captured.err
+    assert main(["bench", "sim", "--smoke", "--jobs", "0"]) == 2
+    assert "jobs must be a positive integer" in capsys.readouterr().err
 
 
 def test_simulation_is_deterministic_for_a_seed() -> None:
