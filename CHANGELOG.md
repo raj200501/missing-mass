@@ -57,6 +57,11 @@ All notable changes to this project are documented here. The format follows
 - `report -o` and `resolve --output` refuse to write over one of their input
   files; `--threshold` above 1 and `--bootstrap` between 1 and 19 are refused
   with a message that names the option.
+- `CaptureHistory.select_runs`, `prefix` and `pool` check run positions: a
+  negative position counts from the end and is recognised as the run it names
+  (pooling positions `0` and `-k` used to count that run twice), a position
+  outside the history, a fractional position, a boolean and an empty pool are
+  errors.
 - `missing-mass report`: a static HTML report in one file (no script, no
   external resource) with the species-accumulation curve, the estimate and
   its interval, the yield forecast and the tables behind them.

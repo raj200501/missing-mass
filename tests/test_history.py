@@ -126,3 +126,99 @@ def test_statistics_are_consistent(runs: list[list[int]]) -> None:
     assert int(np.sum(np.arange(h.n_runs + 1) * h.incidence_freq)) == h.total_incidences
     assert int(h.pattern_counts.sum()) == d
     assert h.run_sizes.tolist() == [len(set(r)) for r in runs]
+
+
+def _three_runs() -> CaptureHistory:
+    matrix = np.array([[1, 0, 1], [0, 1, 1], [1, 1, 0], [1, 0, 0]])
+    return CaptureHistory.from_matrix(matrix, run_ids=["a", "b", "c"], costs=[1.0, 2.0, 3.0])
+
+
+def test_a_run_cannot_enter_a_pool_twice_through_a_negative_position() -> None:
+    history = _three_runs()
+    # -3 is run "a" again: pooling it with position 0 would count its entities twice.
+    with pytest.raises(ValueError, match="at most one pool"):
+        history.pool([[0, -3], [1]])
+    with pytest.raises(ValueError, match="at most one pool"):
+        history.pool([[0], [1, -3]])
+    with pytest.raises(ValueError, match="must not repeat"):
+        history.select_runs([0, -3])
+    # A negative position counts from the end, as everywhere in Python.
+    last = history.select_runs([-1])
+    assert last.run_ids == ("c",)
+    assert last.costs == (3.0,)
+    assert np.array_equal(last.counts, history.select_runs([2]).counts)
+    pooled = history.pool([[0, -1], [1]])
+    assert pooled.run_ids == ("a+c", "b")
+    assert pooled.costs == (4.0, 2.0)
+    assert np.array_equal(pooled.counts, history.pool([[0, 2], [1]]).counts)
+    assert pooled.counts.sum() == history.counts.sum()
+
+
+def test_run_positions_are_checked() -> None:
+    history = _three_runs()
+    for bad in (3, -4, 17):
+        with pytest.raises(IndexError, match="out of range for a history of 3 runs"):
+            history.select_runs([bad])
+        with pytest.raises(IndexError, match="out of range for a history of 3 runs"):
+            history.pool([[0], [bad]])
+    # A fractional position is not rounded, a truth value is not a position.
+    for bad in (1.7, 1.0, "1", None):
+        with pytest.raises(TypeError):
+            history.select_runs([bad])  # type: ignore[list-item]
+        with pytest.raises(TypeError):
+            history.pool([[0], [bad]])  # type: ignore[list-item]
+    for bad_flag in (True, np.True_):
+        with pytest.raises(TypeError, match="not a boolean"):
+            history.select_runs([bad_flag])
+        with pytest.raises(TypeError, match="not a boolean"):
+            history.pool([[bad_flag]])
+        with pytest.raises(TypeError, match="not a boolean"):
+            history.prefix(bad_flag)
+    with pytest.raises(TypeError):
+        history.prefix(2.0)  # type: ignore[arg-type]
+    # numpy integers are positions like any other integer.
+    assert history.select_runs([np.int64(1), np.int32(0)]).run_ids == ("b", "a")
+    assert history.prefix(np.int64(2)).run_ids == ("a", "b")
+    assert history.pool([np.array([0, 1]), np.array([2])]).run_ids == ("a+b", "c")
+
+
+def test_a_pool_needs_at_least_one_run() -> None:
+    history = _three_runs()
+    with pytest.raises(ValueError, match="every pool needs at least one run"):
+        history.pool([[], [1]])
+    # No pools at all is the history before any run, like prefix(0).
+    empty = history.pool([])
+    assert (empty.n_runs, empty.n_observed) == (0, 0)
+    assert history.prefix(0).n_runs == 0
+    assert history.select_runs([]).n_observed == 0
+
+
+@given(st.integers(min_value=1, max_value=6), st.data())
+@settings(max_examples=60, deadline=None)
+def test_selection_and_pooling_agree_with_the_matrix(k: int, data: st.DataObject) -> None:
+    rows = data.draw(
+        st.lists(
+            st.lists(st.integers(0, 3), min_size=k, max_size=k).filter(lambda r: sum(r) > 0),
+            min_size=1,
+            max_size=25,
+        )
+    )
+    matrix = np.array(rows, dtype=np.int64)
+    history = CaptureHistory.from_matrix(matrix)
+    order = data.draw(st.permutations(range(k)))
+    size = data.draw(st.integers(0, k))
+    chosen = [t if data.draw(st.booleans()) else t - k for t in order[:size]]
+    picked = history.select_runs(chosen)
+    columns = [t % k for t in chosen]
+    expected = matrix[:, columns] if columns else matrix[:, :0]
+    expected = expected[expected.sum(axis=1) > 0]
+    assert np.array_equal(picked.counts, expected)
+    assert picked.run_ids == tuple(history.run_ids[t] for t in columns)
+    # Every partition of the runs into pools keeps every detection.
+    cut = data.draw(st.integers(0, k))
+    groups = [g for g in (list(order[:cut]), list(order[cut:])) if g]
+    pooled = history.pool(groups)
+    assert pooled.counts.sum() == matrix.sum()
+    assert pooled.n_observed == history.n_observed
+    for column, group in enumerate(groups):
+        assert np.array_equal(pooled.counts[:, column], matrix[:, group].sum(axis=1))

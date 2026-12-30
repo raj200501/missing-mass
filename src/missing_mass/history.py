@@ -9,6 +9,7 @@ recapture counts, capture-pattern counts) is derived from that matrix.
 
 from __future__ import annotations
 
+import operator
 from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cached_property
@@ -30,6 +31,24 @@ ABUNDANCE_CAP = 1000
 # Counts are 64-bit integers; a grand total below this bound cannot overflow in
 # any of the sums taken over the matrix.
 _MAX_TOTAL = 2**62
+
+
+def _run_position(value: int, n_runs: int) -> int:
+    """Position of a run as an integer in ``0..n_runs - 1``.
+
+    A negative position counts from the end, as in indexing.  Positions are
+    normalised here so that the same run named in two ways (``0`` and
+    ``-n_runs``) is recognised as one run.
+    """
+    if isinstance(value, (bool, np.bool_)):
+        raise TypeError("a run position must be an integer, not a boolean")
+    position = operator.index(value)
+    if not -n_runs <= position < n_runs:
+        plural = "" if n_runs == 1 else "s"
+        raise IndexError(
+            f"run position {position} is out of range for a history of {n_runs} run{plural}"
+        )
+    return position % n_runs
 
 
 @dataclass(frozen=True, eq=False)
@@ -330,8 +349,14 @@ class CaptureHistory:
     # ------------------------------------------------------------ transformations
 
     def select_runs(self, runs: Sequence[int]) -> CaptureHistory:
-        """Keep only the given runs (in the given order), dropping unseen entities."""
-        idx = [int(t) for t in runs]
+        """Keep only the given runs (in the given order), dropping unseen entities.
+
+        ``runs`` holds positions of runs; a negative position counts from the
+        end.  A position outside the history raises ``IndexError``, a value
+        that is not an integer ``TypeError`` and a run named twice
+        ``ValueError``.
+        """
+        idx = [_run_position(t, self.n_runs) for t in runs]
         if len(set(idx)) != len(idx):
             raise ValueError("runs must not repeat")
         sub = self.counts[:, idx] if idx else self.counts[:, :0]
@@ -342,16 +367,25 @@ class CaptureHistory:
 
     def prefix(self, n_runs: int) -> CaptureHistory:
         """The history as it stood after the first ``n_runs`` runs."""
+        if isinstance(n_runs, (bool, np.bool_)):
+            raise TypeError("n_runs must be an integer, not a boolean")
         if not 0 <= n_runs <= self.n_runs:
             raise ValueError("n_runs out of range")
         return self.select_runs(range(n_runs))
 
     def pool(self, groups: Sequence[Sequence[int]]) -> CaptureHistory:
-        """Merge runs into pooled samples; ``groups`` lists the runs of each pool."""
+        """Merge runs into pooled samples; ``groups`` lists the runs of each pool.
+
+        The positions follow the rules of :meth:`select_runs`.  A run may
+        appear in at most one pool, and every pool needs at least one run.
+        """
+        groups = [[_run_position(t, self.n_runs) for t in g] for g in groups]
+        if any(not g for g in groups):
+            raise ValueError("every pool needs at least one run")
         flat = [t for g in groups for t in g]
         if len(set(flat)) != len(flat):
             raise ValueError("a run may appear in at most one pool")
-        cols = [self.counts[:, list(g)].sum(axis=1) for g in groups]
+        cols = [self.counts[:, g].sum(axis=1) for g in groups]
         merged = np.stack(cols, axis=1) if cols else np.zeros((self.n_observed, 0), dtype=np.int64)
         keep = merged.sum(axis=1) > 0 if cols else np.zeros(self.n_observed, dtype=bool)
         ids = tuple(e for e, flag in zip(self.entity_ids, keep.tolist(), strict=True) if flag)

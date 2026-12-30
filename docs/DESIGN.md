@@ -631,6 +631,16 @@ full run.
   path that names one of the inputs (directly, by another spelling or through
   a link) is refused before anything is read or written. Found by trying it:
   the report replaced the first run file with HTML.
+* Run positions are normalised before they are compared. `select_runs`,
+  `prefix` and `pool` take positions of runs; a negative position counts from
+  the end, as in indexing. The check for a run named twice used to compare the
+  positions as given, so `pool([[0, -k]])` passed it and added the first run
+  to itself: counts doubled, cost doubled, no error. Positions are now mapped
+  to `0..k-1` first; a fractional position is refused instead of truncated, a
+  boolean is refused instead of read as 0 or 1 (a mask is not a list of
+  positions), and a pool without runs is refused instead of becoming an empty
+  run with an empty name. Found by probing the method with the inputs a
+  caller could plausibly pass.
 * Option values are checked where a slip is likely. `--threshold` is a
   similarity between 0 and 1; the Python API reads a larger value as "no
   fuzzy merging", but on the command line `--threshold 90` is far more likely
