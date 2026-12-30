@@ -54,6 +54,8 @@ All notable changes to this project are documented here. The format follows
   clean virtual environment.
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
+- `docs/PAPER.md`, a short technical report: problem, method, evaluation
+  with the committed numbers, limitations and related work.
 - `tools/results_figure.py`, which draws `docs/figures/public_replay.svg`
   (estimate, interval and both references for each query of the public
   replay) from the committed results; a test fails when the figure is stale.

@@ -372,3 +372,37 @@ def test_documents_are_plain_ascii(path: Path) -> None:
     lines = path.read_text(encoding="utf-8").splitlines()
     odd = [number for number, line in enumerate(lines, start=1) if not line.isascii()]
     assert not odd, f"{path.relative_to(ROOT).as_posix()}: lines {odd}"
+
+
+PAPER = ROOT / "docs" / "PAPER.md"
+NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?%?")
+# The name under which the report lists an estimator, and its name in the README.
+ESTIMATORS = {
+    "naive": ("naive",),
+    "chapman": ("chapman",),
+    "chao2": ("chao2",),
+    "loglinear": ("loglinear",),
+    "default": ("auto", "loglinear"),
+}
+
+
+def test_tables_of_the_report_repeat_rows_of_the_readme() -> None:
+    # The README's tables are generated from the committed results and checked
+    # against them.  A row of the report that is no longer among them holds
+    # numbers that the repository does not produce any more.
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    generated = [split_cells(line) for line in readme.splitlines() if line.startswith("|")]
+    checked = 0
+    for table in tables(PAPER.read_text(encoding="utf-8")):
+        for number, row in table[2:]:
+            cells = split_cells(row)
+            numbers = {cell for cell in cells if NUMBER.fullmatch(cell)}
+            names = [ESTIMATORS[cell.split()[0]] for cell in cells if cell.split()[0] in ESTIMATORS]
+            assert len(names) == 1, f"docs/PAPER.md:{number}"
+            assert len(numbers) >= 3, f"docs/PAPER.md:{number}"
+            assert any(
+                numbers <= set(other) and any(name in other for name in names[0])
+                for other in generated
+            ), f"docs/PAPER.md:{number}: no row of the README holds {sorted(numbers)}"
+            checked += 1
+    assert checked == 10

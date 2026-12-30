@@ -41,7 +41,9 @@ The true recall is 225 / 400 = 56%, inside the interval; the naive figure is
 simulated worlds, on a synthetic retrieval replay and on a public test
 collection with human relevance judgements (the figure there shows it query
 by query), and [Limitations](#limitations) lists where it does not.
-[Quickstart](#quickstart) has the installation and the other commands.
+[Quickstart](#quickstart) has the installation and the other commands, and
+[docs/PAPER.md](docs/PAPER.md) is a short technical report with the method,
+the evaluation and the limitations in one place.
 
 ## The problem
 
