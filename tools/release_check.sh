@@ -53,6 +53,8 @@ missing-mass stop examples/runs/pass*.jsonl --rule recall --target-recall 0.8 >/
 check $? "missing-mass stop examples/runs/pass*.jsonl --rule recall --target-recall 0.8"
 missing-mass forecast examples/runs/pass*.jsonl --horizon 3 >/dev/null
 check $? "missing-mass forecast examples/runs/pass*.jsonl --horizon 3"
+missing-mass report examples/runs/pass*.jsonl >/dev/null
+check $? "missing-mass report examples/runs/pass*.jsonl"
 python examples/demo.py >/dev/null
 check $? "python examples/demo.py"
 

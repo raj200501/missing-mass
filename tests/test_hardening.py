@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import warnings
 from collections.abc import Iterator
 from pathlib import Path
@@ -203,6 +204,32 @@ def test_every_command_handles_degenerate_input(
             assert "nan" not in out.lower().split(), label
             assert "nan%" not in out.lower(), label
             assert "inf%" not in out.lower(), label
+
+
+@pytest.mark.parametrize("case", sorted(CASES))
+def test_report_command_handles_degenerate_input(
+    case: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    paths = _write(tmp_path, CASES[case])
+    target = tmp_path / "report.html"
+    for extra in ([], ["--all"], ["--method", "chao2", "--horizon", "1"]):
+        target.unlink(missing_ok=True)
+        code = main(["report", *paths, "-o", str(target), *extra])
+        out, err = capsys.readouterr()
+        label = f"{case}: report {' '.join(extra)}"
+        assert code in (0, 2), label
+        assert "Traceback" not in out + err, label
+        if code == 2:
+            assert err.startswith("missing-mass:"), label
+            assert len(err.strip().splitlines()) == 1, label
+            assert not target.exists(), label
+            continue
+        document = target.read_text(encoding="utf-8")
+        words = set(re.findall(r"[a-z]+", document.lower()))
+        assert not words & {"nan", "inf"}, label
+        # Every coordinate of the picture is a finite number.
+        for value in re.findall(r' (?:x|y|x1|x2|y1|y2|cx|cy|r|width|height)="([^"]*)"', document):
+            assert math.isfinite(float(value)), label
 
 
 # ------------------------------------------------------------------ huge counts

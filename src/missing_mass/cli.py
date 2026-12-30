@@ -329,6 +329,47 @@ def _cmd_forecast(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+# -------------------------------------------------------------------- report
+
+
+def _cmd_report(args: argparse.Namespace) -> int:
+    from missing_mass.html_report import render_report
+
+    loaded, resolution = _load(args)
+    history = resolution.history
+    result = estimate(history, args.method, level=args.level)
+    notes: list[str] = []
+    if loaded.n_skipped:
+        notes.append(f"{loaded.n_skipped} malformed record(s) were skipped when reading the runs")
+    horizon = min(history.n_runs, 3) if args.horizon is None else args.horizon
+    if horizon < 0:
+        raise ValueError("--horizon must not be negative")
+    if horizon > 2 * history.n_runs:
+        raise ValueError(
+            f"--horizon {horizon} exceeds twice the {history.n_runs} runs made; "
+            "the report does not forecast that far"
+        )
+    predicted: YieldForecast | None = None
+    if horizon > 0:
+        try:
+            predicted = forecast(history, horizon, level=args.level)
+        except MissingMassError as exc:
+            notes.append(f"no yield forecast: {exc}")
+    comparison = estimate_all(history, level=args.level) if args.all else None
+    text = render_report(
+        history,
+        result,
+        forecast=predicted,
+        comparison=comparison,
+        title=args.title,
+        notes=notes,
+    )
+    path = Path(args.output)
+    path.write_text(text, encoding="utf-8")
+    print(f"wrote {path} ({history.n_runs} runs, {history.n_observed} distinct entities)")
+    return EXIT_OK
+
+
 # ---------------------------------------------------------------------- stop
 
 
@@ -659,6 +700,40 @@ def _add_forecast(sub: Any) -> None:
     parser.set_defaults(func=_cmd_forecast)
 
 
+def _add_report(sub: Any) -> None:
+    parser = sub.add_parser(
+        "report",
+        help="write a static HTML report with the accumulation curve",
+        description="Write one self-contained HTML file (no script, no external resource) "
+        "with the species-accumulation curve of the runs, the estimated universe and its "
+        "interval, the yield forecast and the numbers behind them.",
+    )
+    _add_input_options(parser)
+    parser.add_argument(
+        "-o",
+        "--output",
+        default="missing-mass-report.html",
+        metavar="FILE",
+        help="file to write (default missing-mass-report.html)",
+    )
+    parser.add_argument(
+        "--method", choices=("auto", *METHODS), default="auto", help="estimator (default: auto)"
+    )
+    parser.add_argument("--level", type=float, default=0.95, help="confidence level (default 0.95)")
+    parser.add_argument(
+        "--horizon",
+        type=int,
+        default=None,
+        metavar="H",
+        help="future runs to forecast (default: as many as were made, at most 3; 0: none)",
+    )
+    parser.add_argument(
+        "--all", action="store_true", help="add a table with every estimator that applies"
+    )
+    parser.add_argument("--title", default="Recall report", help="heading of the report")
+    parser.set_defaults(func=_cmd_report)
+
+
 def _add_stop(sub: Any) -> None:
     parser = sub.add_parser(
         "stop",
@@ -823,6 +898,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_estimate(sub)
     _add_diagnose(sub)
     _add_forecast(sub)
+    _add_report(sub)
     _add_stop(sub)
     _add_resolve(sub)
     _add_simulate(sub)

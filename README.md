@@ -150,9 +150,20 @@ Other commands: `missing-mass diagnose` (heterogeneity, dependent passes,
 violated assumptions, run-design findings), `missing-mass resolve` (entity
 resolution with a merge log and a sensitivity report over merge thresholds),
 `missing-mass simulate` (worlds with a known answer), `missing-mass bench`
-(the studies below). Every command takes `--json`. An offline demo of the
-Python API, which also compares the estimate with the truth on eight freshly
-simulated worlds, runs in a few seconds:
+(the studies below). The commands that print results take `--json`.
+
+`missing-mass report` writes the same numbers as one static HTML file: the
+accumulation curve (distinct entities found after each pass), the estimated
+universe as a reference line with its interval as a band, the forecast as a
+continuation of the curve, and the tables behind the picture. The file
+contains no script and loads nothing from the network.
+
+```bash
+missing-mass report examples/runs/pass*.jsonl
+```
+
+An offline demo of the Python API, which also compares the estimate with the
+truth on eight freshly simulated worlds, runs in a few seconds:
 
 ```bash
 python examples/demo.py
@@ -565,6 +576,7 @@ The full specification, including how malformed records are reported, is in
 ```bash
 missing-mass estimate monday.jsonl tuesday.jsonl wednesday.jsonl
 missing-mass diagnose monday.jsonl tuesday.jsonl wednesday.jsonl
+missing-mass report monday.jsonl tuesday.jsonl wednesday.jsonl -o week.html
 ```
 
 Saved results of an entity-discovery API in the FindAll response shape
@@ -612,7 +624,6 @@ Not done yet:
 * more replicates per scenario of the simulation grid (60 now), and a
   simulated world that reproduces the premature stops of the recall rule on
   the public collection
-* a static HTML report with the species-accumulation curve
 * a faster model search for ten or more passes
 
 ## Development

@@ -631,3 +631,45 @@ full run.
   benchmark reports, and a test fails when a block is stale. Sentences that
   interpret the tables quote numbers by hand and are checked against the
   tables when the benchmarks are regenerated; the tables are the reference.
+
+## 13. HTML report
+
+**One static file, no script.** `missing-mass report` writes a single HTML
+document with an inline style sheet and an inline SVG. It has no JavaScript
+and refers to no font, image or library, so it opens from disk or from a mail
+attachment, can be archived next to the runs, and nothing in it contacts a
+server. Alternatives rejected: a plotting library (a new dependency for one
+picture) and a page that loads a charting script (needs the network when the
+report is read).
+
+**What the picture shows.** One point per run at the number of distinct
+entities found so far, in the order in which the runs were given. The
+estimate is a dashed reference line and its interval a neutral band, so that
+the distance between the curve and the line is the estimated number of
+entities still missing. The forecast continues the curve with open points at
+the expected totals of the next runs: by default as many runs as were made
+and at most three, which stays inside the range in which the forecast is
+reliable (section 8).
+
+**Vertical axis.** From zero to the first whole tick above the largest
+plotted value. The upper limit of the interval counts as a plotted value when
+it is at most twice the largest of the others (found, forecast, estimate). A
+wider or unbounded interval would press the curve into the bottom of the
+plot, so the band is then cut at the top and the note under the chart gives
+the limit in numbers.
+
+**Values without a script.** Every run has an invisible target as wide as
+its column; pointing at it, or reaching it with the tab key, shows a
+crosshair and the numbers of that run through CSS alone. The same numbers
+are in the table under the chart, so no value exists only in the picture, and
+the report prints without the hover layer.
+
+**Colour.** One colour for the data (found and forecast), neutral ink for
+the estimate and its band, text in text colours only, and a light and a dark
+palette that follow the reader's system setting. The page was rendered in a
+browser in both modes for the example runs, for a run that returned
+everything (estimate equal to the count), for two runs without overlap
+(unbounded interval) and for a sequence of thirty runs. The tests parse the
+SVG and check that every point sits at the height the scale implies, that
+all coordinates are finite and inside the view box, and that text taken from
+the input is escaped.

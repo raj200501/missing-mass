@@ -16,5 +16,8 @@ dist/
 htmlcov/
 .DS_Store
 
+# Default output of `missing-mass report`
+missing-mass-report.html
+
 # Downloaded test collection of the public replay (not redistributed here)
 bench/public/data/

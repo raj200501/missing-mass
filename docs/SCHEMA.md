@@ -440,6 +440,28 @@ recall}` per merge threshold (`threshold: null` means exact keys only).
 `--output FILE` writes the resolved runs in the long layout with the entity key
 as `id`, so later commands need no resolution.
 
+### `report`
+
+Writes one HTML file (`-o FILE`, default `missing-mass-report.html` in the
+current directory) and prints its path. The file is self-contained: an inline
+style sheet and an inline SVG, no script and no reference to any other
+resource. It holds, in this order:
+
+| Part | Content |
+|------|---------|
+| Heading | `--title`, the number of runs, the estimator and the interval method |
+| Figures | Distinct entities found; the estimated universe with its interval; the estimated recall with its interval |
+| Note | The discoverable-universe statement |
+| Accumulation curve | One filled point per run at the number of distinct entities found so far; a dashed line at the estimate and a band for its interval; one open point per forecast run (`--horizon`, default as many runs as were made and at most three, `0` for none) at the expected total |
+| Runs | `run`, `returned`, `new`, `seen before`, `found so far` and, when the runs have costs, `cost`; then one row per forecast run with the expected new entities and the expected total |
+| All estimators | With `--all`: estimate, interval and recall of every estimator, or the reason it does not apply |
+| Warnings | The warnings of the estimate and of the forecast |
+
+An interval whose upper limit is unbounded or exceeds twice the largest other
+plotted value is drawn to the top of the plot, and the note under the chart
+gives the limit. `missing_mass.html_report.render_report` returns the same
+document as a string.
+
 ### `simulate`
 
 Writes `<prefix><t>.jsonl` for every run (per-run layout) and `truth.json`:
