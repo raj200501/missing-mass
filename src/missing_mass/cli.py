@@ -86,6 +86,19 @@ def _add_input_options(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _refuse_overwrite(output: str, inputs: Sequence[str]) -> None:
+    """Fail before any work if writing ``output`` would replace an input file."""
+    target = Path(output)
+    for name in inputs:
+        source = Path(name)
+        try:
+            same = target.exists() and source.exists() and target.samefile(source)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(f"{output} is one of the input files; choose another output file")
+
+
 def _load(args: argparse.Namespace) -> tuple[LoadResult, Resolution]:
     loaded = load_runs(args.paths, layout=args.layout, adapter=args.adapter, strict=args.strict)
     config = ResolutionConfig(threshold=args.threshold, fuzzy=not args.no_fuzzy)
@@ -335,6 +348,7 @@ def _cmd_forecast(args: argparse.Namespace) -> int:
 def _cmd_report(args: argparse.Namespace) -> int:
     from missing_mass.html_report import render_report
 
+    _refuse_overwrite(args.output, args.paths)
     loaded, resolution = _load(args)
     history = resolution.history
     result = estimate(history, args.method, level=args.level)
@@ -495,6 +509,8 @@ def _sensitivity_lines(resolution: Resolution, runs: Sequence[Run], level: float
 
 
 def _cmd_resolve(args: argparse.Namespace) -> int:
+    if args.output:
+        _refuse_overwrite(args.output, args.paths)
     loaded, resolution = _load(args)
     if args.output:
         write_runs(_resolved_runs(resolution), args.output)

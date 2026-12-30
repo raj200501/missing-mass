@@ -460,7 +460,9 @@ resource. It holds, in this order:
 An interval whose upper limit is unbounded or exceeds twice the largest other
 plotted value is drawn to the top of the plot, and the note under the chart
 gives the limit. `missing_mass.html_report.render_report` returns the same
-document as a string.
+document as a string. Like `resolve --output`, the command refuses to write
+over one of its input files (exit status 2), whatever spelling or link the
+path is given by.
 
 ### `simulate`
 

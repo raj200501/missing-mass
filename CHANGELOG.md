@@ -54,6 +54,8 @@ All notable changes to this project are documented here. The format follows
   clean virtual environment.
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
+- `report -o` and `resolve --output` refuse to write over one of their input
+  files.
 - `missing-mass report`: a static HTML report in one file (no script, no
   external resource) with the species-accumulation curve, the estimate and
   its interval, the yield forecast and the tables behind them.

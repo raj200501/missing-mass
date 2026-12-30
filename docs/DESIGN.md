@@ -626,6 +626,11 @@ full run.
   estimate that does not exist (no overlap at all) is reported as unbounded,
   with a recall interval that starts at zero, not as an error: "the data do
   not bound the universe" is a result.
+* No command writes over its input. `report -o` and `resolve --output` take
+  input files and an output file on the same command line; a mistyped output
+  path that names one of the inputs (directly, by another spelling or through
+  a link) is refused before anything is read or written. Found by trying it:
+  the report replaced the first run file with HTML.
 * Every measured number in the README sits in a block that
   `tools/sync_readme.py` copies from command output or from the committed
   benchmark reports, and a test fails when a block is stale. Sentences that

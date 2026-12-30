@@ -232,6 +232,32 @@ def test_report_command_handles_degenerate_input(
             assert math.isfinite(float(value)), label
 
 
+@pytest.mark.parametrize(("command", "flag"), [("report", "-o"), ("resolve", "--output")])
+def test_an_output_file_never_replaces_an_input_file(
+    command: str, flag: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    files = {"a.jsonl": _ids(*range(20)), "b.jsonl": _ids(*range(10, 30))}
+    paths = _write(tmp_path, files)
+    before = Path(paths[0]).read_bytes()
+    other_spelling = str(tmp_path / "sub" / ".." / "a.jsonl")
+    (tmp_path / "sub").mkdir()
+    link = tmp_path / "link.jsonl"
+    link.symlink_to(Path(paths[0]))
+    for target in (paths[0], other_spelling, str(link)):
+        code = main([command, *paths, flag, target])
+        out, err = capsys.readouterr()
+        assert code == 2, target
+        assert err.startswith("missing-mass:"), target
+        assert "is one of the input files" in err, target
+        assert len(err.strip().splitlines()) == 1, target
+        assert "wrote" not in out, target
+        assert Path(paths[0]).read_bytes() == before, target
+    # A new file next to the inputs is fine.
+    assert main([command, *paths, flag, str(tmp_path / "result.out")]) == 0
+    assert (tmp_path / "result.out").stat().st_size > 0
+    assert Path(paths[0]).read_bytes() == before
+
+
 # ------------------------------------------------------------------ huge counts
 
 
