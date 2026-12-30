@@ -609,7 +609,11 @@ print(should_stop(runs, rule="recall", target_recall=0.9).message)
 
 For records that need entity resolution, `missing_mass.io.load_runs` and
 `missing_mass.resolution.resolve` produce the capture history that all three
-functions accept; `examples/demo.py` shows the chain.
+functions accept; `examples/demo.py` shows the chain. A matrix of counts (one
+row per entity, one column per pass) goes in through
+`CaptureHistory.from_matrix(matrix)`. A bare numpy array is refused, because
+it could equally hold one row of entity keys per pass and the two readings
+give different answers.
 
 Three rules matter more than the choice of estimator:
 
