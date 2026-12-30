@@ -9,6 +9,7 @@ recapture counts, capture-pattern counts) is derived from that matrix.
 
 from __future__ import annotations
 
+import math
 import operator
 from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -31,6 +32,18 @@ ABUNDANCE_CAP = 1000
 # Counts are 64-bit integers; a grand total below this bound cannot overflow in
 # any of the sums taken over the matrix.
 _MAX_TOTAL = 2**62
+
+
+def _cost(value: object) -> float:
+    """The cost of a run as a finite non-negative float."""
+    if isinstance(value, (bool, np.bool_)) or not isinstance(
+        value, (int, float, np.integer, np.floating)
+    ):
+        raise TypeError("costs must be numbers")
+    cost = float(value)
+    if not math.isfinite(cost) or cost < 0.0:
+        raise ValueError("costs must be finite non-negative numbers")
+    return cost + 0.0  # turns a negative zero into a plain zero
 
 
 def _run_position(value: int, n_runs: int) -> int:
@@ -97,17 +110,17 @@ class CaptureHistory:
             raise ValueError("run_ids must have one label per column")
         if len(set(self.run_ids)) != len(self.run_ids):
             raise ValueError("run_ids must be unique")
+        costs: tuple[float, ...] | None = None
         if self.costs is not None:
             if len(self.costs) != counts.shape[1]:
                 raise ValueError("costs must have one value per run")
-            if any((c < 0) or (c != c) for c in self.costs):
-                raise ValueError("costs must be non-negative numbers")
+            costs = tuple(_cost(c) for c in self.costs)
         counts.setflags(write=False)
         object.__setattr__(self, "counts", counts)
         object.__setattr__(self, "entity_ids", tuple(self.entity_ids))
         object.__setattr__(self, "run_ids", tuple(self.run_ids))
-        if self.costs is not None:
-            object.__setattr__(self, "costs", tuple(float(c) for c in self.costs))
+        if costs is not None:
+            object.__setattr__(self, "costs", costs)
 
     # ------------------------------------------------------------------ builders
 
@@ -163,14 +176,15 @@ class CaptureHistory:
                 raise ValueError(
                     "counts are too large: the total number of detections must stay below 2**62"
                 )
-        elif not (np.issubdtype(arr.dtype, np.integer) or arr.dtype == np.bool_):
+        elif np.issubdtype(arr.dtype, np.integer):
+            # An unsigned 64-bit matrix can hold values that a signed one cannot.
+            if arr.size and int(arr.max()) >= _MAX_TOTAL:
+                raise ValueError(
+                    "counts are too large: the total number of detections must stay below 2**62"
+                )
+        elif arr.dtype != np.bool_:
             raise ValueError("matrix entries must be integers")
-        try:
-            arr = arr.astype(np.int64, casting="unsafe" if arr.dtype.kind in "fb" else "safe")
-        except TypeError:
-            raise ValueError(
-                "counts are too large: the total number of detections must stay below 2**62"
-            ) from None
+        arr = arr.astype(np.int64)
         # Any non-zero entry keeps the row; summing the row could overflow.
         arr = arr[(arr != 0).any(axis=1)] if arr.shape[1] else arr[:0]
         k = arr.shape[1]
@@ -389,7 +403,7 @@ class CaptureHistory:
         merged = np.stack(cols, axis=1) if cols else np.zeros((self.n_observed, 0), dtype=np.int64)
         keep = merged.sum(axis=1) > 0 if cols else np.zeros(self.n_observed, dtype=bool)
         ids = tuple(e for e, flag in zip(self.entity_ids, keep.tolist(), strict=True) if flag)
-        names = tuple("+".join(self.run_ids[t] for t in g) for g in groups)
+        names = tuple("+".join(str(self.run_ids[t]) for t in g) for g in groups)
         costs = None
         if self.costs is not None:
             costs = tuple(float(sum(self.costs[t] for t in g)) for g in groups)

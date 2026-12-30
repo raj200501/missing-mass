@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pytest
 from hypothesis import given, settings
@@ -222,3 +224,42 @@ def test_selection_and_pooling_agree_with_the_matrix(k: int, data: st.DataObject
     assert pooled.n_observed == history.n_observed
     for column, group in enumerate(groups):
         assert np.array_equal(pooled.counts[:, column], matrix[:, group].sum(axis=1))
+
+
+def test_unsigned_count_matrices_are_accepted() -> None:
+    for dtype in (np.uint8, np.uint16, np.uint32, np.uint64, np.int8, np.int32):
+        history = CaptureHistory.from_matrix(np.array([[3, 1], [0, 2], [0, 0]], dtype=dtype))
+        assert history.counts.dtype == np.int64
+        assert history.counts.tolist() == [[3, 1], [0, 2]]
+    # Counts that do not fit are refused, whatever the type.
+    for dtype, value in ((np.uint64, 2**63 + 5), (np.uint64, 2**62), (np.int64, 2**62)):
+        with pytest.raises(ValueError, match="counts are too large"):
+            CaptureHistory.from_matrix(np.array([[value, 1]], dtype=dtype))
+    big = CaptureHistory.from_matrix(np.array([[2**61, 1]], dtype=np.uint64))
+    assert big.counts.tolist() == [[2**61, 1]]
+    assert CaptureHistory.from_matrix(np.zeros((0, 2), dtype=np.uint64)).n_observed == 0
+
+
+def test_costs_are_finite_non_negative_numbers() -> None:
+    matrix = np.array([[1, 0], [1, 1]])
+    for bad in ([1.0, math.inf], [1.0, -math.inf], [1.0, math.nan], [1.0, -0.5]):
+        with pytest.raises(ValueError, match="costs must be finite non-negative numbers"):
+            CaptureHistory.from_matrix(matrix, costs=bad)
+    for wrong in (["1", "2"], [1.0, None], [True, False], [1.0, [2.0]]):
+        with pytest.raises(TypeError, match="costs must be numbers"):
+            CaptureHistory.from_matrix(matrix, costs=wrong)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="one value per run"):
+        CaptureHistory.from_matrix(matrix, costs=[1.0])
+    good = CaptureHistory.from_matrix(matrix, costs=[np.float32(1.5), np.int64(2)])
+    assert good.costs == (1.5, 2.0)
+    assert all(type(cost) is float for cost in good.costs)
+    zero = CaptureHistory.from_matrix(matrix, costs=[0, -0.0])
+    assert zero.costs == (0.0, 0.0)
+    assert all(math.copysign(1.0, cost) == 1.0 for cost in zero.costs)
+    assert CaptureHistory.from_runs([["a"], ["a", "b"]], costs=[2, 3]).costs == (2.0, 3.0)
+
+
+def test_pooling_runs_whose_ids_are_not_strings() -> None:
+    matrix = np.array([[1, 0, 1], [1, 1, 0]])
+    history = CaptureHistory.from_matrix(matrix, run_ids=[1, 2, 3])  # type: ignore[list-item]
+    assert history.pool([[0, 1], [2]]).run_ids == ("1+2", "3")

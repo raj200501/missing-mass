@@ -641,6 +641,13 @@ full run.
   positions), and a pool without runs is refused instead of becoming an empty
   run with an empty name. Found by probing the method with the inputs a
   caller could plausibly pass.
+* A history built through the Python API obeys the rules of one read from
+  files. Costs are finite non-negative numbers in both (the constructor used
+  to accept an infinite cost, which turns every cost per new entity into
+  infinity or `nan`), and a count matrix may have any integer type: an
+  unsigned 64-bit matrix was refused as "too large" whatever it held, because
+  the conversion to signed integers was attempted with a cast that numpy
+  never allows for that type.
 * Option values are checked where a slip is likely. `--threshold` is a
   similarity between 0 and 1; the Python API reads a larger value as "no
   fuzzy merging", but on the command line `--threshold 90` is far more likely

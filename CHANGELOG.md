@@ -62,6 +62,11 @@ All notable changes to this project are documented here. The format follows
   (pooling positions `0` and `-k` used to count that run twice), a position
   outside the history, a fractional position, a boolean and an empty pool are
   errors.
+- `CaptureHistory.from_matrix` accepts unsigned integer matrices (a small
+  `uint64` matrix used to be refused as too large); costs passed to a history
+  must be finite non-negative numbers, as in the file loader (an infinite
+  cost used to be accepted, a string gave an unrelated error); pooling works
+  for runs whose ids are not strings.
 - `missing-mass report`: a static HTML report in one file (no script, no
   external resource) with the species-accumulation curve, the estimate and
   its interval, the yield forecast and the tables behind them.
