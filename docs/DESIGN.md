@@ -702,6 +702,13 @@ full run.
   tests with random cases once per seed. The sweep over seeds 1 to 300 that
   preceded this change, 36 property tests for each seed, found no
   counterexample, so there was none to pin.
+* Errors about option values use the words of the command line. The library
+  checks its arguments, but its messages name them as a Python caller wrote
+  them: `rule 'recall' needs target_recall in (0, 1], got None` for a missing
+  `--target-recall`, `n_entities must be non-negative` for `--entities -5`.
+  The command checks every numeric option against its range first and names
+  the option; the one remaining library hint, `allow_long_horizon=True`, is
+  translated.
 * Option values are checked where a slip is likely. `--threshold` is a
   similarity between 0 and 1; the Python API reads a larger value as "no
   fuzzy merging", but on the command line `--threshold 90` is far more likely

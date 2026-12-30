@@ -345,7 +345,8 @@ should read the JSON.
 Numbers that are not finite (an unbounded upper limit, an undefined standard
 error) are `null` in JSON. On failure the exit status is 2, the message goes to
 standard error, and with `--json` standard output holds
-`{"error": "<message>", "type": "<exception class>"}`. When every record of
+`{"error": "<message>", "type": "<exception class>"}`. A message about an
+option value names the option and, for a file, the path and line. When every record of
 the input was skipped as malformed, which is what a `--layout` or `--adapter`
 that does not fit the files looks like, the commands do not go on with nothing:
 they exit with status 2 and name the first problem with its file and line. A command whose reader

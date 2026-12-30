@@ -300,6 +300,92 @@ def test_option_values_outside_their_range_are_refused(
     assert main(["estimate", *paths, "--bootstrap", "20", "--method", "chapman"]) == 0
 
 
+OUT_OF_RANGE: list[tuple[list[str], str]] = [
+    (["estimate", "--level", "0"], "--level"),
+    (["estimate", "--level", "nan"], "--level"),
+    (["estimate", "--threshold", "-0.5"], "--threshold"),
+    (["estimate", "--threshold", "nan"], "--threshold"),
+    (["diagnose", "--alpha", "1.5"], "--alpha"),
+    (["forecast", "--horizon", "0"], "--horizon"),
+    (["forecast", "--horizon", "100"], "--allow-long-horizon"),
+    (["forecast", "--level", "1"], "--level"),
+    (["forecast", "--next-size", "-5"], "--next-size"),
+    (["forecast", "--next-cost", "nan"], "--next-cost"),
+    (["report", "--level", "2"], "--level"),
+    (["stop", "--rule", "recall"], "--target-recall"),
+    (["stop", "--rule", "recall", "--target-recall", "1.5"], "--target-recall"),
+    (["stop", "--rule", "cost"], "--budget"),
+    (["stop", "--rule", "cost", "--budget", "0"], "--budget"),
+    (["stop", "--rule", "recall", "--target-recall", "0.8", "--delta", "1"], "--delta"),
+    (
+        ["stop", "--rule", "recall", "--target-recall", "0.8", "--schedule", "bonferroni"],
+        "--max-looks",
+    ),
+    (
+        ["stop", "--rule", "recall", "--target-recall", "0.8", "--max-looks", "0"],
+        "--max-looks",
+    ),
+    (["stop", "--rule", "recall", "--target-recall", "0.8", "--min-runs", "0"], "--min-runs"),
+    (["resolve", "--level", "7"], "--level"),
+]
+SIMULATE_OUT_OF_RANGE = [
+    ("--sigma", "-1"),
+    ("--zipf-exponent", "nan"),
+    ("--rho", "1.5"),
+    ("--name-noise", "-0.1"),
+    ("--url-rate", "2"),
+    ("--detection", "0"),
+    ("--duplicate-rate", "1.5"),
+    ("--cost", "-1"),
+    ("--entities", "-5"),
+    ("--runs", "-1"),
+]
+# Names of arguments of the Python API: they mean nothing on the command line.
+PYTHON_NAMES = (
+    "next_size",
+    "next_cost",
+    "target_recall",
+    "max_looks",
+    "min_runs",
+    "allow_long_horizon",
+    "n_entities",
+    "n_runs",
+    "mean_detection",
+    "zipf_exponent",
+    "name_noise",
+    "url_rate",
+    "duplicate_rate",
+    "cost_per_run",
+    "None",
+)
+
+
+def test_a_value_out_of_range_is_reported_with_the_name_of_its_option(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    paths = _write(
+        tmp_path,
+        {
+            "a.jsonl": _ids(*range(30)),
+            "b.jsonl": _ids(*range(15, 45)),
+            "c.jsonl": _ids(*range(25, 60)),
+        },
+    )
+    cases = [([command[0], *paths, *command[1:]], option) for command, option in OUT_OF_RANGE]
+    cases += [
+        (["simulate", "--output-dir", str(tmp_path / "world"), option, value], option)
+        for option, value in SIMULATE_OUT_OF_RANGE
+    ]
+    for argv, option in cases:
+        assert main(argv) == 2, argv
+        message = capsys.readouterr().err.strip()
+        assert len(message.splitlines()) == 1, argv
+        assert option in message, (argv, message)
+        said = message.replace(str(tmp_path), "")
+        assert not [name for name in PYTHON_NAMES if name in said], (argv, message)
+    assert not (tmp_path / "world").exists()
+
+
 def test_simulate_refuses_a_world_that_cannot_be_drawn_in_memory(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

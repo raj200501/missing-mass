@@ -8,7 +8,7 @@ import math
 import os
 import sys
 import textwrap
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -1021,14 +1021,91 @@ def _discard_stdout() -> None:
         pass
 
 
+def _open_unit(value: float) -> bool:
+    return 0.0 < value < 1.0
+
+
+def _closed_unit(value: float) -> bool:
+    return 0.0 <= value <= 1.0
+
+
+def _non_negative(value: float) -> bool:
+    return 0.0 <= value < math.inf
+
+
+def _positive(value: float) -> bool:
+    return 0.0 < value < math.inf
+
+
+def _at_least_one(value: float) -> bool:
+    return value >= 1
+
+
+#: Attribute of the parsed arguments, the option that sets it, what a valid
+#: value is, and the test for it.  NaN fails every test.
+_OPTION_RULES: tuple[tuple[str, str, str, Callable[[float], bool]], ...] = (
+    ("level", "--level", "a confidence level strictly between 0 and 1", _open_unit),
+    ("alpha", "--alpha", "a significance level strictly between 0 and 1", _open_unit),
+    ("delta", "--delta", "an error probability strictly between 0 and 1", _open_unit),
+    ("target_recall", "--target-recall", "a recall above 0 and at most 1", lambda v: 0 < v <= 1),
+    ("budget", "--budget", "a positive finite cost per new entity", _positive),
+    ("next_size", "--next-size", "a non-negative finite number of entities", _non_negative),
+    ("next_cost", "--next-cost", "a non-negative finite cost", _non_negative),
+    ("threshold", "--threshold", "a similarity above 0 and at most 1", lambda v: v > 0),
+    ("min_runs", "--min-runs", "a positive number of runs", _at_least_one),
+    ("max_looks", "--max-looks", "a positive number of looks", _at_least_one),
+    ("detection", "--detection", "a probability strictly between 0 and 1", _open_unit),
+    ("sigma", "--sigma", "a non-negative finite number", _non_negative),
+    ("zipf_exponent", "--zipf-exponent", "a non-negative finite number", _non_negative),
+    ("rho", "--rho", "a correlation between 0 and 1", _closed_unit),
+    ("duplicate_rate", "--duplicate-rate", "a probability between 0 and 1", _closed_unit),
+    ("name_noise", "--name-noise", "a probability between 0 and 1", _closed_unit),
+    ("url_rate", "--url-rate", "a probability between 0 and 1", _closed_unit),
+    ("cost", "--cost", "a non-negative finite cost", _non_negative),
+    ("entities", "--entities", "a non-negative number of entities", lambda v: v >= 0),
+    ("runs", "--runs", "a non-negative number of runs", lambda v: v >= 0),
+)
+
+
+def _check_options(args: argparse.Namespace) -> None:
+    """Refuse option values outside their range, in the words of the command line.
+
+    The library checks the same things, but its messages name the arguments
+    of the Python API (``target_recall``), which a caller of the command
+    never typed.
+    """
+    seed = getattr(args, "seed", None)
+    if seed is not None and seed < 0:
+        raise ValueError(f"--seed must be a non-negative integer, got {seed}")
+    for name, option, what, valid in _OPTION_RULES:
+        value = getattr(args, name, None)
+        if value is not None and not valid(value):
+            raise ValueError(f"{option} must be {what}, got {value:g}")
+    command = getattr(args, "command", None)
+    if command == "forecast" and args.horizon < 1:
+        raise ValueError(f"--horizon must be a positive number of runs, got {args.horizon}")
+    if command == "stop":
+        if args.rule == "recall" and args.target_recall is None:
+            raise ValueError("--rule recall needs --target-recall, a recall above 0 and at most 1")
+        if args.rule == "cost" and args.budget is None:
+            raise ValueError(
+                "--rule cost needs --budget, the largest acceptable cost per new entity"
+            )
+        if args.schedule == "bonferroni" and args.max_looks is None:
+            raise ValueError("--schedule bonferroni needs --max-looks, the planned number of looks")
+
+
+def _in_command_line_words(message: str) -> str:
+    """A message of the library with its hint for Python callers translated."""
+    return message.replace("pass allow_long_horizon=True", "pass --allow-long-horizon")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point of the ``missing-mass`` command.  Returns the exit status."""
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
-        seed = getattr(args, "seed", None)
-        if seed is not None and seed < 0:
-            raise ValueError(f"--seed must be a non-negative integer, got {seed}")
+        _check_options(args)
         status = int(args.func(args))
         # Flush here, so that a reader that went away is noticed inside this
         # block and not when the interpreter flushes at exit.
@@ -1039,15 +1116,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         # error of the input, so no message and not the status for bad input.
         _discard_stdout()
         return EXIT_PIPE
-    except MissingMassError as exc:
+    except (MissingMassError, OSError, ValueError) as exc:
+        message = _in_command_line_words(str(exc))
         if getattr(args, "json", False):
-            print(json.dumps({"error": str(exc), "type": type(exc).__name__}, indent=2))
-        print(f"missing-mass: {exc}", file=sys.stderr)
-        return EXIT_ERROR
-    except (OSError, ValueError) as exc:
-        if getattr(args, "json", False):
-            print(json.dumps({"error": str(exc), "type": type(exc).__name__}, indent=2))
-        print(f"missing-mass: {exc}", file=sys.stderr)
+            print(json.dumps({"error": message, "type": type(exc).__name__}, indent=2))
+        print(f"missing-mass: {message}", file=sys.stderr)
         return EXIT_ERROR
 
 

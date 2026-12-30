@@ -121,6 +121,10 @@ started from a failing test.
 - Text output is at most 88 characters wide: long sentences are folded at
   spaces and the table of `stop` is narrower. Wider lines were cut off in the
   README on the repository page and wrapped badly in a terminal.
+- An option value out of range is reported with the name of the option
+  (`--target-recall must be a recall above 0 and at most 1, got 1.5`). The
+  messages named arguments of the Python API (`target_recall`, `max_looks`,
+  `n_entities`) or suggested `allow_long_horizon=True`.
 - A reader that stops early (`missing-mass ... | head`) is no longer reported
   as bad input: no "Broken pipe" message, exit status 141 instead of 2.
 - `should_stop` refuses an unknown estimator name. The rule reads an

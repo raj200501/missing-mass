@@ -209,9 +209,9 @@ def test_stop_cost_rule_point_and_confident(capsys: pytest.CaptureFixture[str]) 
 
 def test_stop_needs_the_parameter_of_its_rule(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["stop", *EXAMPLES, "--rule", "recall"]) == 2
-    assert "target_recall" in capsys.readouterr().err
+    assert "--rule recall needs --target-recall" in capsys.readouterr().err
     assert main(["stop", *EXAMPLES, "--rule", "cost"]) == 2
-    assert "budget" in capsys.readouterr().err
+    assert "--rule cost needs --budget" in capsys.readouterr().err
 
 
 def test_stop_with_two_runs_makes_no_look_by_default(capsys: pytest.CaptureFixture[str]) -> None:
@@ -509,3 +509,65 @@ def test_text_output_is_at_most_88_columns_wide(capsys: pytest.CaptureFixture[st
     assert main(["estimate", *EXAMPLES]) == 0
     folded = " ".join(capsys.readouterr().out.split())
     assert "Entities that no pass can ever reach are invisible to every estimator" in folded
+
+
+def test_options_of_forecast_stop_and_simulate_that_change_the_result(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # forecast --next-size: a smaller pass than the past ones adds less.
+    assert main(["forecast", *EXAMPLES]) == 0
+    assert "next run: 20.5 new entities expected" in capsys.readouterr().out
+    assert main(["forecast", *EXAMPLES, "--next-size", "50"]) == 0
+    assert "next run: 10.6 new entities expected" in capsys.readouterr().out
+
+    # stop --delta, --schedule and --max-looks decide the confidence of a look.
+    rule = ["stop", *EXAMPLES, "--rule", "recall", "--target-recall", "0.8"]
+    assert main([*rule, "--delta", "0.2"]) == 0
+    assert "total error probability 0.2 spread over the looks" in capsys.readouterr().out
+    assert main([*rule, "--schedule", "none"]) == 0
+    out = capsys.readouterr().out
+    assert "(schedule none)" in out
+    assert "at confidence 0.95 " in out
+    assert main([*rule, "--schedule", "bonferroni", "--max-looks", "3"]) == 0
+    out = capsys.readouterr().out
+    assert "(schedule bonferroni)" in out
+    assert "at confidence 0.983333 " in out
+
+    # simulate: the options that shape the world are recorded with the truth.
+    world = [
+        "simulate",
+        "--output-dir",
+        str(tmp_path / "world"),
+        "--entities",
+        "40",
+        "--runs",
+        "3",
+        "--json",
+    ]
+    shape = [
+        "--heterogeneity",
+        "zipf",
+        "--zipf-exponent",
+        "1.5",
+        "--sigma",
+        "2.5",
+        "--rho",
+        "0.6",
+        "--name-noise",
+        "0.3",
+        "--url-rate",
+        "0",
+    ]
+    assert main([*world, *shape]) == 0
+    config = json.loads(capsys.readouterr().out)["config"]
+    assert config["zipf_exponent"] == 1.5
+    assert config["sigma"] == 2.5
+    assert config["rho"] == 0.6
+    assert config["name_noise"] == 0.3
+    assert config["url_rate"] == 0.0
+    records = [
+        json.loads(line)
+        for path in sorted((tmp_path / "world").glob("run*.jsonl"))
+        for line in path.read_text(encoding="utf-8").splitlines()
+    ]
+    assert not [record for record in records if "url" in record]
