@@ -216,3 +216,21 @@ def test_arguments_of_the_wrong_kind_are_named() -> None:
     )
     with pytest.raises(TypeError, match="diagnose needs a CaptureHistory"):
         diagnose([["a", "b"], ["b", "c"]])  # type: ignore[arg-type]
+
+
+def test_should_stop_refuses_an_unknown_method_instead_of_never_stopping() -> None:
+    rng = np.random.default_rng(3)
+    history = CaptureHistory.from_matrix((rng.random((200, 5)) < 0.3).astype(int))
+    # A misspelt estimator used to fail at every look, which reads as "continue" for ever.
+    for wrong in ("chao", "CHAO2", "", None, 3):
+        with pytest.raises(ValueError, match="unknown method"):
+            should_stop(history, target_recall=0.5, method=wrong)  # type: ignore[arg-type]
+        with pytest.raises(ValueError, match="unknown method"):
+            should_stop(history, rule="cost", budget=1.0, method=wrong)  # type: ignore[arg-type]
+    for method in ("auto", "chao2", "loglinear"):
+        decision = should_stop(history, target_recall=0.5, method=method)
+        assert all(look.n_hat is not None and math.isfinite(look.n_hat) for look in decision.looks)
+    # A numpy scalar is a number here too.
+    narrow = should_stop(history, target_recall=np.float32(0.5), delta=np.float32(0.05))
+    wide = should_stop(history, target_recall=float(np.float32(0.5)), delta=float(np.float32(0.05)))
+    assert narrow.to_dict() == wide.to_dict()

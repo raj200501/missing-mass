@@ -143,7 +143,11 @@ def spending(
     """
     if isinstance(look, bool) or not isinstance(look, (int, np.integer)) or look < 1:
         raise ValueError(f"look must be a positive integer, got {look!r}")
-    if not isinstance(delta, (int, float)) or isinstance(delta, bool) or not 0.0 < delta < 1.0:
+    if (
+        not isinstance(delta, (int, float, np.floating))
+        or isinstance(delta, bool)
+        or not 0.0 < delta < 1.0
+    ):
         raise ValueError(f"delta must be in (0, 1), got {delta!r}")
     if schedule == "basel":
         return float(delta) * _BASEL / (float(look) * float(look))

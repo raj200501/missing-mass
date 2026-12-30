@@ -464,6 +464,11 @@ def should_stop(
     """
     from missing_mass.stopping import evaluate_stopping
 
+    # The rule treats an estimator that fails at a look as "continue", so a
+    # misspelt method must be refused here or the rule would never stop.
+    if method != "auto":
+        _point_estimator(method, {})
+
     history = as_history(runs)
 
     def estimator(prefix: CaptureHistory, level: float) -> Estimate:

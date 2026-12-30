@@ -648,6 +648,12 @@ full run.
   entity keys per run, so neither reading is taken: the entry points raise and name both spellings,
   `CaptureHistory.from_matrix(array)` and `array.tolist()`. A list of arrays
   (one array of keys per run) is unambiguous and accepted.
+* A stopping rule that cannot fail must not hide a mistake. At every look
+  the rule treats an estimator that cannot be computed as "continue", which
+  is right for data that are too thin and wrong for a misspelt estimator
+  name: `should_stop(runs, target_recall=0.8, method="chao")` returned
+  "continue" at every look, for ever. The name is now checked before the
+  first look.
 * A history built through the Python API obeys the rules of one read from
   files. Costs are finite non-negative numbers in both (the constructor used
   to accept an infinite cost, which turns every cost per new entity into

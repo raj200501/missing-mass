@@ -71,6 +71,9 @@ All notable changes to this project are documented here. The format follows
   as a level by every estimator (the log-linear models and the forecast used
   to refuse a 32-bit one); `diagnose` names its argument when it is not a
   `CaptureHistory`.
+- `should_stop` refuses an unknown estimator name. The rule reads an
+  estimator that fails at a look as "continue", so a misspelt name used to
+  give a rule that never stops.
 - `CaptureHistory.from_matrix` accepts unsigned integer matrices (a small
   `uint64` matrix used to be refused as too large); costs passed to a history
   must be finite non-negative numbers, as in the file loader (an infinite
