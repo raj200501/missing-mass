@@ -175,13 +175,15 @@ python examples/demo.py
 ## Results
 
 Every number in this section is copied by `tools/sync_readme.py` from files
-that `missing-mass bench` writes, and the test suite fails if the copy is
-stale. To regenerate everything:
+that `missing-mass bench` writes, the figure is drawn from the same files by
+`tools/results_figure.py`, and the test suite fails if either is stale. To
+regenerate everything:
 
 ```bash
 missing-mass bench all --jobs 4         # about 12 minutes on the hardware below
 missing-mass bench public --download    # about 5 minutes; fetches a 775 kB archive
 python tools/sync_readme.py
+python tools/results_figure.py
 ```
 
 ### Retrieval replay: naive, estimated and true recall
@@ -330,6 +332,14 @@ judged-relevant documents among the top 100. Documents are identified by
 number, so there are no entity-resolution errors. The collection is
 downloaded on demand and not redistributed here
 ([`bench/README.md`](bench/README.md)).
+
+![Estimated recall with 95% intervals for 24 CISI queries after four passes, against the recall over discoverable documents and over all relevant documents; naive recall is 100% for every query](docs/figures/public_replay.svg)
+
+Each column is one query after four passes: the default estimate of recall
+with its 95% interval, the recall over the documents the formulations can
+reach (tick) and the recall over all judged-relevant documents (diamond). The
+interval contains the discoverable recall for 20 of 24 queries; the naive
+figure is 100% for every query.
 
 <!-- begin: table: bench/public/RESULTS.md#All estimators over random subsets of passes; rows: naive, chapman, chao2, auto -->
 | passes | estimator | cases | mean estimated recall | mean error vs discoverable (points) | mean abs. error vs discoverable | covers discoverable | interval above discoverable | mean error vs all (points) | covers all | interval below all |

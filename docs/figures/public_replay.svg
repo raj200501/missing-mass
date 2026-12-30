@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 430" width="860" height="430" role="img" aria-labelledby="figure-title figure-desc" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="figure-title">CISI replay: estimated recall after 4 passes, one column per query</title>
+<desc id="figure-desc">One column for each of 24 CISI queries, ordered by the discoverable recall. Each column shows the default estimate of recall after 4 passes as a dot on its 95% interval, the recall over the relevant documents that the formulations in the pool return as a horizontal tick, and the recall over all relevant documents as an open diamond. The 95% interval of the default estimate contains the discoverable recall for 20 of 24 queries. The naive figure is 100% for every query.</desc>
+<style>text{fill:#1f2328}.secondary{fill:#59636e}.grid{stroke:#e4e7eb;stroke-width:1}.axis{stroke:#b6bec8;stroke-width:1}.naive{stroke:#59636e;stroke-width:1.5;stroke-dasharray:6 4}.interval{stroke:#257de0;stroke-width:2}.estimate{fill:#257de0;stroke:#ffffff;stroke-width:2}.discoverable{stroke:#1f2328;stroke-width:3}.all{fill:#ffffff;stroke:#768390;stroke-width:2}</style>
+<rect width="860" height="430" rx="8" fill="#ffffff"/>
+<text x="60.0" y="28.0" font-size="15" font-weight="600">CISI replay: estimated recall after 4 passes, one column per query</text>
+<text x="60.0" y="47.0" font-size="12" class="secondary">The 95% interval of the default estimate contains the discoverable recall for 20 of 24 queries.</text>
+<g class="legend">
+<line class="interval" x1="66.0" y1="61.0" x2="66.0" y2="79.0"/>
+<circle class="estimate" cx="66.0" cy="70.0" r="4.0"/>
+<text x="80.0" y="74.0" font-size="12">default estimate, 95% interval</text>
+<line class="discoverable" x1="290.0" y1="70.0" x2="308.0" y2="70.0"/>
+<text x="316.0" y="74.0" font-size="12">recall over discoverable documents</text>
+<path class="all" d="M566.0 65.0 L571.0 70.0 L566.0 75.0 L561.0 70.0 Z"/>
+<text x="580.0" y="74.0" font-size="12">recall over all relevant documents</text>
+</g>
+<g class="scale">
+<line class="axis" x1="60.0" y1="368.0" x2="836.0" y2="368.0"/>
+<text x="52.0" y="372.0" font-size="11" class="secondary" text-anchor="end">0%</text>
+<line class="grid" x1="60.0" y1="315.2" x2="836.0" y2="315.2"/>
+<text x="52.0" y="319.2" font-size="11" class="secondary" text-anchor="end">20%</text>
+<line class="grid" x1="60.0" y1="262.4" x2="836.0" y2="262.4"/>
+<text x="52.0" y="266.4" font-size="11" class="secondary" text-anchor="end">40%</text>
+<line class="grid" x1="60.0" y1="209.6" x2="836.0" y2="209.6"/>
+<text x="52.0" y="213.6" font-size="11" class="secondary" text-anchor="end">60%</text>
+<line class="grid" x1="60.0" y1="156.8" x2="836.0" y2="156.8"/>
+<text x="52.0" y="160.8" font-size="11" class="secondary" text-anchor="end">80%</text>
+<line class="grid" x1="60.0" y1="104.0" x2="836.0" y2="104.0"/>
+<text x="52.0" y="108.0" font-size="11" class="secondary" text-anchor="end">100%</text>
+<text x="52.0" y="88.0" font-size="11" class="secondary" text-anchor="end">recall</text>
+</g>
+<line class="naive" x1="60.0" y1="104.0" x2="836.0" y2="104.0"/>
+<text x="448.0" y="96.0" font-size="11" class="secondary" text-anchor="middle">naive recall: 100% for every query</text>
+<g class="query" data-query="q32">
+<line class="interval" x1="76.2" y1="111.3" x2="76.2" y2="197.6"/>
+<path class="all" d="M76.2 295.3 L81.2 300.3 L76.2 305.3 L71.2 300.3 Z"/>
+<line class="discoverable" x1="67.2" y1="224.0" x2="85.2" y2="224.0"/>
+<circle class="estimate" cx="76.2" cy="133.4" r="4.0"/>
+<text x="76.2" y="385.0" font-size="11" class="secondary" text-anchor="middle">q32</text>
+</g>
+<g class="query" data-query="q15">
+<line class="interval" x1="108.5" y1="116.6" x2="108.5" y2="232.9"/>
+<path class="all" d="M108.5 260.0 L113.5 265.0 L108.5 270.0 L103.5 265.0 Z"/>
+<line class="discoverable" x1="99.5" y1="199.0" x2="117.5" y2="199.0"/>
+<circle class="estimate" cx="108.5" cy="151.3" r="4.0"/>
+<text x="108.5" y="385.0" font-size="11" class="secondary" text-anchor="middle">q15</text>
+</g>
+<g class="query" data-query="q9">
+<line class="interval" x1="140.8" y1="104.0" x2="140.8" y2="135.1"/>
+<path class="all" d="M140.8 246.5 L145.8 251.5 L140.8 256.5 L135.8 251.5 Z"/>
+<line class="discoverable" x1="131.8" y1="195.8" x2="149.8" y2="195.8"/>
+<circle class="estimate" cx="140.8" cy="104.0" r="4.0"/>
+<text x="140.8" y="385.0" font-size="11" class="secondary" text-anchor="middle">q9</text>
+</g>
+<g class="query" data-query="q56">
+<line class="interval" x1="173.2" y1="117.1" x2="173.2" y2="272.2"/>
+<path class="all" d="M173.2 257.4 L178.2 262.4 L173.2 267.4 L168.2 262.4 Z"/>
+<line class="discoverable" x1="164.2" y1="177.9" x2="182.2" y2="177.9"/>
+<circle class="estimate" cx="173.2" cy="165.4" r="4.0"/>
+<text x="173.2" y="385.0" font-size="11" class="secondary" text-anchor="middle">q56</text>
+</g>
+<g class="query" data-query="q42">
+<line class="interval" x1="205.5" y1="113.5" x2="205.5" y2="248.5"/>
+<path class="all" d="M205.5 252.1 L210.5 257.1 L205.5 262.1 L200.5 257.1 Z"/>
+<line class="discoverable" x1="196.5" y1="176.8" x2="214.5" y2="176.8"/>
+<circle class="estimate" cx="205.5" cy="150.3" r="4.0"/>
+<text x="205.5" y="385.0" font-size="11" class="secondary" text-anchor="middle">q42</text>
+</g>
+<g class="query" data-query="q46">
+<line class="interval" x1="237.8" y1="132.2" x2="237.8" y2="274.5"/>
+<path class="all" d="M237.8 249.2 L242.8 254.2 L237.8 259.2 L232.8 254.2 Z"/>
+<line class="discoverable" x1="228.8" y1="176.7" x2="246.8" y2="176.7"/>
+<circle class="estimate" cx="237.8" cy="188.0" r="4.0"/>
+<text x="237.8" y="385.0" font-size="11" class="secondary" text-anchor="middle">q46</text>
+</g>
+<g class="query" data-query="q37">
+<line class="interval" x1="270.2" y1="104.5" x2="270.2" y2="162.5"/>
+<path class="all" d="M270.2 270.6 L275.2 275.6 L270.2 280.6 L265.2 275.6 Z"/>
+<line class="discoverable" x1="261.2" y1="173.5" x2="279.2" y2="173.5"/>
+<circle class="estimate" cx="270.2" cy="109.8" r="4.0"/>
+<text x="270.2" y="385.0" font-size="11" class="secondary" text-anchor="middle">q37</text>
+</g>
+<g class="query" data-query="q45">
+<line class="interval" x1="302.5" y1="104.2" x2="302.5" y2="137.7"/>
+<path class="all" d="M302.5 280.7 L307.5 285.7 L302.5 290.7 L297.5 285.7 Z"/>
+<line class="discoverable" x1="293.5" y1="170.0" x2="311.5" y2="170.0"/>
+<circle class="estimate" cx="302.5" cy="106.8" r="4.0"/>
+<text x="302.5" y="385.0" font-size="11" class="secondary" text-anchor="middle">q45</text>
+</g>
+<g class="query" data-query="q44">
+<line class="interval" x1="334.8" y1="114.8" x2="334.8" y2="198.7"/>
+<path class="all" d="M334.8 264.2 L339.8 269.2 L334.8 274.2 L329.8 269.2 Z"/>
+<line class="discoverable" x1="325.8" y1="166.5" x2="343.8" y2="166.5"/>
+<circle class="estimate" cx="334.8" cy="139.3" r="4.0"/>
+<text x="334.8" y="385.0" font-size="11" class="secondary" text-anchor="middle">q44</text>
+</g>
+<g class="query" data-query="q76">
+<line class="interval" x1="367.2" y1="118.5" x2="367.2" y2="257.5"/>
+<path class="all" d="M367.2 235.4 L372.2 240.4 L367.2 245.4 L362.2 240.4 Z"/>
+<line class="discoverable" x1="358.2" y1="166.5" x2="376.2" y2="166.5"/>
+<circle class="estimate" cx="367.2" cy="162.4" r="4.0"/>
+<text x="367.2" y="385.0" font-size="11" class="secondary" text-anchor="middle">q76</text>
+</g>
+<g class="query" data-query="q109">
+<line class="interval" x1="399.5" y1="141.1" x2="399.5" y2="316.7"/>
+<path class="all" d="M399.5 236.6 L404.5 241.6 L399.5 246.6 L394.5 241.6 Z"/>
+<line class="discoverable" x1="390.5" y1="164.0" x2="408.5" y2="164.0"/>
+<circle class="estimate" cx="399.5" cy="223.2" r="4.0"/>
+<text x="399.5" y="385.0" font-size="11" class="secondary" text-anchor="middle">q109</text>
+</g>
+<g class="query" data-query="q54">
+<line class="interval" x1="431.8" y1="106.2" x2="431.8" y2="201.4"/>
+<path class="all" d="M431.8 243.9 L436.8 248.9 L431.8 253.9 L426.8 248.9 Z"/>
+<line class="discoverable" x1="422.8" y1="158.6" x2="440.8" y2="158.6"/>
+<circle class="estimate" cx="431.8" cy="121.4" r="4.0"/>
+<text x="431.8" y="385.0" font-size="11" class="secondary" text-anchor="middle">q54</text>
+</g>
+<g class="query" data-query="q58">
+<line class="interval" x1="464.2" y1="107.9" x2="464.2" y2="202.5"/>
+<path class="all" d="M464.2 202.3 L469.2 207.3 L464.2 212.3 L459.2 207.3 Z"/>
+<line class="discoverable" x1="455.2" y1="156.8" x2="473.2" y2="156.8"/>
+<circle class="estimate" cx="464.2" cy="126.7" r="4.0"/>
+<text x="464.2" y="385.0" font-size="11" class="secondary" text-anchor="middle">q58</text>
+</g>
+<g class="query" data-query="q67">
+<line class="interval" x1="496.5" y1="105.0" x2="496.5" y2="177.8"/>
+<path class="all" d="M496.5 198.0 L501.5 203.0 L496.5 208.0 L491.5 203.0 Z"/>
+<line class="discoverable" x1="487.5" y1="156.8" x2="505.5" y2="156.8"/>
+<circle class="estimate" cx="496.5" cy="113.7" r="4.0"/>
+<text x="496.5" y="385.0" font-size="11" class="secondary" text-anchor="middle">q67</text>
+</g>
+<g class="query" data-query="q90">
+<line class="interval" x1="528.8" y1="121.4" x2="528.8" y2="258.3"/>
+<path class="all" d="M528.8 257.4 L533.8 262.4 L528.8 267.4 L523.8 262.4 Z"/>
+<line class="discoverable" x1="519.8" y1="156.8" x2="537.8" y2="156.8"/>
+<circle class="estimate" cx="528.8" cy="167.2" r="4.0"/>
+<text x="528.8" y="385.0" font-size="11" class="secondary" text-anchor="middle">q90</text>
+</g>
+<g class="query" data-query="q92">
+<line class="interval" x1="561.2" y1="150.3" x2="561.2" y2="315.8"/>
+<path class="all" d="M561.2 279.6 L566.2 284.6 L561.2 289.6 L556.2 284.6 Z"/>
+<line class="discoverable" x1="552.2" y1="156.8" x2="570.2" y2="156.8"/>
+<circle class="estimate" cx="561.2" cy="231.2" r="4.0"/>
+<text x="561.2" y="385.0" font-size="11" class="secondary" text-anchor="middle">q92</text>
+</g>
+<g class="query" data-query="q99">
+<line class="interval" x1="593.5" y1="105.5" x2="593.5" y2="189.4"/>
+<path class="all" d="M593.5 207.7 L598.5 212.7 L593.5 217.7 L588.5 212.7 Z"/>
+<line class="discoverable" x1="584.5" y1="148.0" x2="602.5" y2="148.0"/>
+<circle class="estimate" cx="593.5" cy="117.0" r="4.0"/>
+<text x="593.5" y="385.0" font-size="11" class="secondary" text-anchor="middle">q99</text>
+</g>
+<g class="query" data-query="q23">
+<line class="interval" x1="625.8" y1="108.1" x2="625.8" y2="199.9"/>
+<path class="all" d="M625.8 220.0 L630.8 225.0 L625.8 230.0 L620.8 225.0 Z"/>
+<line class="discoverable" x1="616.8" y1="139.2" x2="634.8" y2="139.2"/>
+<circle class="estimate" cx="625.8" cy="126.8" r="4.0"/>
+<text x="625.8" y="385.0" font-size="11" class="secondary" text-anchor="middle">q23</text>
+</g>
+<g class="query" data-query="q50">
+<line class="interval" x1="658.2" y1="107.3" x2="658.2" y2="149.3"/>
+<path class="all" d="M658.2 193.9 L663.2 198.9 L658.2 203.9 L653.2 198.9 Z"/>
+<line class="discoverable" x1="649.2" y1="132.9" x2="667.2" y2="132.9"/>
+<circle class="estimate" cx="658.2" cy="116.9" r="4.0"/>
+<text x="658.2" y="385.0" font-size="11" class="secondary" text-anchor="middle">q50</text>
+</g>
+<g class="query" data-query="q1">
+<line class="interval" x1="690.5" y1="104.2" x2="690.5" y2="141.6"/>
+<path class="all" d="M690.5 213.8 L695.5 218.8 L690.5 223.8 L685.5 218.8 Z"/>
+<line class="discoverable" x1="681.5" y1="131.3" x2="699.5" y2="131.3"/>
+<circle class="estimate" cx="690.5" cy="107.2" r="4.0"/>
+<text x="690.5" y="385.0" font-size="11" class="secondary" text-anchor="middle">q1</text>
+</g>
+<g class="query" data-query="q24">
+<line class="interval" x1="722.8" y1="106.7" x2="722.8" y2="171.4"/>
+<path class="all" d="M722.8 225.9 L727.8 230.9 L722.8 235.9 L717.8 230.9 Z"/>
+<line class="discoverable" x1="713.8" y1="130.4" x2="731.8" y2="130.4"/>
+<circle class="estimate" cx="722.8" cy="118.9" r="4.0"/>
+<text x="722.8" y="385.0" font-size="11" class="secondary" text-anchor="middle">q24</text>
+</g>
+<g class="query" data-query="q13">
+<line class="interval" x1="755.2" y1="113.4" x2="755.2" y2="257.9"/>
+<path class="all" d="M755.2 197.6 L760.2 202.6 L755.2 207.6 L750.2 202.6 Z"/>
+<line class="discoverable" x1="746.2" y1="129.1" x2="764.2" y2="129.1"/>
+<circle class="estimate" cx="755.2" cy="152.8" r="4.0"/>
+<text x="755.2" y="385.0" font-size="11" class="secondary" text-anchor="middle">q13</text>
+</g>
+<g class="query" data-query="q66">
+<line class="interval" x1="787.5" y1="104.5" x2="787.5" y2="146.3"/>
+<path class="all" d="M787.5 151.8 L792.5 156.8 L787.5 161.8 L782.5 156.8 Z"/>
+<line class="discoverable" x1="778.5" y1="121.6" x2="796.5" y2="121.6"/>
+<circle class="estimate" cx="787.5" cy="109.1" r="4.0"/>
+<text x="787.5" y="385.0" font-size="11" class="secondary" text-anchor="middle">q66</text>
+</g>
+<g class="query" data-query="q49">
+<line class="interval" x1="819.8" y1="104.0" x2="819.8" y2="131.8"/>
+<path class="all" d="M819.8 231.0 L824.8 236.0 L819.8 241.0 L814.8 236.0 Z"/>
+<line class="discoverable" x1="810.8" y1="118.7" x2="828.8" y2="118.7"/>
+<circle class="estimate" cx="819.8" cy="104.0" r="4.0"/>
+<text x="819.8" y="385.0" font-size="11" class="secondary" text-anchor="middle">q49</text>
+</g>
+<text x="448.0" y="410.0" font-size="12" text-anchor="middle">24 queries, ordered by discoverable recall</text>
+</svg>

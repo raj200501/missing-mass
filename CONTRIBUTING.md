@@ -52,9 +52,10 @@ local path works). Run it with the oldest and the newest supported Python.
   `missing-mass bench all --jobs 4` and `missing-mass bench public --download`
   (run them one after the other on an idle machine: the reports record the
   wall time), run `python tools/sync_readme.py` to copy the changed tables and
-  command output into the README, reread the sentences that interpret them,
-  and include all of it in the same pull request. A test fails when the
-  README and the results disagree.
+  command output into the README and `python tools/results_figure.py` to
+  redraw the figure, reread the sentences that interpret them, and include
+  all of it in the same pull request. Tests fail when the README or the
+  figure and the results disagree.
 - Example data uses neutral domains (companies, restaurants, open-source
   projects, books) and reserved names such as `.example` domains.
 - Keep modules few and well tested; prefer extending an existing module to

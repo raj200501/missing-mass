@@ -54,6 +54,9 @@ All notable changes to this project are documented here. The format follows
   clean virtual environment.
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
+- `tools/results_figure.py`, which draws `docs/figures/public_replay.svg`
+  (estimate, interval and both references for each query of the public
+  replay) from the committed results; a test fails when the figure is stale.
 - `missing-mass report`: a static HTML report in one file (no script, no
   external resource) with the species-accumulation curve, the estimate and
   its interval, the yield forecast and the tables behind them.

@@ -58,9 +58,11 @@ check $? "missing-mass report examples/runs/pass*.jsonl"
 python examples/demo.py >/dev/null
 check $? "python examples/demo.py"
 
-step "command output and tables in the README against their sources"
+step "command output, tables and figure in the README against their sources"
 python tools/sync_readme.py --check
 check $? "python tools/sync_readme.py --check"
+python tools/results_figure.py --check
+check $? "python tools/results_figure.py --check"
 
 step "lint and type check"
 ruff check .
