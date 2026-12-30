@@ -26,6 +26,7 @@ without changing a single number.
 from __future__ import annotations
 
 import math
+import multiprocessing
 import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -329,21 +330,52 @@ _SEQUENCE_RUNS = 7
 _SEQUENCE_ENTITIES = 400
 _SEQUENCE_DETECTION = 0.3
 
-#: Rows of the sequential block: world label, heterogeneity, estimator, runs before the first look.
-_SEQUENCE_ROWS: tuple[tuple[str, str, str, int], ...] = (
-    ("none", "none", "loglinear-independence", 3),
-    ("none", "none", "chao2", 3),
-    ("none", "none", "auto", 3),
-    ("none", "none", "auto", 2),
-    ("lognormal(1)", "lognormal", "chao2", 3),
-    ("lognormal(1)", "lognormal", "loglinear-heterogeneity", 3),
-    ("lognormal(1)", "lognormal", "auto", 3),
-    ("lognormal(1)", "lognormal", "auto", 2),
+#: Worlds of the sequential block: label -> (heterogeneity, rho, whether the
+#: dependence spans all passes instead of consecutive pairs, random stream).
+_SEQUENCE_WORLDS: dict[str, tuple[str, float, bool, int]] = {
+    "lognormal(1)": ("lognormal", 0.0, False, 2000),
+    "none": ("none", 0.0, False, 2001),
+    "none, rho 0.6 in pairs": ("none", 0.6, False, 2002),
+    "none, rho 0.3 all passes": ("none", 0.3, True, 2003),
+    "none, rho 0.6 all passes": ("none", 0.6, True, 2004),
+    "lognormal(1), rho 0.6 all passes": ("lognormal", 0.6, True, 2005),
+}
+
+#: Rows of the sequential block: world label, estimator, runs before the first look.
+_SEQUENCE_ROWS: tuple[tuple[str, str, int], ...] = (
+    ("none", "loglinear-independence", 3),
+    ("none", "chao2", 3),
+    ("none", "auto", 3),
+    ("none", "auto", 2),
+    ("lognormal(1)", "chao2", 3),
+    ("lognormal(1)", "loglinear-heterogeneity", 3),
+    ("lognormal(1)", "auto", 3),
+    ("lognormal(1)", "auto", 2),
+    ("none, rho 0.6 in pairs", "chao2", 3),
+    ("none, rho 0.6 in pairs", "auto", 3),
+    ("none, rho 0.3 all passes", "auto", 3),
+    ("none, rho 0.6 all passes", "chao2", 3),
+    ("none, rho 0.6 all passes", "auto", 3),
+    ("lognormal(1), rho 0.6 all passes", "auto", 3),
 )
 
 
+def _sequence_config(world: str, k: int) -> WorldConfig:
+    """The simulated world behind a label of the sequential block."""
+    kind, rho, all_passes, _ = _SEQUENCE_WORLDS[world]
+    return WorldConfig(
+        n_entities=_SEQUENCE_ENTITIES,
+        n_runs=k,
+        heterogeneity=kind,
+        sigma=1.0,
+        mean_detection=_SEQUENCE_DETECTION,
+        rho=rho,
+        groups=(0,) * k if all_passes else None,
+    )
+
+
 def _sequential_row(
-    row: tuple[str, str, str, int], reps: int, seed: int, k: int = _SEQUENCE_RUNS
+    row: tuple[str, str, int], reps: int, seed: int, k: int = _SEQUENCE_RUNS
 ) -> list[dict[str, Any]]:
     """One row of the sequential block under the three error-spending schedules.
 
@@ -351,24 +383,17 @@ def _sequential_row(
     ``k`` runs (the stream of random numbers depends on the world only), so
     their differences are not sampling noise.
     """
-    label, kind, method, min_runs = row
+    label, method, min_runs = row
     target, delta = 0.8, 0.05
-    kinds = sorted({kind for _, kind, _, _ in _SEQUENCE_ROWS})
-    config = WorldConfig(
-        n_entities=_SEQUENCE_ENTITIES,
-        n_runs=k,
-        heterogeneity=kind,
-        sigma=1.0,
-        mean_detection=_SEQUENCE_DETECTION,
-        rho=0.0,
-    )
+    _, rho, all_passes, stream = _SEQUENCE_WORLDS[label]
+    config = _sequence_config(label, k)
     schedules: tuple[tuple[str, int | None], ...] = (
         ("none", None),
         ("basel", None),
         ("bonferroni", k - min_runs + 1),
     )
     counts = {name: {"false": 0, "stopped": 0, "runs": 0.0, "oracle": 0.0} for name, _ in schedules}
-    rng = _rng(seed, 2000 + kinds.index(kind))
+    rng = _rng(seed, stream)
     for _ in range(reps):
         world = simulate_world(config, rng)
         history = world.history()
@@ -402,6 +427,8 @@ def _sequential_row(
         rows.append(
             {
                 "world": label,
+                "rho": rho,
+                "dependence": "none" if rho == 0.0 else ("all passes" if all_passes else "pairs"),
                 "estimator": method,
                 "first_look": min_runs,
                 "schedule": name,
@@ -428,11 +455,14 @@ def _run_tasks(tasks: Sequence[_Task], jobs: int) -> list[Any]:
 
     Every task draws from its own stream of random numbers, so the results do
     not depend on how many processes share the work or in which order tasks
-    finish.
+    finish.  Workers are started with the ``spawn`` method on every platform:
+    they import this module afresh and share no state with the caller, which
+    also avoids forking a process that has threads.
     """
     if jobs <= 1:
         return [fn(*args) for fn, args in tasks]
-    with ProcessPoolExecutor(max_workers=jobs) as pool:
+    context = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(max_workers=jobs, mp_context=context) as pool:
         futures = [pool.submit(fn, *args) for fn, args in tasks]
         return [future.result() for future in futures]
 
@@ -445,7 +475,9 @@ def run_simulation_study(
     ``jobs`` is the number of worker processes.  The scenarios, the resolution
     block and the rows of the sequential block are independent tasks with
     their own random streams, so every number in the results is the same for
-    any ``jobs``; only the wall time changes.
+    any ``jobs``; only the wall time changes.  With ``jobs > 1`` a script that
+    calls this function must do so under ``if __name__ == "__main__":``, as
+    for any use of worker processes.
     """
     if jobs < 1:
         raise ValueError("jobs must be a positive integer")
@@ -674,7 +706,10 @@ def simulation_markdown(results: dict[str, Any]) -> dict[str, str]:
                 f"Recall rule (stop when recall >= {first['target_recall']:g} with confidence "
                 f"{1 - first['delta']:g}) applied after every run of a sequence of "
                 f"{first['n_runs']} runs, {first['n_entities']} entities, mean detection "
-                f"{first['mean_detection']:g}, independent passes, {first['reps']} replicates. A "
+                f"{first['mean_detection']:g}, {first['reps']} replicates. Passes are "
+                "independent unless the world names a latent correlation: 'rho r in pairs' "
+                "correlates consecutive passes (1 with 2, 3 with 4, ...), 'rho r all passes' "
+                "correlates every pass with every other. A "
                 "false stop is a stop at a run where the true recall is still below the target; "
                 f"the nominal bound is {100 * first['delta']:.0f}%. The oracle stops at the "
                 "first run whose true recall reaches the target (it uses every run if none "

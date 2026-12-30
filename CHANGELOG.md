@@ -54,10 +54,14 @@ All notable changes to this project are documented here. The format follows
   clean virtual environment.
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
+- Simulation study: the stopping block has four worlds with correlated
+  passes (in pairs and across all passes). The corrected recall rule with the
+  default estimator made no false stop in them and rarely stopped; Chao2
+  stops falsely in 12% to 22% of the sequences even with the correction.
 - `missing-mass bench sim --jobs N`: the simulation study in `N` worker
   processes with identical results for any `N` (one random stream per task);
   1024 s with one process, 349 s with four on the machine of the committed
-  run.
+  run, measured before the stopping block grew.
 - `docs/THEORY.md`: the formulas behind every estimator, interval, forecast
   and stopping rule as they are implemented, with their derivations and the
   function that computes each; a test checks that the functions it names

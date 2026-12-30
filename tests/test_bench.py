@@ -102,6 +102,26 @@ def test_simulation_smoke_results_are_complete(sim_results: dict[str, Any]) -> N
     assert {row["threshold"] for row in sim_results["resolution"]} >= {"exact keys only", "0.90"}
 
 
+def test_sequential_block_covers_dependent_passes(sim_results: dict[str, Any]) -> None:
+    rows = sim_results["sequential"]
+    assert {row["dependence"] for row in rows} == {"none", "pairs", "all passes"}
+    assert {row["rho"] for row in rows} == {0.0, 0.3, 0.6}
+    for row in rows:
+        assert (row["rho"] == 0.0) == (row["dependence"] == "none")
+        assert ("rho" in row["world"]) == (row["rho"] > 0.0)
+    # The worlds are what their labels say.
+    assert sim_module._sequence_config("none", 5).rho == 0.0
+    pairs = sim_module._sequence_config("none, rho 0.6 in pairs", 5)
+    assert (pairs.rho, pairs.run_groups) == (0.6, (0, 0, 1, 1, 2))
+    everything = sim_module._sequence_config("lognormal(1), rho 0.6 all passes", 5)
+    assert (everything.rho, everything.run_groups) == (0.6, (0, 0, 0, 0, 0))
+    assert everything.heterogeneity == "lognormal"
+    # Every world has a random stream of its own.
+    streams = [stream for _, _, _, stream in sim_module._SEQUENCE_WORLDS.values()]
+    assert len(set(streams)) == len(streams)
+    assert {world for world, _, _ in sim_module._SEQUENCE_ROWS} == set(sim_module._SEQUENCE_WORLDS)
+
+
 def test_the_sequential_correction_never_stops_earlier(sim_results: dict[str, Any]) -> None:
     # Rows of one world and estimator share their simulated sequences, so the
     # comparison between schedules is exact, not statistical.

@@ -17,8 +17,10 @@ timestamp, the environment block and the wall time change.
 
 `--jobs N` runs the simulation study in `N` worker processes. Its scenarios
 are independent tasks with their own random streams, so the numbers do not
-depend on `N`; only the wall time does (1024 s with one process, 349 s with
-four on the machine of the committed run). The replays run in one process.
+depend on `N`; only the wall time does. Measured on the machine of the
+committed run, for the study as it stood when the option was added: 1024 s
+with one process, 349 s with four. The committed run, which has more worlds
+in its stopping block, took 487 s with four. The replays run in one process.
 
 `missing-mass bench all --smoke` runs a reduced version of both studies in a
 few seconds and writes nothing unless `--output-dir` is given. It checks that

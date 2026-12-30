@@ -437,6 +437,23 @@ falsely in 43% of the replicates and equal shares still in 10.5%; the default
 schedule gets to 1% only by almost never stopping. No schedule repairs an
 interval that is centred below `N`.
 
+**Correlated passes in the stopping study.** The block also has four worlds
+with a latent correlation between passes: 0.6 between consecutive pairs, 0.3
+and 0.6 across all seven passes, and 0.6 across all passes on top of
+lognormal discoverability. With the default estimator the corrected rule
+made no false stop in any of them (200 sequences each) and the uncorrected
+rule 1.5% (pairs) and 9.5% (0.3 across all passes, above the nominal 5%).
+The corrected rule pays for it by not stopping: under pairwise correlation it
+stopped within seven passes in 17% of the sequences while an oracle stops
+after 6.1 passes on average. Chao2, which has no term for dependence, stops
+falsely in 62.5% and 64.5% of the sequences without the correction and still
+in 22% and 12% with it. Two things follow. The correction is worth its price
+only together with an estimator whose interval holds up under the dependence
+at hand. And the simulated worlds are kinder than real passes: the replay on
+the public collection has premature stops of the corrected default rule (5 of
+24 queries) that none of these worlds reproduces. That gap is listed in the
+README under Roadmap rather than explained away.
+
 **A look at the boundary uses the exact limit.** When a run returned every
 entity found so far, the bound of the recall rule is `D` over the exact limit
 of section 2 at the level of that look. Three identical runs of five entities
@@ -485,8 +502,10 @@ benchmarks.
 **Simulation study.** Closed worlds with known `N` from
 `missing_mass.simulate`: discoverability that is equal, lognormal or Zipf
 distributed; dependence between passes through a Gaussian copula with exact
-marginals; two, four and six runs (seven in the stopping block); noisy names
-for the resolution block. Every estimator is scored on bias, RMSE, interval
+marginals; two, four and six runs (seven in the stopping block, which has
+worlds with independent passes, with correlation between consecutive pairs of
+passes and with correlation across all passes); noisy names for the
+resolution block. Every estimator is scored on bias, RMSE, interval
 coverage and on how often the whole interval overstates recall.
 
 **Retrieval replay.** A seeded corpus of fictional companies, a BM25
@@ -564,11 +583,15 @@ spreads them over `N` worker processes. The results are identical for any
 `N`: a test asserts it on the smoke configuration, and the full study with
 four processes reproduced the committed single-process results exactly while
 its wall time fell from 1024 s to 349 s on the four-core machine of the
-committed run. An earlier version of this decision rejected parallel
+committed run (the committed study has since gained worlds in its stopping
+block and takes 487 s with four processes). An earlier version of this decision rejected parallel
 execution on the grounds that the order in which workers consume random
 numbers would depend on the number of cores; that holds for a shared stream
-and does not arise with one stream per task. The two replays run in one
-process.
+and does not arise with one stream per task. Workers are started with the
+`spawn` method on every platform, so that they share no state with the
+calling process and no process with running threads is forked (Python 3.12
+warns about that, and the default differs between platforms). The two
+replays run in one process.
 
 **Smoke mode.** `missing-mass bench all --smoke` runs a reduced version of
 both studies in a few seconds and writes nothing unless an output directory is
