@@ -220,7 +220,8 @@ pattern "found by no run" is the one cell that is not observed.
 independent Poisson variables with
 
 ```
-log mu_h = b_0 + sum_t b_t x_ht + (interaction terms),     x_ht = 1 if run t is in pattern h.
+log mu_h = b_0 + sum_t b_t x_ht + (interaction terms),
+x_ht = 1 if run t is in pattern h.
 ```
 
 Every indicator of the unseen cell is zero, so its expected count is
@@ -392,7 +393,8 @@ of the total error probability `delta`.
 so `N_upper(t) < N`: the upper limit of that look missed. Hence
 
 ```
-P(stop at some look with true recall below r) <= sum_t P(N_upper(t) < N) <= sum_t delta_t = delta,
+P(stop at some look with true recall below r)
+    <= sum_t P(N_upper(t) < N) <= sum_t delta_t = delta,
 ```
 
 provided each upper limit has its nominal one-sided coverage. The union bound

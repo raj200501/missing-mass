@@ -37,8 +37,9 @@ in which the files are passed** to `load_runs`.
 `monday.jsonl`
 
 ```json
-{"name": "Northwind Robotics", "url": "https://northwind-robotics.example", "location": "Austin, TX"}
+{"name": "Northwind Robotics", "url": "https://northwind-robotics.example"}
 {"name": "Bluebird Logistics", "url": "bluebird-logistics.example", "count": 3}
+{"name": "Harbor Foods", "location": "Austin, TX"}
 {"run_cost": 1.5}
 ```
 
@@ -68,9 +69,9 @@ have to be contiguous.
 
 ```json
 {"run": "monday", "run_cost": 1.5}
-{"run": "monday", "name": "Northwind Robotics", "url": "https://northwind-robotics.example"}
+{"run": "monday", "name": "Northwind Robotics", "url": "northwind-robotics.example"}
 {"run": "tuesday", "name": "Juniper Books", "url": "juniper-books.example"}
-{"run": "monday", "name": "Bluebird Logistics", "url": "bluebird-logistics.example", "count": 3}
+{"run": "monday", "name": "Bluebird Logistics", "location": "Austin, TX", "count": 3}
 {"run": "wednesday", "run_cost": 1.0}
 ```
 
@@ -199,13 +200,13 @@ are schema names (`id`, `name`, `url`, `domain`, `location`, `count`, `run`,
 schema name. A mapped schema name is no longer read under its original name.
 
 ```json
-{"pass": 1, "company_name": "Harbor Foods", "website": "harbor-foods.example", "crunch_id": "x-9"}
+{"pass": 1, "company": "Harbor Foods", "website": "harbor-foods.example", "ref": "x-9"}
 ```
 
 ```python
 result = load_runs(
     ["export.jsonl"],
-    field_map={"name": "company_name", "url": "website", "id": "crunch_id", "run": "pass"},
+    field_map={"name": "company", "url": "website", "id": "ref", "run": "pass"},
 )
 ```
 

@@ -133,6 +133,9 @@ started from a failing test.
 - An output that cannot be written (`report -o`, `bench --output-dir`) is
   reported as the path and the reason, as `resolve --output` already did,
   instead of `[Errno 2] No such file or directory: '...'`.
+- Code blocks of every document fit the 88 columns a repository page shows;
+  seven lines of `docs/SCHEMA.md` and `docs/THEORY.md` were wider. A test
+  checks every Markdown file.
 - A reader that stops early (`missing-mass ... | head`) is no longer reported
   as bad input: no "Broken pipe" message, exit status 141 instead of 2.
 - `should_stop` refuses an unknown estimator name. The rule reads an

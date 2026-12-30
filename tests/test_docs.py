@@ -208,6 +208,17 @@ def table_problems(path: Path, root: Path = ROOT) -> list[str]:
     return problems
 
 
+def wide_code_lines(path: Path, root: Path = ROOT, width: int = 88) -> list[str]:
+    """Lines of fenced code that are longer than a repository page shows."""
+    text = path.read_text(encoding="utf-8")
+    outside = {number for number, _ in split_fences(text)[0]}
+    return [
+        f"{_label(path, root)}:{number}: {len(line)} characters, the page shows {width}"
+        for number, line in enumerate(text.splitlines(), start=1)
+        if number not in outside and len(line) > width
+    ]
+
+
 def placeholders(path: Path, root: Path = ROOT) -> list[str]:
     lines = path.read_text(encoding="utf-8").splitlines()
     return [
@@ -343,6 +354,12 @@ def test_the_documents_are_found() -> None:
 @pytest.mark.parametrize("path", FILES, ids=IDS)
 def test_relative_links_resolve(path: Path) -> None:
     assert broken_links(path) == []
+
+
+@pytest.mark.parametrize("path", FILES, ids=IDS)
+def test_code_blocks_fit_the_width_of_a_repository_page(path: Path) -> None:
+    # A repository page cuts a line of code off after about 88 characters.
+    assert not wide_code_lines(path)
 
 
 @pytest.mark.parametrize("path", FILES, ids=IDS)
