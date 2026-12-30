@@ -674,6 +674,15 @@ full run.
   standard output itself, so that the closed pipe is noticed there and not
   when the interpreter exits, says nothing and returns 141, which is what a
   shell reports for any command that stopped because nobody was reading.
+* Input of which nothing can be used is an error, not an empty result.
+  Per-run files read with `--layout long`, or with `--adapter findall`, have
+  every record skipped as malformed. The commands then went on with nothing:
+  `estimate` said "no runs were given", `diagnose` "nothing to diagnose", and
+  `stop` and `resolve` printed a result for zero runs with status 0. When no
+  record was accepted and at least one was skipped, every command now stops
+  with status 2 and names the first problem with its file and line, and the
+  two options that decide how the files are read. Empty runs with nothing
+  malformed remain a valid input.
 * Option values are checked where a slip is likely. `--threshold` is a
   similarity between 0 and 1; the Python API reads a larger value as "no
   fuzzy merging", but on the command line `--threshold 90` is far more likely

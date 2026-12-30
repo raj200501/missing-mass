@@ -27,7 +27,7 @@ from missing_mass.core import Estimate, MissingMassError
 from missing_mass.diagnostics import Diagnostics, diagnose
 from missing_mass.forecasting import YieldForecast
 from missing_mass.history import CaptureHistory
-from missing_mass.io import LoadResult, load_runs, write_run_files, write_runs
+from missing_mass.io import InputError, LoadResult, load_runs, write_run_files, write_runs
 from missing_mass.records import Record, Run
 from missing_mass.resolution import Resolution, ResolutionConfig, resolve, threshold_sensitivity
 from missing_mass.stopping import RULES, SCHEDULES, StopDecision
@@ -114,6 +114,16 @@ def _load(args: argparse.Namespace) -> tuple[LoadResult, Resolution]:
             "use --no-fuzzy to switch fuzzy matching off"
         )
     loaded = load_runs(args.paths, layout=args.layout, adapter=args.adapter, strict=args.strict)
+    if loaded.n_records == 0 and loaded.n_skipped > 0:
+        # Nothing was accepted and something was dropped: the files do not
+        # hold what the options say they hold.  Reporting "no runs" or "no
+        # entities" here would hide the cause.
+        first = loaded.issues[0]
+        where = f"{first.path}:{first.line}" if first.line else first.path
+        raise InputError(
+            f"every one of the {loaded.n_skipped} input record(s) was skipped as malformed; "
+            f"the first problem is {where}: {first.message}. Check --layout and --adapter"
+        )
     config = ResolutionConfig(threshold=args.threshold, fuzzy=not args.no_fuzzy)
     return loaded, resolve(loaded.runs, config)
 

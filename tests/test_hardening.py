@@ -327,6 +327,40 @@ def test_simulate_does_not_leave_runs_of_another_world_in_the_directory(
     assert names == ["run1.jsonl", "run2.jsonl", "run3.jsonl", "run4.jsonl", "truth.json"]
 
 
+def test_input_in_which_no_record_can_be_used_names_the_first_problem(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    paths = _write(tmp_path, {"a.jsonl": _ids(*range(20)), "b.jsonl": _ids(*range(10, 30))})
+    commands = [
+        ["estimate"],
+        ["estimate", "--json"],
+        ["diagnose"],
+        ["forecast"],
+        ["report", "-o", str(tmp_path / "r.html")],
+        ["stop", "--rule", "recall", "--target-recall", "0.8"],
+        ["resolve"],
+    ]
+    # The files hold one run each; read with the other layout or as saved API
+    # results, every record is malformed and nothing is left to work on.
+    for wrong, reason in (
+        (["--layout", "long"], "missing or empty 'run' field"),
+        (["--adapter", "findall"], "not a FindAll result"),
+    ):
+        for command in commands:
+            assert main([*command, *paths, *wrong]) == 2, (command, wrong)
+            err = capsys.readouterr().err
+            assert len(err.strip().splitlines()) == 1, (command, wrong)
+            assert f"{paths[0]}:1: {reason}" in err, (command, wrong)
+            assert "40 input record(s)" in err, (command, wrong)
+            assert "--layout" in err, (command, wrong)
+            assert "--adapter" in err, (command, wrong)
+    assert not (tmp_path / "r.html").exists()
+    # Runs that are empty without anything malformed stay what they were: a result.
+    empty = _write(tmp_path, {"c.jsonl": [], "d.jsonl": []})
+    assert main(["resolve", *empty]) == 0
+    assert "0 records -> 0 entities" in capsys.readouterr().out
+
+
 # ------------------------------------------------------------------ huge counts
 
 

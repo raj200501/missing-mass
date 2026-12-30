@@ -342,7 +342,10 @@ Every command prints text by default and one JSON document with `--json`.
 Numbers that are not finite (an unbounded upper limit, an undefined standard
 error) are `null` in JSON. On failure the exit status is 2, the message goes to
 standard error, and with `--json` standard output holds
-`{"error": "<message>", "type": "<exception class>"}`. A command whose reader
+`{"error": "<message>", "type": "<exception class>"}`. When every record of
+the input was skipped as malformed, which is what a `--layout` or `--adapter`
+that does not fit the files looks like, the commands do not go on with nothing:
+they exit with status 2 and name the first problem with its file and line. A command whose reader
 stops early (`missing-mass estimate ... | head`) ends without a message and
 with exit status 141, the status a shell reports for any command stopped
 because nobody reads its output.

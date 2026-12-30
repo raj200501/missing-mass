@@ -104,6 +104,10 @@ started from a failing test.
   replace. A second, shorter simulation into the same directory used to leave
   the last run of the first world next to the new ones, where `run*.jsonl`
   reads them as one set of runs.
+- Input in which every record is malformed (a `--layout` or `--adapter` that
+  does not fit the files) is reported as such, with the file and line of the
+  first problem. The commands used to answer "no runs were given", "nothing
+  to diagnose" or, for `stop` and `resolve`, a result for zero runs.
 - A reader that stops early (`missing-mass ... | head`) is no longer reported
   as bad input: no "Broken pipe" message, exit status 141 instead of 2.
 - `should_stop` refuses an unknown estimator name. The rule reads an
