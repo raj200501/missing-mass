@@ -413,3 +413,72 @@ def test_a_reader_that_stops_early_is_not_reported_as_bad_input() -> None:
         # stopped because nobody was reading (128 + SIGPIPE), not 2.
         assert errors == "", arguments
         assert status == 141, arguments
+
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+PER_RUN = [str(FIXTURES / "per_run" / f"run{t}.jsonl") for t in (1, 2, 3)]
+FINDALL = [str(FIXTURES / f"findall_run_{letter}.json") for letter in "abc"]
+INPUT_COMMANDS = [
+    ["estimate"],
+    ["diagnose"],
+    ["forecast"],
+    ["stop", "--rule", "recall", "--target-recall", "0.8"],
+    ["resolve"],
+]
+
+
+def test_layout_option_on_every_command_that_reads_runs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    long_file = str(FIXTURES / "long.jsonl")
+    for command in [*INPUT_COMMANDS, ["report", "-o", str(tmp_path / "r.html")]]:
+        # One file with a run field per record: four runs under "long" and
+        # under "auto", one run when the file is declared to be a single run.
+        for layout, n_runs in (("long", "4 runs"), ("auto", "4 runs"), ("per-run", "1 run")):
+            assert main([*command, long_file, "--layout", layout]) in (0, 2), (command, layout)
+            captured = capsys.readouterr()
+            if command[0] in ("estimate", "resolve", "report", "stop"):
+                assert n_runs in captured.out, (command, layout)
+        # One file per run under "per-run" and "auto".
+        for layout in ("per-run", "auto"):
+            assert main([*command, *PER_RUN, "--layout", layout]) == 0, (command, layout)
+            capsys.readouterr()
+
+
+def test_adapter_option_on_every_command_that_reads_runs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    for command in [*INPUT_COMMANDS, ["report", "-o", str(tmp_path / "r.html")]]:
+        assert main([*command, *FINDALL, "--adapter", "findall"]) == 0, command
+        out = capsys.readouterr().out
+        if command[0] in ("estimate", "resolve", "report"):
+            assert "3 runs" in out, command
+        assert main([*command, *PER_RUN, "--adapter", "generic"]) == 0, command
+        capsys.readouterr()
+    assert main(["estimate", *FINDALL, "--adapter", "findall", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["input"]["n_runs"] == 3
+    assert payload["input"]["skipped_records"] == 0
+
+
+def test_strict_option_on_every_command_that_reads_runs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    malformed = str(FIXTURES / "malformed.jsonl")
+    for command in [*INPUT_COMMANDS, ["report", "-o", str(tmp_path / "r.html")]]:
+        # Clean input: --strict changes nothing.
+        assert main([*command, *PER_RUN]) == 0, command
+        lenient = capsys.readouterr().out
+        assert main([*command, *PER_RUN, "--strict"]) == 0, command
+        assert capsys.readouterr().out == lenient, command
+        # Malformed input: lenient reading skips and says so, strict reading
+        # stops at the first malformed line and names the file and the line.
+        assert main([*command, malformed, PER_RUN[1], "--strict"]) == 2, command
+        err = capsys.readouterr().err
+        assert err.strip() == (
+            f"missing-mass: {malformed}:2: invalid JSON: Expecting value (column 35)"
+        ), command
+        assert main([*command, malformed, PER_RUN[1]]) in (0, 2), command
+        captured = capsys.readouterr()
+        if command[0] in ("estimate", "resolve"):
+            assert "skipped 8 malformed record(s)" in captured.out, command
