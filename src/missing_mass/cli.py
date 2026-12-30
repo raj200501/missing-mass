@@ -440,7 +440,10 @@ def _cmd_report(args: argparse.Namespace) -> int:
         notes=notes,
     )
     path = Path(args.output)
-    path.write_text(text, encoding="utf-8")
+    try:
+        path.write_text(text, encoding="utf-8")
+    except OSError as exc:
+        raise InputError(_unwritable(path, exc)) from exc
     print(f"wrote {path} ({history.n_runs} runs, {history.n_observed} distinct entities)")
     return EXIT_OK
 
@@ -720,9 +723,19 @@ def _cmd_simulate(args: argparse.Namespace) -> int:
 # --------------------------------------------------------------------- bench
 
 
+def _unwritable(path: str | Path, exc: OSError) -> str:
+    """The message for an output file or directory that cannot be written."""
+    return f"{path}: cannot be written ({exc.strerror or type(exc).__name__})"
+
+
 def _cmd_bench(args: argparse.Namespace) -> int:
     from missing_mass.bench.report import run_benchmarks
 
+    if args.output_dir is not None:
+        try:
+            Path(args.output_dir).mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise InputError(_unwritable(args.output_dir, exc)) from exc
     run_benchmarks(
         args.which,
         smoke=args.smoke,
@@ -1100,9 +1113,16 @@ def _check_options(args: argparse.Namespace) -> None:
             raise ValueError("--schedule bonferroni needs --max-looks, the planned number of looks")
 
 
-def _in_command_line_words(message: str) -> str:
-    """A message of the library with its hint for Python callers translated."""
-    return message.replace("pass allow_long_horizon=True", "pass --allow-long-horizon")
+def _in_command_line_words(exc: Exception) -> str:
+    """The message of ``exc`` for a caller of the command.
+
+    An error of the operating system is shown as the file and the reason,
+    without the error number; the one hint of the library that is written for
+    Python callers is translated.
+    """
+    if isinstance(exc, OSError) and exc.filename is not None and exc.strerror:
+        return f"{exc.filename}: {exc.strerror}"
+    return str(exc).replace("pass allow_long_horizon=True", "pass --allow-long-horizon")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1122,7 +1142,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         _discard_stdout()
         return EXIT_PIPE
     except (MissingMassError, OSError, ValueError) as exc:
-        message = _in_command_line_words(str(exc))
+        message = _in_command_line_words(exc)
         if getattr(args, "json", False):
             print(json.dumps({"error": message, "type": type(exc).__name__}, indent=2))
         print(f"missing-mass: {message}", file=sys.stderr)

@@ -702,6 +702,16 @@ full run.
   tests with random cases once per seed. The sweep over seeds 1 to 300 that
   preceded this change, 36 property tests for each seed, found no
   counterexample, so there was none to pin.
+* Errors of the operating system are shown as the path and the reason. An
+  output that could not be written came out as Python formats it,
+  `[Errno 2] No such file or directory: '...'`. `report -o` and
+  `bench --output-dir` now say `<path>: cannot be written (<reason>)`, as
+  `resolve --output` did, and any other such error is shown as path and
+  reason without the error number.
+* The number of bootstrap replicates is limited on the command line.
+  `--bootstrap 1000000000` fits the estimator a billion times and does not
+  finish; a count above 100,000 is refused with the name of the option. The
+  Python API keeps no upper limit.
 * Errors about option values use the words of the command line. The library
   checks its arguments, but its messages name them as a Python caller wrote
   them: `rule 'recall' needs target_recall in (0, 1], got None` for a missing

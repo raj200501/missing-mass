@@ -386,6 +386,34 @@ def test_a_value_out_of_range_is_reported_with_the_name_of_its_option(
     assert not (tmp_path / "world").exists()
 
 
+def test_an_output_that_cannot_be_written_is_reported_with_its_path(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    paths = _write(
+        tmp_path,
+        {
+            "a.jsonl": _ids(*range(30)),
+            "b.jsonl": _ids(*range(15, 45)),
+            "c.jsonl": _ids(*range(25, 60)),
+        },
+    )
+    blocker = tmp_path / "a-file"
+    blocker.write_text("x", encoding="utf-8")
+    cases = [
+        (["report", *paths, "-o", str(tmp_path / "nowhere" / "r.html")], "nowhere"),
+        (["report", *paths, "-o", str(blocker / "r.html")], "a-file"),
+        (["report", *paths, "-o", str(tmp_path)], str(tmp_path)),
+        (["bench", "sim", "--smoke", "--output-dir", str(blocker)], "a-file"),
+    ]
+    for argv, part in cases:
+        assert main(argv) == 2, argv
+        message = capsys.readouterr().err.strip()
+        assert len(message.splitlines()) == 1, argv
+        assert part in message, (argv, message)
+        assert "cannot be written" in message, (argv, message)
+        assert "Errno" not in message, (argv, message)
+
+
 def test_bootstrap_replicates_that_would_never_finish_are_refused(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

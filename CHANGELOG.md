@@ -130,6 +130,9 @@ started from a failing test.
 - `estimate --bootstrap` accepts at most 100,000 replicates. A larger count,
   one that would run for hours or never finish, is refused with the name of
   the option.
+- An output that cannot be written (`report -o`, `bench --output-dir`) is
+  reported as the path and the reason, as `resolve --output` already did,
+  instead of `[Errno 2] No such file or directory: '...'`.
 - A reader that stops early (`missing-mass ... | head`) is no longer reported
   as bad input: no "Broken pipe" message, exit status 141 instead of 2.
 - `should_stop` refuses an unknown estimator name. The rule reads an
