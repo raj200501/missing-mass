@@ -694,6 +694,14 @@ full run.
   universe among them. The commands now break such lines at spaces and
   indent the continuation; the table of `stop` lost a few blanks. JSON output
   is unchanged.
+* Property tests are reproducible, and swept on purpose. Hypothesis drew new
+  random cases on every run, so a first run on another machine could fail on
+  a case that no check of this repository had seen. An ordinary run now
+  draws the same cases every time for a given Python and hypothesis version
+  (`tests/conftest.py`), and `tools/property_sweep.sh` runs the property
+  tests with random cases once per seed. The sweep over seeds 1 to 300 that
+  preceded this change, 36 property tests for each seed, found no
+  counterexample, so there was none to pin.
 * Option values are checked where a slip is likely. `--threshold` is a
   similarity between 0 and 1; the Python API reads a larger value as "no
   fuzzy merging", but on the command line `--threshold 90` is far more likely

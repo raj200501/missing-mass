@@ -47,6 +47,12 @@ local path works). Run it with the oldest and the newest supported Python.
   hand-worked test case with the arithmetic written out, a variance and an
   interval, and an entry in the simulation study so that its bias, RMSE and
   coverage are measured rather than asserted.
+- The property tests draw the same cases on every ordinary run, so that a
+  run on another machine checks what the checks of the repository checked.
+  New cases are explored on purpose with `tools/property_sweep.sh` (300 seeds
+  by default). When a seed fails, reproduce it with the command the script
+  names, pin the counterexample on the test with `@example`, and fix the
+  cause in the same pull request.
 - Numbers in the README must be reproducible by a command in the repository.
   If you change an estimator, regenerate the committed benchmark results with
   `missing-mass bench all --jobs 4` and `missing-mass bench public --download`
