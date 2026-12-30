@@ -1,0 +1,4013 @@
+{
+ "aggregate": {
+  "true": [
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.0,
+    "coverage_all": 0.0,
+    "coverage_discoverable": 0.0,
+    "interval_above_discoverable": 1.0,
+    "interval_below_all": 0.0,
+    "k": 2,
+    "mean_abs_error_all": 0.6243426431508408,
+    "mean_abs_error_discoverable": 0.38698299234482214,
+    "mean_error_all": 0.6243426431508408,
+    "mean_error_discoverable": 0.38698299234482214,
+    "mean_estimated_recall": 1.0,
+    "mean_interval_width": 0.0,
+    "mean_true_recall_all": 0.3756573568491593,
+    "mean_true_recall_discoverable": 0.6130170076551777,
+    "method": "naive"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.5875,
+    "coverage_all": 0.175,
+    "coverage_discoverable": 0.5625,
+    "interval_above_discoverable": 0.4125,
+    "interval_below_all": 0.0,
+    "k": 2,
+    "mean_abs_error_all": 0.44552550545493474,
+    "mean_abs_error_discoverable": 0.2469588131193725,
+    "mean_error_all": 0.44181838362520054,
+    "mean_error_discoverable": 0.20445873281918198,
+    "mean_estimated_recall": 0.8174757404743598,
+    "mean_interval_width": 0.36158180396083706,
+    "mean_true_recall_all": 0.3756573568491593,
+    "mean_true_recall_discoverable": 0.6130170076551777,
+    "method": "chapman"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.6583333333333333,
+    "coverage_all": 0.225,
+    "coverage_discoverable": 0.6166666666666667,
+    "interval_above_discoverable": 0.3375,
+    "interval_below_all": 0.004166666666666667,
+    "k": 2,
+    "mean_abs_error_all": 0.42126752102130544,
+    "mean_abs_error_discoverable": 0.234606078138459,
+    "mean_error_all": 0.41450928705674567,
+    "mean_error_discoverable": 0.17714963625072708,
+    "mean_estimated_recall": 0.790166643905905,
+    "mean_interval_width": 0.4008053461184533,
+    "mean_true_recall_all": 0.3756573568491593,
+    "mean_true_recall_discoverable": 0.6130170076551777,
+    "method": "chao2"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.7375,
+    "coverage_all": 0.325,
+    "coverage_discoverable": 0.675,
+    "interval_above_discoverable": 0.25833333333333336,
+    "interval_below_all": 0.004166666666666667,
+    "k": 2,
+    "mean_abs_error_all": 0.36991863479867365,
+    "mean_abs_error_discoverable": 0.21009049016076162,
+    "mean_error_all": 0.35338600107627977,
+    "mean_error_discoverable": 0.11602635027026113,
+    "mean_estimated_recall": 0.7290433579254391,
+    "mean_interval_width": 0.4345848874005375,
+    "mean_true_recall_all": 0.3756573568491593,
+    "mean_true_recall_discoverable": 0.6130170076551777,
+    "method": "ice"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.6458333333333334,
+    "coverage_all": 0.058333333333333334,
+    "coverage_discoverable": 0.6166666666666667,
+    "interval_above_discoverable": 0.3541666666666667,
+    "interval_below_all": 0.0,
+    "k": 2,
+    "mean_abs_error_all": 0.39126319507058155,
+    "mean_abs_error_discoverable": 0.17502523988319493,
+    "mean_error_all": 0.39126319507058155,
+    "mean_error_discoverable": 0.15390354426456299,
+    "mean_estimated_recall": 0.7669205519197408,
+    "mean_interval_width": 0.3247282955716957,
+    "mean_true_recall_all": 0.3756573568491593,
+    "mean_true_recall_discoverable": 0.6130170076551777,
+    "method": "jackknife1"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.6583333333333333,
+    "coverage_all": 0.2708333333333333,
+    "coverage_discoverable": 0.6333333333333333,
+    "interval_above_discoverable": 0.3416666666666667,
+    "interval_below_all": 0.0,
+    "k": 2,
+    "mean_abs_error_all": 0.42639591762921697,
+    "mean_abs_error_discoverable": 0.24440248911305093,
+    "mean_error_all": 0.4117069322519888,
+    "mean_error_discoverable": 0.17434728144597017,
+    "mean_estimated_recall": 0.7873642891011481,
+    "mean_interval_width": 0.40282414254648014,
+    "mean_true_recall_all": 0.3756573568491593,
+    "mean_true_recall_discoverable": 0.6130170076551777,
+    "method": "loglinear-independence"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.5875,
+    "coverage_all": 0.175,
+    "coverage_discoverable": 0.5625,
+    "interval_above_discoverable": 0.4125,
+    "interval_below_all": 0.0,
+    "k": 2,
+    "mean_abs_error_all": 0.44552550545493474,
+    "mean_abs_error_discoverable": 0.2469588131193725,
+    "mean_error_all": 0.44181838362520054,
+    "mean_error_discoverable": 0.20445873281918198,
+    "mean_estimated_recall": 0.8174757404743598,
+    "mean_interval_width": 0.36158180396083706,
+    "mean_true_recall_all": 0.3756573568491593,
+    "mean_true_recall_discoverable": 0.6130170076551777,
+    "method": "auto"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.0125,
+    "coverage_all": 0.0,
+    "coverage_discoverable": 0.0125,
+    "interval_above_discoverable": 0.9875,
+    "interval_below_all": 0.0,
+    "k": 3,
+    "mean_abs_error_all": 0.563549897838954,
+    "mean_abs_error_discoverable": 0.2808118586712639,
+    "mean_error_all": 0.563549897838954,
+    "mean_error_discoverable": 0.2808118586712639,
+    "mean_estimated_recall": 1.0,
+    "mean_interval_width": 0.0,
+    "mean_true_recall_all": 0.436450102161046,
+    "mean_true_recall_discoverable": 0.7191881413287362,
+    "method": "naive"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.5666666666666667,
+    "coverage_all": 0.0875,
+    "coverage_discoverable": 0.5416666666666666,
+    "interval_above_discoverable": 0.43333333333333335,
+    "interval_below_all": 0.0,
+    "k": 3,
+    "mean_abs_error_all": 0.44998509527317837,
+    "mean_abs_error_discoverable": 0.18925073547177576,
+    "mean_error_all": 0.44988873387940714,
+    "mean_error_discoverable": 0.16715069471171703,
+    "mean_estimated_recall": 0.8863388360404533,
+    "mean_interval_width": 0.28149851738857273,
+    "mean_true_recall_all": 0.436450102161046,
+    "mean_true_recall_discoverable": 0.7191881413287362,
+    "method": "chapman"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.7666666666666667,
+    "coverage_all": 0.15833333333333333,
+    "coverage_discoverable": 0.725,
+    "interval_above_discoverable": 0.23333333333333334,
+    "interval_below_all": 0.0,
+    "k": 3,
+    "mean_abs_error_all": 0.40993211904785076,
+    "mean_abs_error_discoverable": 0.1705472517951047,
+    "mean_error_all": 0.40737575278615706,
+    "mean_error_discoverable": 0.124637713618467,
+    "mean_estimated_recall": 0.8438258549472032,
+    "mean_interval_width": 0.3603269055994873,
+    "mean_true_recall_all": 0.436450102161046,
+    "mean_true_recall_discoverable": 0.7191881413287362,
+    "method": "chao2"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.8708333333333333,
+    "coverage_all": 0.26666666666666666,
+    "coverage_discoverable": 0.8125,
+    "interval_above_discoverable": 0.12916666666666668,
+    "interval_below_all": 0.0,
+    "k": 3,
+    "mean_abs_error_all": 0.36510864687364825,
+    "mean_abs_error_discoverable": 0.1532854088841745,
+    "mean_error_all": 0.3593484333460842,
+    "mean_error_discoverable": 0.07661039417839417,
+    "mean_estimated_recall": 0.7957985355071302,
+    "mean_interval_width": 0.40247255144357985,
+    "mean_true_recall_all": 0.436450102161046,
+    "mean_true_recall_discoverable": 0.7191881413287362,
+    "method": "ice"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.8708333333333333,
+    "coverage_all": 0.09166666666666666,
+    "coverage_discoverable": 0.8083333333333333,
+    "interval_above_discoverable": 0.12916666666666668,
+    "interval_below_all": 0.0,
+    "k": 3,
+    "mean_abs_error_all": 0.34006567649250324,
+    "mean_abs_error_discoverable": 0.10825181151299441,
+    "mean_error_all": 0.34006567649250324,
+    "mean_error_discoverable": 0.057327637324813184,
+    "mean_estimated_recall": 0.7765157786535493,
+    "mean_interval_width": 0.3121562129076183,
+    "mean_true_recall_all": 0.436450102161046,
+    "mean_true_recall_discoverable": 0.7191881413287362,
+    "method": "jackknife1"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.5958333333333333,
+    "coverage_all": 0.04583333333333333,
+    "coverage_discoverable": 0.575,
+    "interval_above_discoverable": 0.4041666666666667,
+    "interval_below_all": 0.0,
+    "k": 3,
+    "mean_abs_error_all": 0.45315220928894206,
+    "mean_abs_error_discoverable": 0.18565242772664187,
+    "mean_error_all": 0.45315220928894206,
+    "mean_error_discoverable": 0.17041417012125196,
+    "mean_estimated_recall": 0.8896023114499881,
+    "mean_interval_width": 0.2879417423171367,
+    "mean_true_recall_all": 0.436450102161046,
+    "mean_true_recall_discoverable": 0.7191881413287362,
+    "method": "loglinear-independence"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.8416666666666667,
+    "coverage_all": 0.6583333333333333,
+    "coverage_discoverable": 0.7333333333333333,
+    "interval_above_discoverable": 0.12916666666666668,
+    "interval_below_all": 0.029166666666666667,
+    "k": 3,
+    "mean_abs_error_all": 0.3278670431522991,
+    "mean_abs_error_discoverable": 0.2508107757841442,
+    "mean_error_all": 0.22853357540515382,
+    "mean_error_discoverable": -0.0542044637625363,
+    "mean_estimated_recall": 0.6649836775661998,
+    "mean_interval_width": 0.5532691151550471,
+    "mean_true_recall_all": 0.436450102161046,
+    "mean_true_recall_discoverable": 0.7191881413287362,
+    "method": "loglinear-heterogeneity"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.875,
+    "coverage_all": 0.3125,
+    "coverage_discoverable": 0.8416666666666667,
+    "interval_above_discoverable": 0.125,
+    "interval_below_all": 0.0,
+    "k": 3,
+    "mean_abs_error_all": 0.4041747838217641,
+    "mean_abs_error_discoverable": 0.15886913618372395,
+    "mean_error_all": 0.40404450403971665,
+    "mean_error_discoverable": 0.12130646487202651,
+    "mean_estimated_recall": 0.8404946062007626,
+    "mean_interval_width": 0.43952712827392376,
+    "mean_true_recall_all": 0.436450102161046,
+    "mean_true_recall_discoverable": 0.7191881413287362,
+    "method": "auto"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.008333333333333333,
+    "coverage_all": 0.0,
+    "coverage_discoverable": 0.008333333333333333,
+    "interval_above_discoverable": 0.9916666666666667,
+    "interval_below_all": 0.0,
+    "k": 4,
+    "mean_abs_error_all": 0.5204720032111205,
+    "mean_abs_error_discoverable": 0.2118984220974901,
+    "mean_error_all": 0.5204720032111205,
+    "mean_error_discoverable": 0.2118984220974901,
+    "mean_estimated_recall": 1.0,
+    "mean_interval_width": 0.0,
+    "mean_true_recall_all": 0.4795279967888796,
+    "mean_true_recall_discoverable": 0.7881015779025098,
+    "method": "naive"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.6291666666666667,
+    "coverage_all": 0.020833333333333332,
+    "coverage_discoverable": 0.6041666666666666,
+    "interval_above_discoverable": 0.37083333333333335,
+    "interval_below_all": 0.0,
+    "k": 4,
+    "mean_abs_error_all": 0.4444171836606987,
+    "mean_abs_error_discoverable": 0.15053976054267332,
+    "mean_error_all": 0.4444171836606987,
+    "mean_error_discoverable": 0.13584360254706845,
+    "mean_estimated_recall": 0.9239451804495783,
+    "mean_interval_width": 0.22979292177081329,
+    "mean_true_recall_all": 0.4795279967888796,
+    "mean_true_recall_discoverable": 0.7881015779025098,
+    "method": "chapman"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.8583333333333333,
+    "coverage_all": 0.19166666666666668,
+    "coverage_discoverable": 0.825,
+    "interval_above_discoverable": 0.14166666666666666,
+    "interval_below_all": 0.0,
+    "k": 4,
+    "mean_abs_error_all": 0.389372567090132,
+    "mean_abs_error_discoverable": 0.12157901023220567,
+    "mean_error_all": 0.387729224641163,
+    "mean_error_discoverable": 0.07915564352753265,
+    "mean_estimated_recall": 0.8672572214300426,
+    "mean_interval_width": 0.3437439137266398,
+    "mean_true_recall_all": 0.4795279967888796,
+    "mean_true_recall_discoverable": 0.7881015779025098,
+    "method": "chao2"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9208333333333333,
+    "coverage_all": 0.2708333333333333,
+    "coverage_discoverable": 0.8708333333333333,
+    "interval_above_discoverable": 0.07916666666666666,
+    "interval_below_all": 0.0,
+    "k": 4,
+    "mean_abs_error_all": 0.3537272740788312,
+    "mean_abs_error_discoverable": 0.10781738866501958,
+    "mean_error_all": 0.35105009886782707,
+    "mean_error_discoverable": 0.04247651775419673,
+    "mean_estimated_recall": 0.8305780956567067,
+    "mean_interval_width": 0.36587566269952576,
+    "mean_true_recall_all": 0.4795279967888796,
+    "mean_true_recall_discoverable": 0.7881015779025098,
+    "method": "ice"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9708333333333333,
+    "coverage_all": 0.12916666666666668,
+    "coverage_discoverable": 0.8541666666666666,
+    "interval_above_discoverable": 0.029166666666666667,
+    "interval_below_all": 0.0,
+    "k": 4,
+    "mean_abs_error_all": 0.3175174055638496,
+    "mean_abs_error_discoverable": 0.08153227951641089,
+    "mean_error_all": 0.3175174055638496,
+    "mean_error_discoverable": 0.008943824450219318,
+    "mean_estimated_recall": 0.7970454023527291,
+    "mean_interval_width": 0.3028542955010858,
+    "mean_true_recall_all": 0.4795279967888796,
+    "mean_true_recall_discoverable": 0.7881015779025098,
+    "method": "jackknife1"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.5666666666666667,
+    "coverage_all": 0.0125,
+    "coverage_discoverable": 0.5583333333333333,
+    "interval_above_discoverable": 0.43333333333333335,
+    "interval_below_all": 0.0,
+    "k": 4,
+    "mean_abs_error_all": 0.4568738550402036,
+    "mean_abs_error_discoverable": 0.15515500674700988,
+    "mean_error_all": 0.4568738550402036,
+    "mean_error_discoverable": 0.14830027392657333,
+    "mean_estimated_recall": 0.9364018518290832,
+    "mean_interval_width": 0.20826841295228457,
+    "mean_true_recall_all": 0.4795279967888796,
+    "mean_true_recall_discoverable": 0.7881015779025098,
+    "method": "loglinear-independence"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9291666666666667,
+    "coverage_all": 0.6583333333333333,
+    "coverage_discoverable": 0.8291666666666667,
+    "interval_above_discoverable": 0.06666666666666667,
+    "interval_below_all": 0.004166666666666667,
+    "k": 4,
+    "mean_abs_error_all": 0.2867168241838089,
+    "mean_abs_error_discoverable": 0.1563243754843037,
+    "mean_error_all": 0.25938987479486253,
+    "mean_error_discoverable": -0.04918370631876779,
+    "mean_estimated_recall": 0.7389178715837421,
+    "mean_interval_width": 0.5049881786283368,
+    "mean_true_recall_all": 0.4795279967888796,
+    "mean_true_recall_discoverable": 0.7881015779025098,
+    "method": "loglinear-heterogeneity"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.875,
+    "coverage_all": 0.49166666666666664,
+    "coverage_discoverable": 0.8291666666666667,
+    "interval_above_discoverable": 0.125,
+    "interval_below_all": 0.0,
+    "k": 4,
+    "mean_abs_error_all": 0.3466562214812923,
+    "mean_abs_error_discoverable": 0.13238466161548693,
+    "mean_error_all": 0.3436561353372358,
+    "mean_error_discoverable": 0.035082554223605504,
+    "mean_estimated_recall": 0.8231841321261154,
+    "mean_interval_width": 0.4495372881025166,
+    "mean_true_recall_all": 0.4795279967888796,
+    "mean_true_recall_discoverable": 0.7881015779025098,
+    "method": "auto"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.029166666666666667,
+    "coverage_all": 0.0,
+    "coverage_discoverable": 0.029166666666666667,
+    "interval_above_discoverable": 0.9708333333333333,
+    "interval_below_all": 0.0,
+    "k": 6,
+    "mean_abs_error_all": 0.47060516144250814,
+    "mean_abs_error_discoverable": 0.12488163904455553,
+    "mean_error_all": 0.47060516144250814,
+    "mean_error_discoverable": 0.12488163904455553,
+    "mean_estimated_recall": 1.0,
+    "mean_interval_width": 0.0,
+    "mean_true_recall_all": 0.5293948385574919,
+    "mean_true_recall_discoverable": 0.8751183609554445,
+    "method": "naive"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.7166666666666667,
+    "coverage_all": 0.0,
+    "coverage_discoverable": 0.6958333333333333,
+    "interval_above_discoverable": 0.2833333333333333,
+    "interval_below_all": 0.0,
+    "k": 6,
+    "mean_abs_error_all": 0.4289808101677919,
+    "mean_abs_error_discoverable": 0.09207132053629537,
+    "mean_error_all": 0.4289808101677919,
+    "mean_error_discoverable": 0.08325728776983936,
+    "mean_estimated_recall": 0.9583756487252837,
+    "mean_interval_width": 0.16613800132363188,
+    "mean_true_recall_all": 0.5293948385574919,
+    "mean_true_recall_discoverable": 0.8751183609554445,
+    "method": "chapman"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9083333333333333,
+    "coverage_all": 0.16666666666666666,
+    "coverage_discoverable": 0.8541666666666666,
+    "interval_above_discoverable": 0.09166666666666666,
+    "interval_below_all": 0.0,
+    "k": 6,
+    "mean_abs_error_all": 0.38391877518187345,
+    "mean_abs_error_discoverable": 0.08501426259321504,
+    "mean_error_all": 0.38391877518187345,
+    "mean_error_discoverable": 0.0381952527839208,
+    "mean_estimated_recall": 0.9133136137393653,
+    "mean_interval_width": 0.2900891178991138,
+    "mean_true_recall_all": 0.5293948385574919,
+    "mean_true_recall_discoverable": 0.8751183609554445,
+    "method": "chao2"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9458333333333333,
+    "coverage_all": 0.12916666666666668,
+    "coverage_discoverable": 0.8333333333333334,
+    "interval_above_discoverable": 0.05416666666666667,
+    "interval_below_all": 0.0,
+    "k": 6,
+    "mean_abs_error_all": 0.3628097746175307,
+    "mean_abs_error_discoverable": 0.0784287028792301,
+    "mean_error_all": 0.3628097746175307,
+    "mean_error_discoverable": 0.017086252219578175,
+    "mean_estimated_recall": 0.8922046131750226,
+    "mean_interval_width": 0.2905642934303256,
+    "mean_true_recall_all": 0.5293948385574919,
+    "mean_true_recall_discoverable": 0.8751183609554445,
+    "method": "ice"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9958333333333333,
+    "coverage_all": 0.11666666666666667,
+    "coverage_discoverable": 0.7291666666666666,
+    "interval_above_discoverable": 0.004166666666666667,
+    "interval_below_all": 0.0,
+    "k": 6,
+    "mean_abs_error_all": 0.31255422796139787,
+    "mean_abs_error_discoverable": 0.07386748917229931,
+    "mean_error_all": 0.31255422796139787,
+    "mean_error_discoverable": -0.03316929443655469,
+    "mean_estimated_recall": 0.8419490665188898,
+    "mean_interval_width": 0.28336578459021405,
+    "mean_true_recall_all": 0.5293948385574919,
+    "mean_true_recall_discoverable": 0.8751183609554445,
+    "method": "jackknife1"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.5375,
+    "coverage_all": 0.0,
+    "coverage_discoverable": 0.5083333333333333,
+    "interval_above_discoverable": 0.4625,
+    "interval_below_all": 0.0,
+    "k": 6,
+    "mean_abs_error_all": 0.44738223403768973,
+    "mean_abs_error_discoverable": 0.1033224622831228,
+    "mean_error_all": 0.44738223403768973,
+    "mean_error_discoverable": 0.10165871163973715,
+    "mean_estimated_recall": 0.9767770725951815,
+    "mean_interval_width": 0.12851978915221718,
+    "mean_true_recall_all": 0.5293948385574919,
+    "mean_true_recall_discoverable": 0.8751183609554445,
+    "method": "loglinear-independence"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9708333333333333,
+    "coverage_all": 0.3416666666666667,
+    "coverage_discoverable": 0.8041666666666667,
+    "interval_above_discoverable": 0.029166666666666667,
+    "interval_below_all": 0.0,
+    "k": 6,
+    "mean_abs_error_all": 0.32163936150473577,
+    "mean_abs_error_discoverable": 0.0991193930912934,
+    "mean_error_all": 0.31999925095570475,
+    "mean_error_discoverable": -0.02572427144224786,
+    "mean_estimated_recall": 0.8493940895131966,
+    "mean_interval_width": 0.356545424830763,
+    "mean_true_recall_all": 0.5293948385574919,
+    "mean_true_recall_discoverable": 0.8751183609554445,
+    "method": "loglinear-heterogeneity"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9541666666666667,
+    "coverage_all": 0.48333333333333334,
+    "coverage_discoverable": 0.7333333333333333,
+    "interval_above_discoverable": 0.04583333333333333,
+    "interval_below_all": 0.0,
+    "k": 6,
+    "mean_abs_error_all": 0.29902968924897827,
+    "mean_abs_error_discoverable": 0.12316457044873695,
+    "mean_error_all": 0.29313444639878855,
+    "mean_error_discoverable": -0.052589075999164035,
+    "mean_estimated_recall": 0.8225292849562804,
+    "mean_interval_width": 0.4056707047176327,
+    "mean_true_recall_all": 0.5293948385574919,
+    "mean_true_recall_discoverable": 0.8751183609554445,
+    "method": "auto"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.10416666666666667,
+    "coverage_all": 0.0,
+    "coverage_discoverable": 0.10416666666666667,
+    "interval_above_discoverable": 0.8958333333333334,
+    "interval_below_all": 0.0,
+    "k": 8,
+    "mean_abs_error_all": 0.4475782788712126,
+    "mean_abs_error_discoverable": 0.08511404227450954,
+    "mean_error_all": 0.4475782788712126,
+    "mean_error_discoverable": 0.08511404227450954,
+    "mean_estimated_recall": 1.0,
+    "mean_interval_width": 0.0,
+    "mean_true_recall_all": 0.5524217211287874,
+    "mean_true_recall_discoverable": 0.9148859577254905,
+    "method": "naive"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.725,
+    "coverage_all": 0.008333333333333333,
+    "coverage_discoverable": 0.6333333333333333,
+    "interval_above_discoverable": 0.275,
+    "interval_below_all": 0.0,
+    "k": 8,
+    "mean_abs_error_all": 0.4226261691255319,
+    "mean_abs_error_discoverable": 0.0678648186863295,
+    "mean_error_all": 0.4226261691255319,
+    "mean_error_discoverable": 0.06016193252882888,
+    "mean_estimated_recall": 0.9750478902543194,
+    "mean_interval_width": 0.13170543135645513,
+    "mean_true_recall_all": 0.5524217211287874,
+    "mean_true_recall_discoverable": 0.9148859577254905,
+    "method": "chapman"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9208333333333333,
+    "coverage_all": 0.18333333333333332,
+    "coverage_discoverable": 0.7958333333333333,
+    "interval_above_discoverable": 0.07916666666666666,
+    "interval_below_all": 0.0,
+    "k": 8,
+    "mean_abs_error_all": 0.37694745097098886,
+    "mean_abs_error_discoverable": 0.07231803548780864,
+    "mean_error_all": 0.37590151517863907,
+    "mean_error_discoverable": 0.013437278581935996,
+    "mean_estimated_recall": 0.9283232363074264,
+    "mean_interval_width": 0.2683161889876965,
+    "mean_true_recall_all": 0.5524217211287874,
+    "mean_true_recall_discoverable": 0.9148859577254905,
+    "method": "chao2"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9625,
+    "coverage_all": 0.1,
+    "coverage_discoverable": 0.8166666666666667,
+    "interval_above_discoverable": 0.0375,
+    "interval_below_all": 0.0,
+    "k": 8,
+    "mean_abs_error_all": 0.3640339192638066,
+    "mean_abs_error_discoverable": 0.0630022450956882,
+    "mean_error_all": 0.3640339192638066,
+    "mean_error_discoverable": 0.0015696826671035289,
+    "mean_estimated_recall": 0.916455640392594,
+    "mean_interval_width": 0.2527549233592063,
+    "mean_true_recall_all": 0.5524217211287874,
+    "mean_true_recall_discoverable": 0.9148859577254905,
+    "method": "ice"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9916666666666667,
+    "coverage_all": 0.13333333333333333,
+    "coverage_discoverable": 0.6916666666666667,
+    "interval_above_discoverable": 0.008333333333333333,
+    "interval_below_all": 0.0,
+    "k": 8,
+    "mean_abs_error_all": 0.3158126065147249,
+    "mean_abs_error_discoverable": 0.07397440882699628,
+    "mean_error_all": 0.3158126065147249,
+    "mean_error_discoverable": -0.04665163008197816,
+    "mean_estimated_recall": 0.8682343276435124,
+    "mean_interval_width": 0.267683291401091,
+    "mean_true_recall_all": 0.5524217211287874,
+    "mean_true_recall_discoverable": 0.9148859577254905,
+    "method": "jackknife1"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.5041666666666667,
+    "coverage_all": 0.0,
+    "coverage_discoverable": 0.4,
+    "interval_above_discoverable": 0.49583333333333335,
+    "interval_below_all": 0.0,
+    "k": 8,
+    "mean_abs_error_all": 0.4378166144303595,
+    "mean_abs_error_discoverable": 0.07775005376954282,
+    "mean_error_all": 0.4378166144303595,
+    "mean_error_discoverable": 0.07535237783365648,
+    "mean_estimated_recall": 0.9902383355591468,
+    "mean_interval_width": 0.08456664609408797,
+    "mean_true_recall_all": 0.5524217211287874,
+    "mean_true_recall_discoverable": 0.9148859577254905,
+    "method": "loglinear-independence"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9708333333333333,
+    "coverage_all": 0.18333333333333332,
+    "coverage_discoverable": 0.7625,
+    "interval_above_discoverable": 0.029166666666666667,
+    "interval_below_all": 0.0,
+    "k": 8,
+    "mean_abs_error_all": 0.34316059243501207,
+    "mean_abs_error_discoverable": 0.06918053990829133,
+    "mean_error_all": 0.3428583732121384,
+    "mean_error_discoverable": -0.019605863384564652,
+    "mean_estimated_recall": 0.8952800943409258,
+    "mean_interval_width": 0.2811924856950505,
+    "mean_true_recall_all": 0.5524217211287874,
+    "mean_true_recall_discoverable": 0.9148859577254905,
+    "method": "loglinear-heterogeneity"
+   },
+   {
+    "cases": 240,
+    "consistent_with_bracket": 0.9666666666666667,
+    "coverage_all": 0.29583333333333334,
+    "coverage_discoverable": 0.6875,
+    "interval_above_discoverable": 0.03333333333333333,
+    "interval_below_all": 0.0,
+    "k": 8,
+    "mean_abs_error_all": 0.3190316307430657,
+    "mean_abs_error_discoverable": 0.09780626194046696,
+    "mean_error_all": 0.3121242283155803,
+    "mean_error_discoverable": -0.05034000828112276,
+    "mean_estimated_recall": 0.8645459494443678,
+    "mean_interval_width": 0.334383137259533,
+    "mean_true_recall_all": 0.5524217211287874,
+    "mean_true_recall_discoverable": 0.9148859577254905,
+    "method": "auto"
+   }
+  ]
+ },
+ "collection": {
+  "n_documents": 1460,
+  "n_judged_queries": 76,
+  "n_queries": 112,
+  "name": "CISI",
+  "sha256": "b0ee2983856e3a5d9e73c70a0dbecc8e0fbfb206efee37927464492eaa7d21e7",
+  "url": "https://ir.dcs.gla.ac.uk/resources/test_collections/cisi/cisi.tar.gz"
+ },
+ "command": "missing-mass bench public --download",
+ "draws": 10,
+ "elapsed_seconds": 295.9,
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "cpu_count": 4,
+  "date_utc": "2026-12-30 11:29 UTC",
+  "missing_mass": "0.1.0",
+  "numpy": "2.4.6",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.11.18",
+  "scipy": "1.17.1"
+ },
+ "forecast": {
+  "actual_between_bounds": 0.20833333333333334,
+  "cases": 144,
+  "level": 0.95,
+  "mean_abs_error": 1.4634000871765704,
+  "mean_actual": 1.7708333333333333,
+  "mean_lower_bound": 1.6023982546482094,
+  "mean_predicted": 1.6023982546482094,
+  "mean_upper_bound": 2.8979332010582013,
+  "prediction_interval_coverage": 0.9375
+ },
+ "formulations_per_need": 16,
+ "headline": [
+  {
+   "discoverable": 29,
+   "found_resolved": 26,
+   "found_true": 26,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,1)+pair(0,3)+pair(1,3)",
+      "n_hat": 26.318411261589045,
+      "recall": 0.9879015774005417,
+      "recall_high": 0.999098362852478,
+      "recall_low": 0.8574927242970299
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 28.5,
+      "recall": 0.9122807017543859,
+      "recall_high": 0.9861620033110151,
+      "recall_low": 0.6028152337363413
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 26.428571428571427,
+      "recall": 0.9837837837837838,
+      "recall_high": 0.99833100127636,
+      "recall_low": 0.860197077787433
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 27.97818284764593,
+      "recall": 0.9292955207842466,
+      "recall_high": 0.9861500990276437,
+      "recall_low": 0.7081271170215824
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 29.75,
+      "recall": 0.8739495798319328,
+      "recall_high": 0.9588807847583952,
+      "recall_low": 0.6733531199186644
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 27.15151083634861,
+      "recall": 0.957589437903137,
+      "recall_high": 0.9954438356084087,
+      "recall_low": 0.7000079668453957
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 26.139786305991013,
+      "recall": 0.9946523546767108,
+      "recall_high": 0.9997005715392804,
+      "recall_low": 0.9119867696191439
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 26.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q1",
+   "true_recall_all": 0.5652173913043478,
+   "true_recall_discoverable": 0.896551724137931,
+   "truth": 46
+  },
+  {
+   "discoverable": 23,
+   "found_resolved": 15,
+   "found_true": 15,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence",
+      "n_hat": 15.000000000000004,
+      "recall": 0.9999999999999998,
+      "recall_high": 1.0,
+      "recall_low": 0.9999999999812142
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 15.375,
+      "recall": 0.975609756097561,
+      "recall_high": 0.998554271148483,
+      "recall_low": 0.698478693725251
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 15.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 15.709520402867202,
+      "recall": 0.9548350054825541,
+      "recall_high": 0.9949802505307512,
+      "recall_low": 0.6927674865908533
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 16.5,
+      "recall": 0.9090909090909091,
+      "recall_high": 0.9824674019876668,
+      "recall_low": 0.6408752302382591
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 15.00000000000008,
+      "recall": 0.9999999999999947,
+      "recall_high": 1.0,
+      "recall_low": 0.9999999997049802
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 15.000000000000004,
+      "recall": 0.9999999999999998,
+      "recall_high": 1.0,
+      "recall_low": 0.9999999999812142
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 15.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q9",
+   "true_recall_all": 0.4411764705882353,
+   "true_recall_discoverable": 0.6521739130434783,
+   "truth": 34
+  },
+  {
+   "discoverable": 63,
+   "found_resolved": 57,
+   "found_true": 57,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "heterogeneity+pair(0,1)+pair(0,2)+pair(0,3)+pair(1,2)+pair(2,3)",
+      "n_hat": 69.91224383534094,
+      "recall": 0.8153078326916214,
+      "recall_high": 0.9645685061759265,
+      "recall_low": 0.41718762852866753
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 70.125,
+      "recall": 0.8128342245989305,
+      "recall_high": 0.927268460217309,
+      "recall_low": 0.5966670658884577
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 61.5,
+      "recall": 0.926829268292683,
+      "recall_high": 0.9758873665999959,
+      "recall_low": 0.7985628859485776
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 68.81987797071828,
+      "recall": 0.8282490710642143,
+      "recall_high": 0.928378921278576,
+      "recall_low": 0.6420991219337436
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 72.75,
+      "recall": 0.7835051546391752,
+      "recall_high": 0.8724059584010274,
+      "recall_low": 0.6570151081595782
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 67.41743947485448,
+      "recall": 0.8454785652495747,
+      "recall_high": 0.9543362614152981,
+      "recall_low": 0.5889020633470516
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 60.48698256261597,
+      "recall": 0.9423515206927994,
+      "recall_high": 0.9810536611604501,
+      "recall_low": 0.8376726688506708
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 57.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q13",
+   "true_recall_all": 0.6263736263736264,
+   "true_recall_discoverable": 0.9047619047619048,
+   "truth": 91
+  },
+  {
+   "discoverable": 50,
+   "found_resolved": 32,
+   "found_true": 32,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,3)+pair(1,2)+pair(1,3)",
+      "n_hat": 38.98349618292421,
+      "recall": 0.8208601878560301,
+      "recall_high": 0.9524354952197928,
+      "recall_low": 0.5118569899608049
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 35.9,
+      "recall": 0.8913649025069639,
+      "recall_high": 0.9704967509839277,
+      "recall_low": 0.6717721167586143
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 37.13333333333333,
+      "recall": 0.8617594254937163,
+      "recall_high": 0.9543643249805683,
+      "recall_low": 0.6501288502120897
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 36.89855072463768,
+      "recall": 0.8672427336999214,
+      "recall_high": 0.9570555965605906,
+      "recall_low": 0.6569288540572833
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 41.75,
+      "recall": 0.7664670658682635,
+      "recall_high": 0.8791921417842424,
+      "recall_low": 0.5967965765927469
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 36.72402999338436,
+      "recall": 0.8713640634147349,
+      "recall_high": 0.974987798754636,
+      "recall_low": 0.5406814001113136
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 37.23922059360886,
+      "recall": 0.8593090695752091,
+      "recall_high": 0.9491841515623766,
+      "recall_low": 0.666352056748265
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 32.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q15",
+   "true_recall_all": 0.3902439024390244,
+   "true_recall_discoverable": 0.64,
+   "truth": 82
+  },
+  {
+   "discoverable": 30,
+   "found_resolved": 26,
+   "found_true": 26,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,2)+pair(2,3)",
+      "n_hat": 28.452735640151843,
+      "recall": 0.9137961399855485,
+      "recall_high": 0.9846435239747178,
+      "recall_low": 0.6366937670663165
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 28.454545454545453,
+      "recall": 0.9137380191693291,
+      "recall_high": 0.9817668071217337,
+      "recall_low": 0.6757262110742643
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 27.11111111111111,
+      "recall": 0.959016393442623,
+      "recall_high": 0.9930085970578504,
+      "recall_low": 0.7940338023293844
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 28.99857617465591,
+      "recall": 0.896595744680851,
+      "recall_high": 0.9731339015419261,
+      "recall_low": 0.6748626460882385
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 32.75,
+      "recall": 0.7938931297709924,
+      "recall_high": 0.9080111410348228,
+      "recall_low": 0.6004928061245931
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 27.504174989238965,
+      "recall": 0.945311030422564,
+      "recall_high": 0.9926845524085085,
+      "recall_low": 0.6876765438806485
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 28.603734285401423,
+      "recall": 0.9089722251150159,
+      "recall_high": 0.9755932746925553,
+      "recall_low": 0.7138410041740308
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 26.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q23",
+   "true_recall_all": 0.5416666666666666,
+   "true_recall_discoverable": 0.8666666666666667,
+   "truth": 48
+  },
+  {
+   "discoverable": 30,
+   "found_resolved": 27,
+   "found_true": 27,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,1)",
+      "n_hat": 28.617742688153207,
+      "recall": 0.9434706396733765,
+      "recall_high": 0.9896276399538612,
+      "recall_low": 0.7448680090632289
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 28.21153846153846,
+      "recall": 0.9570552147239264,
+      "recall_high": 0.9933479384128016,
+      "recall_low": 0.7688337383870064
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 27.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 28.678290611973477,
+      "recall": 0.9414787082437621,
+      "recall_high": 0.9903740332860596,
+      "recall_low": 0.7155519967309131
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 32.25,
+      "recall": 0.8372093023255814,
+      "recall_high": 0.9363657978234743,
+      "recall_low": 0.6425300916772676
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 28.53358299606323,
+      "recall": 0.9462534026562728,
+      "recall_high": 0.9925620081071996,
+      "recall_low": 0.6990486046849191
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 28.22981178651374,
+      "recall": 0.9564357071944327,
+      "recall_high": 0.9918674675032251,
+      "recall_low": 0.7980634123931925
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 27.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q24",
+   "true_recall_all": 0.5192307692307693,
+   "true_recall_discoverable": 0.9,
+   "truth": 52
+  },
+  {
+   "discoverable": 55,
+   "found_resolved": 30,
+   "found_true": 30,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(2,3)",
+      "n_hat": 33.76082815888447,
+      "recall": 0.8886037942794133,
+      "recall_high": 0.972174006065602,
+      "recall_low": 0.6455538493653676
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 32.8125,
+      "recall": 0.9142857142857143,
+      "recall_high": 0.9805839299367136,
+      "recall_low": 0.6925781263765218
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 34.2,
+      "recall": 0.8771929824561403,
+      "recall_high": 0.9622448955731339,
+      "recall_low": 0.6668733519130838
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 33.251445086705196,
+      "recall": 0.9022164276401566,
+      "recall_high": 0.9732708220003214,
+      "recall_low": 0.7004179897926431
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 37.5,
+      "recall": 0.8,
+      "recall_high": 0.9075318877276776,
+      "recall_low": 0.6198057630651067
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 31.687258312157557,
+      "recall": 0.946752783231164,
+      "recall_high": 0.9922607465874068,
+      "recall_low": 0.7114638534823182
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 33.08911508814702,
+      "recall": 0.9066425596478528,
+      "recall_high": 0.9723071431974362,
+      "recall_low": 0.728718044213082
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 30.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q32",
+   "true_recall_all": 0.2564102564102564,
+   "true_recall_discoverable": 0.5454545454545454,
+   "truth": 117
+  },
+  {
+   "discoverable": 19,
+   "found_resolved": 14,
+   "found_true": 14,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence",
+      "n_hat": 14.314820289277083,
+      "recall": 0.9780073879437446,
+      "recall_high": 0.9982252826756753,
+      "recall_low": 0.7785581155819767
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 14.45,
+      "recall": 0.9688581314878894,
+      "recall_high": 0.9974956231903198,
+      "recall_low": 0.7084612047968523
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 14.6,
+      "recall": 0.9589041095890412,
+      "recall_high": 0.9950751992995189,
+      "recall_low": 0.7293310787098912
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 14.833775196734418,
+      "recall": 0.9437921105263904,
+      "recall_high": 0.9936711754050842,
+      "recall_low": 0.6423103231249474
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 16.25,
+      "recall": 0.8615384615384616,
+      "recall_high": 0.9649335336550302,
+      "recall_low": 0.5845403474915457
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 14.339917593042,
+      "recall": 0.9762957080585363,
+      "recall_high": 0.9984028231434913,
+      "recall_low": 0.7307241221436893
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 14.30742243064292,
+      "recall": 0.9785130807360173,
+      "recall_high": 0.998187670119613,
+      "recall_low": 0.7901536065445415
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 14.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q37",
+   "true_recall_all": 0.35,
+   "true_recall_discoverable": 0.7368421052631579,
+   "truth": 40
+  },
+  {
+   "discoverable": 29,
+   "found_resolved": 21,
+   "found_true": 21,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(1,3)",
+      "n_hat": 25.467065237120597,
+      "recall": 0.8245944243858363,
+      "recall_high": 0.9639151575177191,
+      "recall_low": 0.4527541732875125
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 25.5,
+      "recall": 0.8235294117647058,
+      "recall_high": 0.9562326244294178,
+      "recall_low": 0.49919439002390065
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 22.384615384615383,
+      "recall": 0.9381443298969073,
+      "recall_high": 0.988599477337712,
+      "recall_low": 0.7262283245556778
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 27.38389642859925,
+      "recall": 0.7668740661050696,
+      "recall_high": 0.9294325481990365,
+      "recall_low": 0.45102809854589304
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 27.75,
+      "recall": 0.7567567567567568,
+      "recall_high": 0.8885500213683565,
+      "recall_low": 0.548334784448564
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 31.56140153964057,
+      "recall": 0.665369691318187,
+      "recall_high": 0.9229703411069843,
+      "recall_low": 0.24809958332176643
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 22.731100286962764,
+      "recall": 0.9238444129360679,
+      "recall_high": 0.9832633681986942,
+      "recall_low": 0.7146860669915202
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 21.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q42",
+   "true_recall_all": 0.42,
+   "true_recall_discoverable": 0.7241379310344828,
+   "truth": 50
+  },
+  {
+   "discoverable": 76,
+   "found_resolved": 58,
+   "found_true": 58,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(1,3)",
+      "n_hat": 66.94637842519828,
+      "recall": 0.8663650127811707,
+      "recall_high": 0.9591964758757099,
+      "recall_low": 0.6413114907621431
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 65.1590909090909,
+      "recall": 0.8901290547610743,
+      "recall_high": 0.9611414153593678,
+      "recall_low": 0.7262993923957025
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 63.625,
+      "recall": 0.9115913555992141,
+      "recall_high": 0.9678438576341825,
+      "recall_low": 0.7793662221568982
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 67.61494252873563,
+      "recall": 0.8577985550361242,
+      "recall_high": 0.9455776234299371,
+      "recall_low": 0.6768271576616445
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 73.75,
+      "recall": 0.7864406779661017,
+      "recall_high": 0.8743293932453887,
+      "recall_low": 0.660923500839756
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 74.52399493203541,
+      "recall": 0.7782728241138307,
+      "recall_high": 0.926030905710545,
+      "recall_low": 0.49599974712105904
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 62.99236904553975,
+      "recall": 0.9207464472096523,
+      "recall_high": 0.9700844498558309,
+      "recall_low": 0.8062867065014094
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 58.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q44",
+   "true_recall_all": 0.3741935483870968,
+   "true_recall_discoverable": 0.7631578947368421,
+   "truth": 155
+  },
+  {
+   "discoverable": 32,
+   "found_resolved": 24,
+   "found_true": 24,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,1)",
+      "n_hat": 24.261824174006,
+      "recall": 0.9892083887786757,
+      "recall_high": 0.9991871676518896,
+      "recall_low": 0.872372352755556
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 24.068181818181817,
+      "recall": 0.9971671388101984,
+      "recall_high": 0.999905005660715,
+      "recall_low": 0.9216994159645888
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 24.09090909090909,
+      "recall": 0.9962264150943396,
+      "recall_high": 0.9998359083665236,
+      "recall_low": 0.9196038556119221
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 24.182973316391358,
+      "recall": 0.9924337957124842,
+      "recall_high": 0.9995559424257835,
+      "recall_low": 0.8843030330406064
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 25.5,
+      "recall": 0.9411764705882353,
+      "recall_high": 0.9889696044330195,
+      "recall_low": 0.7406152045433931
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 24.14608276335437,
+      "recall": 0.9939500429619965,
+      "recall_high": 0.9996958620634111,
+      "recall_low": 0.8914411030510934
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 24.32332360413102,
+      "recall": 0.9867072605128641,
+      "recall_high": 0.9987973997119964,
+      "recall_low": 0.8690112920275911
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 24.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q45",
+   "true_recall_all": 0.3116883116883117,
+   "true_recall_discoverable": 0.75,
+   "truth": 77
+  },
+  {
+   "discoverable": 69,
+   "found_resolved": 50,
+   "found_true": 50,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "heterogeneity",
+      "n_hat": 73.35179696819965,
+      "recall": 0.6816465590021823,
+      "recall_high": 0.8931717933599188,
+      "recall_low": 0.35414723645575896
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 57.171875,
+      "recall": 0.8745558895873189,
+      "recall_high": 0.9576190398302594,
+      "recall_low": 0.6826465146909747
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 55.0,
+      "recall": 0.9090909090909091,
+      "recall_high": 0.968916046584166,
+      "recall_low": 0.762363980981198
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 59.823032953413026,
+      "recall": 0.83579847980856,
+      "recall_high": 0.9361776011937959,
+      "recall_low": 0.63850589091658
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 63.5,
+      "recall": 0.7874015748031497,
+      "recall_high": 0.8801245455685159,
+      "recall_low": 0.6513677037599728
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 73.06515769649155,
+      "recall": 0.6843207019096176,
+      "recall_high": 0.8895729645881708,
+      "recall_low": 0.3684233005892309
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 53.087475237040564,
+      "recall": 0.9418417390683076,
+      "recall_high": 0.9819497978581986,
+      "recall_low": 0.8282045082797197
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 50.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q46",
+   "true_recall_all": 0.43103448275862066,
+   "true_recall_discoverable": 0.7246376811594203,
+   "truth": 116
+  },
+  {
+   "discoverable": 18,
+   "found_resolved": 17,
+   "found_true": 17,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence",
+      "n_hat": 17.000000000000014,
+      "recall": 0.9999999999999991,
+      "recall_high": 1.0,
+      "recall_low": 0.999999999944669
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 17.375,
+      "recall": 0.9784172661870504,
+      "recall_high": 0.9983750594325119,
+      "recall_low": 0.7698434439222451
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 17.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 17.70531240233446,
+      "recall": 0.9601637979434091,
+      "recall_high": 0.9957624290733907,
+      "recall_low": 0.7120040322090337
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 19.25,
+      "recall": 0.8831168831168831,
+      "recall_high": 0.9709419163667705,
+      "recall_low": 0.6307874158305452
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 17.000000000000206,
+      "recall": 0.9999999999999879,
+      "recall_high": 1.0,
+      "recall_low": 0.9999999994436072
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 17.000000000000014,
+      "recall": 0.9999999999999991,
+      "recall_high": 1.0,
+      "recall_low": 0.999999999944669
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 17.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q49",
+   "true_recall_all": 0.5,
+   "true_recall_discoverable": 0.9444444444444444,
+   "truth": 34
+  },
+  {
+   "discoverable": 64,
+   "found_resolved": 57,
+   "found_true": 57,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,1)",
+      "n_hat": 59.927282208146984,
+      "recall": 0.9511527621429655,
+      "recall_high": 0.9874106619694075,
+      "recall_low": 0.8285972190455677
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 60.25,
+      "recall": 0.946058091286307,
+      "recall_high": 0.9860807249387363,
+      "recall_low": 0.8128032534477435
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 60.6,
+      "recall": 0.9405940594059405,
+      "recall_high": 0.9817350160892478,
+      "recall_low": 0.8234500704041139
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 60.99172765858952,
+      "recall": 0.9345529662492293,
+      "recall_high": 0.981986488207422,
+      "recall_low": 0.7890483851025439
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 67.5,
+      "recall": 0.8444444444444444,
+      "recall_high": 0.9213764635918963,
+      "recall_low": 0.7154808788228921
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 61.30757138870174,
+      "recall": 0.9297383456703755,
+      "recall_high": 0.983552298944375,
+      "recall_low": 0.7454268738688435
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 59.089626791370904,
+      "recall": 0.9646363176611557,
+      "recall_high": 0.9907424264804363,
+      "recall_low": 0.874255320155513
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 57.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q50",
+   "true_recall_all": 0.6404494382022472,
+   "true_recall_discoverable": 0.890625,
+   "truth": 89
+  },
+  {
+   "discoverable": 29,
+   "found_resolved": 23,
+   "found_true": 23,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,1)+pair(0,2)",
+      "n_hat": 24.62527363141133,
+      "recall": 0.9339997737390348,
+      "recall_high": 0.9915288275738161,
+      "recall_low": 0.6311275239615945
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 24.431818181818183,
+      "recall": 0.9413953488372092,
+      "recall_high": 0.9903533993072454,
+      "recall_low": 0.7153765547122622
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 23.58823529411765,
+      "recall": 0.9750623441396508,
+      "recall_high": 0.9970225983707306,
+      "recall_low": 0.8203208054443192
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 25.234350039978114,
+      "recall": 0.911456009905613,
+      "recall_high": 0.9834548883272926,
+      "recall_low": 0.6406316193812346
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 28.25,
+      "recall": 0.8141592920353983,
+      "recall_high": 0.9261166338035615,
+      "recall_low": 0.6049228375418891
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 26.121588300063486,
+      "recall": 0.88049776054177,
+      "recall_high": 0.9808340818514977,
+      "recall_low": 0.5147544246437269
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 24.261147272951273,
+      "recall": 0.9480178221267662,
+      "recall_high": 0.9902902240753444,
+      "recall_low": 0.7653215691796563
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 23.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q54",
+   "true_recall_all": 0.45098039215686275,
+   "true_recall_discoverable": 0.7931034482758621,
+   "truth": 51
+  },
+  {
+   "discoverable": 25,
+   "found_resolved": 18,
+   "found_true": 18,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,3)",
+      "n_hat": 23.456840056249597,
+      "recall": 0.7673667875483623,
+      "recall_high": 0.950253236292257,
+      "recall_low": 0.36290461751985836
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 23.4,
+      "recall": 0.7692307692307693,
+      "recall_high": 0.9391234826050134,
+      "recall_low": 0.4186898854383628
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 20.666666666666668,
+      "recall": 0.8709677419354839,
+      "recall_high": 0.9683548265218143,
+      "recall_low": 0.5982243670632397
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 25.833026748614955,
+      "recall": 0.6967824628201987,
+      "recall_high": 0.9032020897616362,
+      "recall_low": 0.36140404125220305
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 24.75,
+      "recall": 0.7272727272727273,
+      "recall_high": 0.872346193923004,
+      "recall_low": 0.5099472146758286
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 29.92132725099352,
+      "recall": 0.6015775920970324,
+      "recall_high": 0.9084190840347868,
+      "recall_low": 0.1868822189995964
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 20.265675726986636,
+      "recall": 0.8882013233849604,
+      "recall_high": 0.9730470836988461,
+      "recall_low": 0.6361416118458245
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 18.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q56",
+   "true_recall_all": 0.4,
+   "true_recall_discoverable": 0.72,
+   "truth": 45
+  },
+  {
+   "discoverable": 35,
+   "found_resolved": 28,
+   "found_true": 28,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(1,2)+pair(2,3)",
+      "n_hat": 30.638675065914523,
+      "recall": 0.9138776379775624,
+      "recall_high": 0.985291145584651,
+      "recall_low": 0.6269998905026488
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 30.1,
+      "recall": 0.9302325581395349,
+      "recall_high": 0.986598409230204,
+      "recall_low": 0.7071629208562767
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 29.875,
+      "recall": 0.9372384937238494,
+      "recall_high": 0.9868312860714894,
+      "recall_low": 0.7484827293538163
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 31.481202041033036,
+      "recall": 0.8894196595004349,
+      "recall_high": 0.9726118540890419,
+      "recall_low": 0.6456057265193517
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 34.0,
+      "recall": 0.8235294117647058,
+      "recall_high": 0.9263540967935608,
+      "recall_low": 0.6338808190039525
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 35.393186335118074,
+      "recall": 0.791112722513419,
+      "recall_high": 0.9550823059358825,
+      "recall_low": 0.40283309498536274
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 28.78362085764105,
+      "recall": 0.9727754592962189,
+      "recall_high": 0.9959299273506546,
+      "recall_low": 0.8391683153843141
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 28.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q58",
+   "true_recall_all": 0.6086956521739131,
+   "true_recall_discoverable": 0.8,
+   "truth": 46
+  },
+  {
+   "discoverable": 30,
+   "found_resolved": 28,
+   "found_true": 28,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,1)",
+      "n_hat": 28.546213573755235,
+      "recall": 0.9808656383676253,
+      "recall_high": 0.9980089197592955,
+      "recall_low": 0.839809933455802
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 28.321428571428573,
+      "recall": 0.9886506935687263,
+      "recall_high": 0.9991164556216646,
+      "recall_low": 0.8703078894165813
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 28.25,
+      "recall": 0.9911504424778761,
+      "recall_high": 0.9993259977914587,
+      "recall_low": 0.8942960680896869
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 28.554913294797686,
+      "recall": 0.9805668016194332,
+      "recall_high": 0.9978709783081302,
+      "recall_low": 0.8445309113045536
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 31.0,
+      "recall": 0.9032258064516129,
+      "recall_high": 0.9724074356433353,
+      "recall_low": 0.7119668724157859
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 28.344419343511856,
+      "recall": 0.987848777590475,
+      "recall_high": 0.9990693315019317,
+      "recall_low": 0.8602686882227855
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 28.491671434979533,
+      "recall": 0.982743327779082,
+      "recall_high": 0.9980319705012956,
+      "recall_low": 0.864776917705651
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 28.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q66",
+   "true_recall_all": 0.8,
+   "true_recall_discoverable": 0.9333333333333333,
+   "truth": 35
+  },
+  {
+   "discoverable": 25,
+   "found_resolved": 20,
+   "found_true": 20,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,3)+pair(2,3)",
+      "n_hat": 20.765825713454717,
+      "recall": 0.9631208638643962,
+      "recall_high": 0.996232361215805,
+      "recall_low": 0.7206189423537678
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 20.25,
+      "recall": 0.9876543209876543,
+      "recall_high": 0.9992017444654262,
+      "recall_low": 0.836411973707306
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 20.6,
+      "recall": 0.9708737864077669,
+      "recall_high": 0.996439934842762,
+      "recall_low": 0.7987830624470418
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 20.642258382642996,
+      "recall": 0.9688862346969246,
+      "recall_high": 0.9966928135091931,
+      "recall_low": 0.7629007189648462
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 22.25,
+      "recall": 0.898876404494382,
+      "recall_high": 0.9751925001509533,
+      "recall_low": 0.6677697659690977
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 21.67376347926269,
+      "recall": 0.9227746726652187,
+      "recall_high": 0.9906035654508443,
+      "recall_low": 0.5752566290346706
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 20.245971040648953,
+      "recall": 0.9878508647397004,
+      "recall_high": 0.9990684445964058,
+      "recall_low": 0.8604250269757475
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 20.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q67",
+   "true_recall_all": 0.625,
+   "true_recall_discoverable": 0.8,
+   "truth": 32
+  },
+  {
+   "discoverable": 38,
+   "found_resolved": 29,
+   "found_true": 29,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(1,2)+pair(2,3)",
+      "n_hat": 37.24427698074184,
+      "recall": 0.7786431191829885,
+      "recall_high": 0.9450600603169879,
+      "recall_low": 0.4183732945452294
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 37.25,
+      "recall": 0.7785234899328859,
+      "recall_high": 0.9321827783410526,
+      "recall_low": 0.47338830051242464
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 32.6,
+      "recall": 0.8895705521472392,
+      "recall_high": 0.9681699960759347,
+      "recall_low": 0.6808597433770628
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 37.472521500931016,
+      "recall": 0.7739004165833753,
+      "recall_high": 0.9205001294738322,
+      "recall_low": 0.5029433628115391
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 38.0,
+      "recall": 0.7631578947368421,
+      "recall_high": 0.880401744573221,
+      "recall_low": 0.5851381569923337
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 44.3489135708697,
+      "recall": 0.6539055337546863,
+      "recall_high": 0.9108025049654456,
+      "recall_low": 0.2590387132757886
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 30.471617005657034,
+      "recall": 0.9517053195639789,
+      "recall_high": 0.9899991954862715,
+      "recall_low": 0.7968674238242835
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 29.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q76",
+   "true_recall_all": 0.48333333333333334,
+   "true_recall_discoverable": 0.7631578947368421,
+   "truth": 60
+  },
+  {
+   "discoverable": 35,
+   "found_resolved": 28,
+   "found_true": 28,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(0,3)+pair(1,3)+pair(2,3)",
+      "n_hat": 36.81491127482063,
+      "recall": 0.7605613875036135,
+      "recall_high": 0.9341923439992561,
+      "recall_low": 0.41546296855228454
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 34.1875,
+      "recall": 0.8190127970749543,
+      "recall_high": 0.9470021627750614,
+      "recall_low": 0.5340214722796994
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 31.266666666666666,
+      "recall": 0.8955223880597015,
+      "recall_high": 0.9708990081677199,
+      "recall_low": 0.6877064852611776
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 37.13674647072278,
+      "recall": 0.7539701955871162,
+      "recall_high": 0.9110720143987997,
+      "recall_low": 0.4782650199144742
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 37.0,
+      "recall": 0.7567567567567568,
+      "recall_high": 0.876657220495416,
+      "recall_low": 0.5765950398177667
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 60.123423205470594,
+      "recall": 0.46570867903363655,
+      "recall_high": 0.811311712671515,
+      "recall_low": 0.15016368172184133
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 29.946815845783487,
+      "recall": 0.9349908899894745,
+      "recall_high": 0.9844070558094583,
+      "recall_low": 0.7661678595351019
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 28.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q90",
+   "true_recall_all": 0.4,
+   "true_recall_discoverable": 0.8,
+   "truth": 70
+  },
+  {
+   "discoverable": 15,
+   "found_resolved": 12,
+   "found_true": 12,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence",
+      "n_hat": 23.157452929538934,
+      "recall": 0.5181917042652463,
+      "recall_high": 0.8245130353930236,
+      "recall_low": 0.1975575371933992
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 28.875,
+      "recall": 0.4155844155844156,
+      "recall_high": 0.7538517644130961,
+      "recall_low": 0.14171539263588703
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 15.0,
+      "recall": 0.8,
+      "recall_high": 0.9604720692324825,
+      "recall_low": 0.39703645167212953
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 48.67724867724868,
+      "recall": 0.2465217391304348,
+      "recall_high": 0.6231401496049348,
+      "recall_low": 0.06080231867288329
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 19.5,
+      "recall": 0.6153846153846154,
+      "recall_high": 0.7969879331977536,
+      "recall_low": 0.39470749229610336
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 100.72704584994881,
+      "recall": 0.11913384234335805,
+      "recall_high": 0.6088733515785465,
+      "recall_low": 0.011613620746423758
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 23.157452929538934,
+      "recall": 0.5181917042652463,
+      "recall_high": 0.8245130353930236,
+      "recall_low": 0.1975575371933992
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 12.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q92",
+   "true_recall_all": 0.3157894736842105,
+   "true_recall_discoverable": 0.8,
+   "truth": 38
+  },
+  {
+   "discoverable": 24,
+   "found_resolved": 20,
+   "found_true": 20,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "independence+pair(1,3)",
+      "n_hat": 21.033720351994685,
+      "recall": 0.9508541363726625,
+      "recall_high": 0.9944454045526623,
+      "recall_low": 0.6764656473770359
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 20.75,
+      "recall": 0.963855421686747,
+      "recall_high": 0.9957617711827323,
+      "recall_low": 0.7516564121874331
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 20.375,
+      "recall": 0.9815950920245399,
+      "recall_high": 0.998262518987429,
+      "recall_low": 0.8319545225025239
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 21.458764451888744,
+      "recall": 0.9320201097710289,
+      "recall_high": 0.9894634994241399,
+      "recall_low": 0.6668489397759702
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 23.75,
+      "recall": 0.8421052631578947,
+      "recall_high": 0.9471963930498289,
+      "recall_low": 0.6132575229511447
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 23.674084058226278,
+      "recall": 0.8448056512264682,
+      "recall_high": 0.9759278276065224,
+      "recall_low": 0.42226668012009744
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 20.388487228014423,
+      "recall": 0.980945755137702,
+      "recall_high": 0.9981509439114126,
+      "recall_low": 0.8307884232358128
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 20.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q99",
+   "true_recall_all": 0.5882352941176471,
+   "true_recall_discoverable": 0.8333333333333334,
+   "truth": 34
+  },
+  {
+   "discoverable": 44,
+   "found_resolved": 34,
+   "found_true": 34,
+   "k": 4,
+   "methods": {
+    "true": {
+     "auto": {
+      "model": "heterogeneity+pair(1,3)",
+      "n_hat": 61.97398074159105,
+      "recall": 0.5486173325184263,
+      "recall_high": 0.8596467923221192,
+      "recall_low": 0.19431879874435407
+     },
+     "chao2": {
+      "model": null,
+      "n_hat": 42.53125,
+      "recall": 0.7994121969140338,
+      "recall_high": 0.9348953202893711,
+      "recall_low": 0.5251814597414074
+     },
+     "chapman": {
+      "model": null,
+      "n_hat": 37.294117647058826,
+      "recall": 0.9116719242902208,
+      "recall_high": 0.9762860966460328,
+      "recall_low": 0.7212660234994611
+     },
+     "ice": {
+      "model": null,
+      "n_hat": 44.44560118518519,
+      "recall": 0.7649800901181878,
+      "recall_high": 0.9089741837842469,
+      "recall_low": 0.5147920862602143
+     },
+     "jackknife1": {
+      "model": null,
+      "n_hat": 44.5,
+      "recall": 0.7640449438202247,
+      "recall_high": 0.8748464349957793,
+      "recall_low": 0.5999996548863819
+     },
+     "loglinear-heterogeneity": {
+      "model": "heterogeneity",
+      "n_hat": 63.19032400476263,
+      "recall": 0.5380570607208381,
+      "recall_high": 0.8390440113072017,
+      "recall_low": 0.20651104603062462
+     },
+     "loglinear-independence": {
+      "model": "independence",
+      "n_hat": 35.89191203309799,
+      "recall": 0.9472886250430641,
+      "recall_high": 0.9873125092729965,
+      "recall_low": 0.8058356752613715
+     },
+     "naive": {
+      "model": null,
+      "n_hat": 34.0,
+      "recall": 1.0,
+      "recall_high": 1.0,
+      "recall_low": 1.0
+     }
+    }
+   },
+   "need": "q109",
+   "true_recall_all": 0.4788732394366197,
+   "true_recall_discoverable": 0.7727272727272727,
+   "truth": 71
+  }
+ ],
+ "headline_k": 4,
+ "level": 0.95,
+ "n_needs": 24,
+ "seed": 20260203,
+ "selection": {
+  "min_content_terms": 8,
+  "min_relevant": 30,
+  "skipped_few_relevant": 38,
+  "skipped_few_terms": 14
+ },
+ "smoke": false,
+ "stopping": {
+  "budget": 40.0,
+  "delta": 0.1,
+  "max_passes": 8,
+  "per_need": [
+   {
+    "cost_oracle": 3,
+    "discoverable": 29,
+    "need": "q1",
+    "new_per_pass": [
+     8,
+     15,
+     3,
+     0,
+     2,
+     1,
+     0,
+     0
+    ],
+    "recall_after": [
+     0.27586206896551724,
+     0.7931034482758621,
+     0.896551724137931,
+     0.896551724137931,
+     0.9655172413793104,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "recall_after_all": [
+     0.17391304347826086,
+     0.5,
+     0.5652173913043478,
+     0.5652173913043478,
+     0.6086956521739131,
+     0.6304347826086957,
+     0.6304347826086957,
+     0.6304347826086957
+    ],
+    "recall_oracle": 3,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 1.0,
+      "recall_at_stop_all": 0.6304347826086957,
+      "stopped_at": 6
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.896551724137931,
+      "recall_at_stop_all": 0.5652173913043478,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.896551724137931,
+      "recall_at_stop_all": 0.5652173913043478,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.896551724137931,
+      "recall_at_stop_all": 0.5652173913043478,
+      "stopped_at": 3
+     }
+    },
+    "truth": 46
+   },
+   {
+    "cost_oracle": 1,
+    "discoverable": 23,
+    "need": "q9",
+    "new_per_pass": [
+     13,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    "recall_after": [
+     0.5652173913043478,
+     0.5652173913043478,
+     0.5652173913043478,
+     0.6521739130434783,
+     0.6956521739130435,
+     0.6956521739130435,
+     0.6956521739130435,
+     0.6956521739130435
+    ],
+    "recall_after_all": [
+     0.38235294117647056,
+     0.38235294117647056,
+     0.38235294117647056,
+     0.4411764705882353,
+     0.47058823529411764,
+     0.47058823529411764,
+     0.47058823529411764,
+     0.47058823529411764
+    ],
+    "recall_oracle": null,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.5652173913043478,
+      "recall_at_stop_all": 0.38235294117647056,
+      "stopped_at": 3
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.5652173913043478,
+      "recall_at_stop_all": 0.38235294117647056,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": true,
+      "recall_at_stop": 0.5652173913043478,
+      "recall_at_stop_all": 0.38235294117647056,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": true,
+      "recall_at_stop": 0.5652173913043478,
+      "recall_at_stop_all": 0.38235294117647056,
+      "stopped_at": 3
+     }
+    },
+    "truth": 34
+   },
+   {
+    "cost_oracle": 5,
+    "discoverable": 63,
+    "need": "q13",
+    "new_per_pass": [
+     20,
+     19,
+     9,
+     9,
+     4,
+     0,
+     0,
+     0
+    ],
+    "recall_after": [
+     0.31746031746031744,
+     0.6190476190476191,
+     0.7619047619047619,
+     0.9047619047619048,
+     0.9682539682539683,
+     0.9682539682539683,
+     0.9682539682539683,
+     0.9682539682539683
+    ],
+    "recall_after_all": [
+     0.21978021978021978,
+     0.42857142857142855,
+     0.5274725274725275,
+     0.6263736263736264,
+     0.6703296703296703,
+     0.6703296703296703,
+     0.6703296703296703,
+     0.6703296703296703
+    ],
+    "recall_oracle": 4,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.9682539682539683,
+      "recall_at_stop_all": 0.6703296703296703,
+      "stopped_at": null
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": true,
+      "recall_at_stop": 0.7619047619047619,
+      "recall_at_stop_all": 0.5274725274725275,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.9682539682539683,
+      "recall_at_stop_all": 0.6703296703296703,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.9682539682539683,
+      "recall_at_stop_all": 0.6703296703296703,
+      "stopped_at": 6
+     }
+    },
+    "truth": 91
+   },
+   {
+    "cost_oracle": 3,
+    "discoverable": 50,
+    "need": "q15",
+    "new_per_pass": [
+     9,
+     12,
+     9,
+     2,
+     0,
+     1,
+     13,
+     0
+    ],
+    "recall_after": [
+     0.18,
+     0.42,
+     0.6,
+     0.64,
+     0.64,
+     0.66,
+     0.92,
+     0.92
+    ],
+    "recall_after_all": [
+     0.10975609756097561,
+     0.25609756097560976,
+     0.36585365853658536,
+     0.3902439024390244,
+     0.3902439024390244,
+     0.4024390243902439,
+     0.5609756097560976,
+     0.5609756097560976
+    ],
+    "recall_oracle": 7,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.92,
+      "recall_at_stop_all": 0.5609756097560976,
+      "stopped_at": 8
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.64,
+      "recall_at_stop_all": 0.3902439024390244,
+      "stopped_at": 4
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.92,
+      "recall_at_stop_all": 0.5609756097560976,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.92,
+      "recall_at_stop_all": 0.5609756097560976,
+      "stopped_at": null
+     }
+    },
+    "truth": 82
+   },
+   {
+    "cost_oracle": 2,
+    "discoverable": 30,
+    "need": "q23",
+    "new_per_pass": [
+     18,
+     4,
+     1,
+     3,
+     2,
+     0,
+     2,
+     0
+    ],
+    "recall_after": [
+     0.6,
+     0.7333333333333333,
+     0.7666666666666667,
+     0.8666666666666667,
+     0.9333333333333333,
+     0.9333333333333333,
+     1.0,
+     1.0
+    ],
+    "recall_after_all": [
+     0.375,
+     0.4583333333333333,
+     0.4791666666666667,
+     0.5416666666666666,
+     0.5833333333333334,
+     0.5833333333333334,
+     0.625,
+     0.625
+    ],
+    "recall_oracle": 4,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 1.0,
+      "recall_at_stop_all": 0.625,
+      "stopped_at": 8
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": true,
+      "recall_at_stop": 0.7666666666666667,
+      "recall_at_stop_all": 0.4791666666666667,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 1.0,
+      "recall_at_stop_all": 0.625,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.9333333333333333,
+      "recall_at_stop_all": 0.5833333333333334,
+      "stopped_at": 5
+     }
+    },
+    "truth": 48
+   },
+   {
+    "cost_oracle": 4,
+    "discoverable": 30,
+    "need": "q24",
+    "new_per_pass": [
+     9,
+     5,
+     8,
+     5,
+     1,
+     2,
+     0,
+     0
+    ],
+    "recall_after": [
+     0.3,
+     0.4666666666666667,
+     0.7333333333333333,
+     0.9,
+     0.9333333333333333,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "recall_after_all": [
+     0.17307692307692307,
+     0.2692307692307692,
+     0.4230769230769231,
+     0.5192307692307693,
+     0.5384615384615384,
+     0.5769230769230769,
+     0.5769230769230769,
+     0.5769230769230769
+    ],
+    "recall_oracle": 4,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 1.0,
+      "recall_at_stop_all": 0.5769230769230769,
+      "stopped_at": 7
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.9,
+      "recall_at_stop_all": 0.5192307692307693,
+      "stopped_at": 4
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 1.0,
+      "recall_at_stop_all": 0.5769230769230769,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.9,
+      "recall_at_stop_all": 0.5192307692307693,
+      "stopped_at": 4
+     }
+    },
+    "truth": 52
+   },
+   {
+    "cost_oracle": 5,
+    "discoverable": 55,
+    "need": "q32",
+    "new_per_pass": [
+     14,
+     9,
+     3,
+     4,
+     7,
+     1,
+     0,
+     4
+    ],
+    "recall_after": [
+     0.2545454545454545,
+     0.41818181818181815,
+     0.4727272727272727,
+     0.5454545454545454,
+     0.6727272727272727,
+     0.6909090909090909,
+     0.6909090909090909,
+     0.7636363636363637
+    ],
+    "recall_after_all": [
+     0.11965811965811966,
+     0.19658119658119658,
+     0.2222222222222222,
+     0.2564102564102564,
+     0.3162393162393162,
+     0.3247863247863248,
+     0.3247863247863248,
+     0.358974358974359
+    ],
+    "recall_oracle": null,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.7636363636363637,
+      "recall_at_stop_all": 0.358974358974359,
+      "stopped_at": null
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": true,
+      "recall_at_stop": 0.4727272727272727,
+      "recall_at_stop_all": 0.2222222222222222,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.7636363636363637,
+      "recall_at_stop_all": 0.358974358974359,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.7636363636363637,
+      "recall_at_stop_all": 0.358974358974359,
+      "stopped_at": null
+     }
+    },
+    "truth": 117
+   },
+   {
+    "cost_oracle": 1,
+    "discoverable": 19,
+    "need": "q37",
+    "new_per_pass": [
+     12,
+     0,
+     1,
+     1,
+     1,
+     1,
+     2,
+     0
+    ],
+    "recall_after": [
+     0.631578947368421,
+     0.631578947368421,
+     0.6842105263157895,
+     0.7368421052631579,
+     0.7894736842105263,
+     0.8421052631578947,
+     0.9473684210526315,
+     0.9473684210526315
+    ],
+    "recall_after_all": [
+     0.3,
+     0.3,
+     0.325,
+     0.35,
+     0.375,
+     0.4,
+     0.45,
+     0.45
+    ],
+    "recall_oracle": 6,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.6842105263157895,
+      "recall_at_stop_all": 0.325,
+      "stopped_at": 3
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.6842105263157895,
+      "recall_at_stop_all": 0.325,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": true,
+      "recall_at_stop": 0.6842105263157895,
+      "recall_at_stop_all": 0.325,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": true,
+      "recall_at_stop": 0.6842105263157895,
+      "recall_at_stop_all": 0.325,
+      "stopped_at": 3
+     }
+    },
+    "truth": 40
+   },
+   {
+    "cost_oracle": 3,
+    "discoverable": 29,
+    "need": "q42",
+    "new_per_pass": [
+     8,
+     7,
+     5,
+     1,
+     2,
+     0,
+     0,
+     0
+    ],
+    "recall_after": [
+     0.27586206896551724,
+     0.5172413793103449,
+     0.6896551724137931,
+     0.7241379310344828,
+     0.7931034482758621,
+     0.7931034482758621,
+     0.7931034482758621,
+     0.7931034482758621
+    ],
+    "recall_after_all": [
+     0.16,
+     0.3,
+     0.4,
+     0.42,
+     0.46,
+     0.46,
+     0.46,
+     0.46
+    ],
+    "recall_oracle": null,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.7931034482758621,
+      "recall_at_stop_all": 0.46,
+      "stopped_at": 6
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.6896551724137931,
+      "recall_at_stop_all": 0.4,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.7931034482758621,
+      "recall_at_stop_all": 0.46,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": true,
+      "recall_at_stop": 0.7931034482758621,
+      "recall_at_stop_all": 0.46,
+      "stopped_at": 6
+     }
+    },
+    "truth": 50
+   },
+   {
+    "cost_oracle": 3,
+    "discoverable": 76,
+    "need": "q44",
+    "new_per_pass": [
+     31,
+     15,
+     10,
+     2,
+     5,
+     1,
+     1,
+     4
+    ],
+    "recall_after": [
+     0.40789473684210525,
+     0.6052631578947368,
+     0.7368421052631579,
+     0.7631578947368421,
+     0.8289473684210527,
+     0.8421052631578947,
+     0.8552631578947368,
+     0.9078947368421053
+    ],
+    "recall_after_all": [
+     0.2,
+     0.2967741935483871,
+     0.36129032258064514,
+     0.3741935483870968,
+     0.4064516129032258,
+     0.4129032258064516,
+     0.41935483870967744,
+     0.44516129032258067
+    ],
+    "recall_oracle": 5,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.9078947368421053,
+      "recall_at_stop_all": 0.44516129032258067,
+      "stopped_at": null
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.8421052631578947,
+      "recall_at_stop_all": 0.4129032258064516,
+      "stopped_at": 6
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.9078947368421053,
+      "recall_at_stop_all": 0.44516129032258067,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.9078947368421053,
+      "recall_at_stop_all": 0.44516129032258067,
+      "stopped_at": null
+     }
+    },
+    "truth": 155
+   },
+   {
+    "cost_oracle": 2,
+    "discoverable": 32,
+    "need": "q45",
+    "new_per_pass": [
+     11,
+     12,
+     1,
+     0,
+     2,
+     2,
+     0,
+     1
+    ],
+    "recall_after": [
+     0.34375,
+     0.71875,
+     0.75,
+     0.75,
+     0.8125,
+     0.875,
+     0.875,
+     0.90625
+    ],
+    "recall_after_all": [
+     0.14285714285714285,
+     0.2987012987012987,
+     0.3116883116883117,
+     0.3116883116883117,
+     0.33766233766233766,
+     0.36363636363636365,
+     0.36363636363636365,
+     0.37662337662337664
+    ],
+    "recall_oracle": 5,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.75,
+      "recall_at_stop_all": 0.3116883116883117,
+      "stopped_at": 4
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.75,
+      "recall_at_stop_all": 0.3116883116883117,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": true,
+      "recall_at_stop": 0.75,
+      "recall_at_stop_all": 0.3116883116883117,
+      "stopped_at": 4
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": true,
+      "recall_at_stop": 0.75,
+      "recall_at_stop_all": 0.3116883116883117,
+      "stopped_at": 4
+     }
+    },
+    "truth": 77
+   },
+   {
+    "cost_oracle": 4,
+    "discoverable": 69,
+    "need": "q46",
+    "new_per_pass": [
+     32,
+     9,
+     4,
+     5,
+     2,
+     1,
+     5,
+     1
+    ],
+    "recall_after": [
+     0.463768115942029,
+     0.5942028985507246,
+     0.6521739130434783,
+     0.7246376811594203,
+     0.7536231884057971,
+     0.7681159420289855,
+     0.8405797101449275,
+     0.855072463768116
+    ],
+    "recall_after_all": [
+     0.27586206896551724,
+     0.35344827586206895,
+     0.3879310344827586,
+     0.43103448275862066,
+     0.4482758620689655,
+     0.45689655172413796,
+     0.5,
+     0.5086206896551724
+    ],
+    "recall_oracle": 7,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.855072463768116,
+      "recall_at_stop_all": 0.5086206896551724,
+      "stopped_at": null
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.7536231884057971,
+      "recall_at_stop_all": 0.4482758620689655,
+      "stopped_at": 5
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.855072463768116,
+      "recall_at_stop_all": 0.5086206896551724,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.855072463768116,
+      "recall_at_stop_all": 0.5086206896551724,
+      "stopped_at": null
+     }
+    },
+    "truth": 116
+   },
+   {
+    "cost_oracle": 1,
+    "discoverable": 18,
+    "need": "q49",
+    "new_per_pass": [
+     9,
+     1,
+     4,
+     3,
+     0,
+     1,
+     0,
+     0
+    ],
+    "recall_after": [
+     0.5,
+     0.5555555555555556,
+     0.7777777777777778,
+     0.9444444444444444,
+     0.9444444444444444,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "recall_after_all": [
+     0.2647058823529412,
+     0.29411764705882354,
+     0.4117647058823529,
+     0.5,
+     0.5,
+     0.5294117647058824,
+     0.5294117647058824,
+     0.5294117647058824
+    ],
+    "recall_oracle": 4,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.9444444444444444,
+      "recall_at_stop_all": 0.5,
+      "stopped_at": 4
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": true,
+      "recall_at_stop": 0.7777777777777778,
+      "recall_at_stop_all": 0.4117647058823529,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.9444444444444444,
+      "recall_at_stop_all": 0.5,
+      "stopped_at": 4
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": true,
+      "recall_at_stop": 0.7777777777777778,
+      "recall_at_stop_all": 0.4117647058823529,
+      "stopped_at": 3
+     }
+    },
+    "truth": 34
+   },
+   {
+    "cost_oracle": 5,
+    "discoverable": 64,
+    "need": "q50",
+    "new_per_pass": [
+     38,
+     5,
+     7,
+     7,
+     3,
+     0,
+     0,
+     1
+    ],
+    "recall_after": [
+     0.59375,
+     0.671875,
+     0.78125,
+     0.890625,
+     0.9375,
+     0.9375,
+     0.9375,
+     0.953125
+    ],
+    "recall_after_all": [
+     0.42696629213483145,
+     0.48314606741573035,
+     0.5617977528089888,
+     0.6404494382022472,
+     0.6741573033707865,
+     0.6741573033707865,
+     0.6741573033707865,
+     0.6853932584269663
+    ],
+    "recall_oracle": 4,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.953125,
+      "recall_at_stop_all": 0.6853932584269663,
+      "stopped_at": null
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": true,
+      "recall_at_stop": 0.890625,
+      "recall_at_stop_all": 0.6404494382022472,
+      "stopped_at": 4
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": true,
+      "recall_at_stop": 0.78125,
+      "recall_at_stop_all": 0.5617977528089888,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": true,
+      "recall_at_stop": 0.78125,
+      "recall_at_stop_all": 0.5617977528089888,
+      "stopped_at": 3
+     }
+    },
+    "truth": 89
+   },
+   {
+    "cost_oracle": 2,
+    "discoverable": 29,
+    "need": "q54",
+    "new_per_pass": [
+     5,
+     16,
+     1,
+     1,
+     3,
+     2,
+     0,
+     0
+    ],
+    "recall_after": [
+     0.1724137931034483,
+     0.7241379310344828,
+     0.7586206896551724,
+     0.7931034482758621,
+     0.896551724137931,
+     0.9655172413793104,
+     0.9655172413793104,
+     0.9655172413793104
+    ],
+    "recall_after_all": [
+     0.09803921568627451,
+     0.4117647058823529,
+     0.43137254901960786,
+     0.45098039215686275,
+     0.5098039215686274,
+     0.5490196078431373,
+     0.5490196078431373,
+     0.5490196078431373
+    ],
+    "recall_oracle": 5,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.9655172413793104,
+      "recall_at_stop_all": 0.5490196078431373,
+      "stopped_at": 7
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.7586206896551724,
+      "recall_at_stop_all": 0.43137254901960786,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.9655172413793104,
+      "recall_at_stop_all": 0.5490196078431373,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.896551724137931,
+      "recall_at_stop_all": 0.5098039215686274,
+      "stopped_at": 5
+     }
+    },
+    "truth": 51
+   },
+   {
+    "cost_oracle": 2,
+    "discoverable": 25,
+    "need": "q56",
+    "new_per_pass": [
+     9,
+     3,
+     2,
+     4,
+     0,
+     4,
+     0,
+     0
+    ],
+    "recall_after": [
+     0.36,
+     0.48,
+     0.56,
+     0.72,
+     0.72,
+     0.88,
+     0.88,
+     0.88
+    ],
+    "recall_after_all": [
+     0.2,
+     0.26666666666666666,
+     0.3111111111111111,
+     0.4,
+     0.4,
+     0.4888888888888889,
+     0.4888888888888889,
+     0.4888888888888889
+    ],
+    "recall_oracle": 6,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.88,
+      "recall_at_stop_all": 0.4888888888888889,
+      "stopped_at": 8
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": true,
+      "recall_at_stop": 0.56,
+      "recall_at_stop_all": 0.3111111111111111,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.88,
+      "recall_at_stop_all": 0.4888888888888889,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.88,
+      "recall_at_stop_all": 0.4888888888888889,
+      "stopped_at": null
+     }
+    },
+    "truth": 45
+   },
+   {
+    "cost_oracle": 1,
+    "discoverable": 35,
+    "need": "q58",
+    "new_per_pass": [
+     23,
+     2,
+     3,
+     0,
+     0,
+     3,
+     0,
+     0
+    ],
+    "recall_after": [
+     0.6571428571428571,
+     0.7142857142857143,
+     0.8,
+     0.8,
+     0.8,
+     0.8857142857142857,
+     0.8857142857142857,
+     0.8857142857142857
+    ],
+    "recall_after_all": [
+     0.5,
+     0.5434782608695652,
+     0.6086956521739131,
+     0.6086956521739131,
+     0.6086956521739131,
+     0.6739130434782609,
+     0.6739130434782609,
+     0.6739130434782609
+    ],
+    "recall_oracle": 3,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.8857142857142857,
+      "recall_at_stop_all": 0.6739130434782609,
+      "stopped_at": 6
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.8,
+      "recall_at_stop_all": 0.6086956521739131,
+      "stopped_at": 4
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.8857142857142857,
+      "recall_at_stop_all": 0.6739130434782609,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.8,
+      "recall_at_stop_all": 0.6086956521739131,
+      "stopped_at": 5
+     }
+    },
+    "truth": 46
+   },
+   {
+    "cost_oracle": 2,
+    "discoverable": 30,
+    "need": "q66",
+    "new_per_pass": [
+     21,
+     5,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "recall_after": [
+     0.7,
+     0.8666666666666667,
+     0.9,
+     0.9333333333333333,
+     0.9333333333333333,
+     0.9333333333333333,
+     0.9333333333333333,
+     0.9333333333333333
+    ],
+    "recall_after_all": [
+     0.6,
+     0.7428571428571429,
+     0.7714285714285715,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8
+    ],
+    "recall_oracle": 2,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.9,
+      "recall_at_stop_all": 0.7714285714285715,
+      "stopped_at": 3
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.9,
+      "recall_at_stop_all": 0.7714285714285715,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.9,
+      "recall_at_stop_all": 0.7714285714285715,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.9,
+      "recall_at_stop_all": 0.7714285714285715,
+      "stopped_at": 3
+     }
+    },
+    "truth": 35
+   },
+   {
+    "cost_oracle": 2,
+    "discoverable": 25,
+    "need": "q67",
+    "new_per_pass": [
+     8,
+     9,
+     2,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "recall_after": [
+     0.32,
+     0.68,
+     0.76,
+     0.8,
+     0.8,
+     0.84,
+     0.84,
+     0.88
+    ],
+    "recall_after_all": [
+     0.25,
+     0.53125,
+     0.59375,
+     0.625,
+     0.625,
+     0.65625,
+     0.65625,
+     0.6875
+    ],
+    "recall_oracle": 4,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.8,
+      "recall_at_stop_all": 0.625,
+      "stopped_at": 4
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.76,
+      "recall_at_stop_all": 0.59375,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": true,
+      "recall_at_stop": 0.76,
+      "recall_at_stop_all": 0.59375,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": true,
+      "recall_at_stop": 0.76,
+      "recall_at_stop_all": 0.59375,
+      "stopped_at": 3
+     }
+    },
+    "truth": 32
+   },
+   {
+    "cost_oracle": 4,
+    "discoverable": 38,
+    "need": "q76",
+    "new_per_pass": [
+     5,
+     15,
+     4,
+     5,
+     1,
+     1,
+     1,
+     2
+    ],
+    "recall_after": [
+     0.13157894736842105,
+     0.5263157894736842,
+     0.631578947368421,
+     0.7631578947368421,
+     0.7894736842105263,
+     0.8157894736842105,
+     0.8421052631578947,
+     0.8947368421052632
+    ],
+    "recall_after_all": [
+     0.08333333333333333,
+     0.3333333333333333,
+     0.4,
+     0.48333333333333334,
+     0.5,
+     0.5166666666666667,
+     0.5333333333333333,
+     0.5666666666666667
+    ],
+    "recall_oracle": 6,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.8421052631578947,
+      "recall_at_stop_all": 0.5333333333333333,
+      "stopped_at": 7
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": true,
+      "recall_at_stop": 0.631578947368421,
+      "recall_at_stop_all": 0.4,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.8947368421052632,
+      "recall_at_stop_all": 0.5666666666666667,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.8947368421052632,
+      "recall_at_stop_all": 0.5666666666666667,
+      "stopped_at": null
+     }
+    },
+    "truth": 60
+   },
+   {
+    "cost_oracle": 3,
+    "discoverable": 35,
+    "need": "q90",
+    "new_per_pass": [
+     10,
+     11,
+     6,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "recall_after": [
+     0.2857142857142857,
+     0.6,
+     0.7714285714285715,
+     0.8,
+     0.8285714285714286,
+     0.8285714285714286,
+     0.8571428571428571,
+     0.8571428571428571
+    ],
+    "recall_after_all": [
+     0.14285714285714285,
+     0.3,
+     0.38571428571428573,
+     0.4,
+     0.4142857142857143,
+     0.4142857142857143,
+     0.42857142857142855,
+     0.42857142857142855
+    ],
+    "recall_oracle": 4,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.8571428571428571,
+      "recall_at_stop_all": 0.42857142857142855,
+      "stopped_at": null
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.8,
+      "recall_at_stop_all": 0.4,
+      "stopped_at": 4
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.8571428571428571,
+      "recall_at_stop_all": 0.42857142857142855,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.8571428571428571,
+      "recall_at_stop_all": 0.42857142857142855,
+      "stopped_at": null
+     }
+    },
+    "truth": 70
+   },
+   {
+    "cost_oracle": 2,
+    "discoverable": 15,
+    "need": "q92",
+    "new_per_pass": [
+     7,
+     4,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "recall_after": [
+     0.4666666666666667,
+     0.7333333333333333,
+     0.7333333333333333,
+     0.8,
+     0.8666666666666667,
+     0.9333333333333333,
+     0.9333333333333333,
+     1.0
+    ],
+    "recall_after_all": [
+     0.18421052631578946,
+     0.2894736842105263,
+     0.2894736842105263,
+     0.3157894736842105,
+     0.34210526315789475,
+     0.3684210526315789,
+     0.3684210526315789,
+     0.39473684210526316
+    ],
+    "recall_oracle": 4,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.9333333333333333,
+      "recall_at_stop_all": 0.3684210526315789,
+      "stopped_at": 7
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.7333333333333333,
+      "recall_at_stop_all": 0.2894736842105263,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 1.0,
+      "recall_at_stop_all": 0.39473684210526316,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 1.0,
+      "recall_at_stop_all": 0.39473684210526316,
+      "stopped_at": null
+     }
+    },
+    "truth": 38
+   },
+   {
+    "cost_oracle": 1,
+    "discoverable": 24,
+    "need": "q99",
+    "new_per_pass": [
+     16,
+     1,
+     3,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "recall_after": [
+     0.6666666666666666,
+     0.7083333333333334,
+     0.8333333333333334,
+     0.8333333333333334,
+     0.8333333333333334,
+     0.8333333333333334,
+     0.875,
+     0.875
+    ],
+    "recall_after_all": [
+     0.47058823529411764,
+     0.5,
+     0.5882352941176471,
+     0.5882352941176471,
+     0.5882352941176471,
+     0.5882352941176471,
+     0.6176470588235294,
+     0.6176470588235294
+    ],
+    "recall_oracle": 3,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.8333333333333334,
+      "recall_at_stop_all": 0.5882352941176471,
+      "stopped_at": 5
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.8333333333333334,
+      "recall_at_stop_all": 0.5882352941176471,
+      "stopped_at": 3
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.875,
+      "recall_at_stop_all": 0.6176470588235294,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.8333333333333334,
+      "recall_at_stop_all": 0.5882352941176471,
+      "stopped_at": 4
+     }
+    },
+    "truth": 34
+   },
+   {
+    "cost_oracle": 2,
+    "discoverable": 44,
+    "need": "q109",
+    "new_per_pass": [
+     19,
+     11,
+     2,
+     2,
+     1,
+     1,
+     0,
+     2
+    ],
+    "recall_after": [
+     0.4318181818181818,
+     0.6818181818181818,
+     0.7272727272727273,
+     0.7727272727272727,
+     0.7954545454545454,
+     0.8181818181818182,
+     0.8181818181818182,
+     0.8636363636363636
+    ],
+    "recall_after_all": [
+     0.2676056338028169,
+     0.4225352112676056,
+     0.4507042253521127,
+     0.4788732394366197,
+     0.49295774647887325,
+     0.5070422535211268,
+     0.5070422535211268,
+     0.5352112676056338
+    ],
+    "recall_oracle": 6,
+    "rules": {
+     "cost <= 40 per new entity, confident": {
+      "premature": false,
+      "recall_at_stop": 0.8636363636363636,
+      "recall_at_stop_all": 0.5352112676056338,
+      "stopped_at": null
+     },
+     "cost <= 40 per new entity, point": {
+      "premature": false,
+      "recall_at_stop": 0.7727272727272727,
+      "recall_at_stop_all": 0.4788732394366197,
+      "stopped_at": 4
+     },
+     "recall >= 0.8, corrected (basel)": {
+      "premature": false,
+      "recall_at_stop": 0.8636363636363636,
+      "recall_at_stop_all": 0.5352112676056338,
+      "stopped_at": null
+     },
+     "recall >= 0.8, uncorrected": {
+      "premature": false,
+      "recall_at_stop": 0.8636363636363636,
+      "recall_at_stop_all": 0.5352112676056338,
+      "stopped_at": null
+     }
+    },
+    "truth": 71
+   }
+  ],
+  "summary": [
+   {
+    "cost": 15400.0,
+    "entities_missed_by_premature_stops": 16,
+    "fired": 8,
+    "fixed_cost": 19200.0,
+    "kind": "recall",
+    "needs": 24,
+    "oracle_cost": 12000.0,
+    "premature": 5,
+    "rule": "recall >= 0.8, corrected (basel)",
+    "saved_vs_fixed": 0.19791666666666663,
+    "stops_below_target_all": 8,
+    "wasted_vs_oracle": 4500.0
+   },
+   {
+    "cost": 13200.0,
+    "entities_missed_by_premature_stops": 19,
+    "fired": 15,
+    "fixed_cost": 19200.0,
+    "kind": "recall",
+    "needs": 24,
+    "oracle_cost": 12000.0,
+    "premature": 7,
+    "rule": "recall >= 0.8, uncorrected",
+    "saved_vs_fixed": 0.3125,
+    "stops_below_target_all": 15,
+    "wasted_vs_oracle": 2600.0
+   },
+   {
+    "cost": 8300.0,
+    "entities_missed_by_premature_stops": 32,
+    "fired": 24,
+    "fixed_cost": 19200.0,
+    "kind": "cost",
+    "needs": 24,
+    "oracle_cost": 6300.0,
+    "premature": 7,
+    "rule": "cost <= 40 per new entity, point",
+    "saved_vs_fixed": 0.5677083333333333,
+    "stops_below_target_all": null,
+    "wasted_vs_oracle": 2600.0
+   },
+   {
+    "cost": 15200.0,
+    "entities_missed_by_premature_stops": 0,
+    "fired": 17,
+    "fixed_cost": 19200.0,
+    "kind": "cost",
+    "needs": 24,
+    "oracle_cost": 6300.0,
+    "premature": 0,
+    "rule": "cost <= 40 per new entity, confident",
+    "saved_vs_fixed": 0.20833333333333337,
+    "stops_below_target_all": null,
+    "wasted_vs_oracle": 8900.0
+   }
+  ],
+  "target_recall": 0.8
+ },
+ "top_k": 100
+}

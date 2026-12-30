@@ -573,7 +573,13 @@ def _cmd_bench(args: argparse.Namespace) -> int:
     from missing_mass.bench.report import run_benchmarks
 
     run_benchmarks(
-        args.which, smoke=args.smoke, output_dir=args.output_dir, reps=args.reps, seed=args.seed
+        args.which,
+        smoke=args.smoke,
+        output_dir=args.output_dir,
+        reps=args.reps,
+        seed=args.seed,
+        data_dir=args.data_dir,
+        download=args.download,
     )
     return EXIT_OK
 
@@ -767,19 +773,35 @@ def _add_simulate(sub: Any) -> None:
 def _add_bench(sub: Any) -> None:
     parser = sub.add_parser(
         "bench",
-        help="run the simulation study and the retrieval replay",
+        help="run the simulation study and the retrieval replays",
         description="Run the benchmarks. A full run writes results.json and RESULTS.md under "
-        "<output-dir>/sim and <output-dir>/replay (default output directory: bench). With "
-        "--smoke a tiny configuration is run and the tables are printed; nothing is written "
-        "unless --output-dir is given.",
+        "<output-dir>/sim, <output-dir>/replay and <output-dir>/public (default output "
+        "directory: bench). With --smoke a tiny configuration is run and the tables are "
+        "printed; nothing is written unless --output-dir is given. 'all' runs the two offline "
+        "studies, sim and replay. 'public' replays a public test collection with human "
+        "relevance judgements, which has to be on disk (--data-dir) or is fetched with "
+        "--download.",
     )
-    parser.add_argument("which", choices=("sim", "replay", "all"), help="which study to run")
+    parser.add_argument(
+        "which", choices=("sim", "replay", "public", "all"), help="which study to run"
+    )
     parser.add_argument("--smoke", action="store_true", help="tiny configuration, seconds")
     parser.add_argument("--output-dir", default=None, metavar="DIR", help="where to write")
     parser.add_argument(
         "--reps", type=int, default=None, help="replicates per scenario / draws per need"
     )
     parser.add_argument("--seed", type=int, default=None, help="seed of the studies")
+    parser.add_argument(
+        "--data-dir",
+        default=None,
+        metavar="DIR",
+        help="public: directory with the test collection (default bench/public/data)",
+    )
+    parser.add_argument(
+        "--download",
+        action="store_true",
+        help="public: download the collection into the data directory if it is not there",
+    )
     parser.set_defaults(func=_cmd_bench)
 
 

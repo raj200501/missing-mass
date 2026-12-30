@@ -41,7 +41,9 @@ jobs:
       - name: Tests
         run: pytest
       - name: Benchmark smoke run
-        run: missing-mass bench all --smoke
+        run: |
+          missing-mass bench all --smoke
+          missing-mass bench public --smoke --data-dir tests/fixtures/cisi_mini
       - name: Offline demo
         run: python examples/demo.py
 

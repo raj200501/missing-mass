@@ -39,6 +39,9 @@ All notable changes to this project are documented here. The format follows
   `diagnose`.
 - Benchmarks with committed results: a simulation study and a retrieval replay
   (`missing-mass bench`).
+- A second replay on a public test collection with human relevance judgements
+  (`missing-mass bench public`): CISI, downloaded on demand with a pinned
+  checksum and not redistributed.
 - Defined behaviour on degenerate input, tested for every command: empty
   runs, a single run, no overlap, complete overlap, repeats inside a run,
   malformed records, very large counts and costs. A result is printed without

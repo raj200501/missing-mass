@@ -15,3 +15,6 @@ dist/
 .coverage
 htmlcov/
 .DS_Store
+
+# Downloaded test collection of the public replay (not redistributed here)
+bench/public/data/

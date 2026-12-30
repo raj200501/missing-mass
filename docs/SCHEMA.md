@@ -453,8 +453,13 @@ The same object is printed with `--json`.
 
 ### `bench`
 
-A full run writes `results.json` and `RESULTS.md` under `<output-dir>/sim` and
-`<output-dir>/replay` (default output directory `bench`). `results.json` holds
-everything that was measured, the `command` that produced it, the `seed`, and
-an `environment` object (`date_utc`, `cpu`, `cpu_count`, `platform`, `python`,
-`numpy`, `scipy`, `missing_mass`); `RESULTS.md` is rendered from it.
+A full run writes `results.json` and `RESULTS.md` under `<output-dir>/sim`,
+`<output-dir>/replay` and, for `bench public`, `<output-dir>/public` (default
+output directory `bench`). `results.json` holds everything that was measured,
+the `command` that produced it, the `seed`, and an `environment` object
+(`date_utc`, `cpu`, `cpu_count`, `platform`, `python`, `numpy`, `scipy`,
+`missing_mass`); `RESULTS.md` is rendered from it. `bench public` reads a test
+collection in the SMART format from `--data-dir` (three files, `CISI.ALL`,
+`CISI.QRY` and `CISI.REL`; default directory `bench/public/data`) and records
+its `collection` (name, address, SHA-256 of the files, sizes) and the
+`selection` thresholds in `results.json`.

@@ -6,6 +6,10 @@ tables, rendered from that JSON) under ``<output-dir>/sim`` and
 ``<output-dir>/replay``.  A smoke run exercises the same code on a tiny
 configuration and writes nothing unless an output directory is given, so it
 cannot overwrite committed results by accident.
+
+The replay on a public test collection (``missing-mass bench public``) needs
+the collection on disk and is therefore not part of ``bench all``; its results
+go to ``<output-dir>/public``.
 """
 
 from __future__ import annotations
@@ -24,13 +28,29 @@ import numpy as np
 import scipy
 
 from missing_mass import __version__
+from missing_mass.bench.public import fetch_collection, public_markdown, run_public_replay
 from missing_mass.bench.replay import replay_markdown, run_replay
 from missing_mass.bench.sim import run_simulation_study, scenario_table, simulation_markdown
 
-__all__ = ["STUDIES", "environment", "render_replay", "render_simulation", "run_benchmarks"]
+__all__ = [
+    "DEFAULT_DATA_DIR",
+    "PUBLIC",
+    "STUDIES",
+    "environment",
+    "render_public",
+    "render_replay",
+    "render_simulation",
+    "run_benchmarks",
+]
 
-#: Names accepted by ``missing-mass bench``.
+#: The offline studies, which ``missing-mass bench all`` runs.
 STUDIES: tuple[str, ...] = ("sim", "replay")
+
+#: The study that needs a downloaded test collection.
+PUBLIC = "public"
+
+#: Where ``missing-mass bench public`` looks for the collection by default.
+DEFAULT_DATA_DIR = Path("bench") / "public" / "data"
 
 
 def _cpu_model() -> str:
@@ -138,6 +158,48 @@ def render_replay(results: dict[str, Any], command: str) -> str:
     return "\n".join(lines)
 
 
+def render_public(results: dict[str, Any], command: str) -> str:
+    """``RESULTS.md`` of the replay on a public test collection."""
+    blocks = public_markdown(results)
+    titles = {
+        "headline": "Headline: naive, estimated and true recall",
+        "aggregate": "All estimators over random subsets of passes",
+        "stopping": "Stopping rules",
+        "forecast": "Yield forecast",
+    }
+    collection, selection = results["collection"], results["selection"]
+    lines = _header("Replay on a public test collection", command, results)
+    lines += [
+        f"Collection: {collection['name']}, {collection['n_documents']} documents, "
+        f"{collection['n_queries']} queries, relevance judgements for "
+        f"{collection['n_judged_queries']} of them; published at {collection['url']}. The "
+        "collection is not part of this repository. SHA-256 over the three files that were "
+        f"read (`CISI.ALL`, `CISI.QRY`, `CISI.REL`): `{collection['sha256']}`.",
+        "",
+        "A document is an entity and the judged-relevant documents of a query are the ground "
+        f"truth. The {results['n_needs']} queries with at least {selection['min_relevant']} "
+        f"relevant documents and at least {selection['min_content_terms']} distinct content "
+        f"terms are the information needs ({selection['skipped_few_relevant']} judged queries "
+        f"have fewer relevant documents, {selection['skipped_few_terms']} more have fewer "
+        "terms). A pass runs one formulation of the query, a random half of its content "
+        f"terms, through BM25, evaluates the top {results['top_k']} documents and returns the "
+        "ones judged relevant. Documents are identified by their number, so no entity "
+        "resolution is involved.",
+        "",
+        "Two references bracket the recall the estimators aim at. 'Discoverable' divides by "
+        "the relevant documents that at least one formulation of the pool returns; the pool is "
+        "finite, so this is an upper bound on recall. 'All' divides by every judged-relevant "
+        "document, including those no formulation reaches; it is a lower bound on recall over "
+        "the discoverable universe. The judgements are incomplete, as in every pooled test "
+        "collection: unjudged documents count as not relevant.",
+        "",
+    ]
+    for key, title in titles.items():
+        if key in blocks:
+            lines += [f"## {title}", "", blocks[key], ""]
+    return "\n".join(lines)
+
+
 def _strict(value: Any) -> Any:
     """Copy of ``value`` in which non-finite floats are ``None`` (strict JSON has no NaN)."""
     if isinstance(value, float):
@@ -166,6 +228,8 @@ def run_benchmarks(
     output_dir: str | os.PathLike[str] | None = None,
     reps: int | None = None,
     seed: int | None = None,
+    data_dir: str | os.PathLike[str] | None = None,
+    download: bool = False,
     log: Callable[[str], None] = print,
 ) -> dict[str, dict[str, Any]]:
     """Run the requested studies; write results when an output directory applies.
@@ -173,7 +237,8 @@ def run_benchmarks(
     Parameters
     ----------
     which:
-        ``"sim"``, ``"replay"`` or ``"all"``.
+        ``"sim"``, ``"replay"``, ``"all"`` (both of them) or ``"public"`` (the
+        replay on a public test collection, which needs ``data_dir``).
     smoke:
         Run the tiny configuration used by continuous integration.
     output_dir:
@@ -184,6 +249,13 @@ def run_benchmarks(
         information need and number of passes in the replay.
     seed:
         Seed of the studies (each has its own default).
+    data_dir:
+        For ``"public"``: the directory that holds the collection (default
+        ``bench/public/data``).
+    download:
+        For ``"public"``: download the collection into ``data_dir`` first if it
+        is not there.  This is the only code path of the benchmarks that uses
+        the network.
     log:
         Called with progress messages and the rendered tables.
 
@@ -192,11 +264,14 @@ def run_benchmarks(
     dict
         The results of every study that ran, keyed by study name.
     """
-    if which not in (*STUDIES, "all"):
-        raise ValueError(f"unknown benchmark {which!r}; choose one of: sim, replay, all")
+    if which not in (*STUDIES, PUBLIC, "all"):
+        raise ValueError(f"unknown benchmark {which!r}; choose one of: sim, replay, public, all")
+    if which != PUBLIC and (data_dir is not None or download):
+        raise ValueError("--data-dir and --download apply to 'bench public' only")
     if reps is not None and reps < 1:
         raise ValueError("reps must be a positive integer")
     selected = STUDIES if which == "all" else (which,)
+    directory = DEFAULT_DATA_DIR if data_dir is None else Path(data_dir)
     target: Path | None = None if smoke else Path("bench")
     if output_dir is not None:
         target = Path(output_dir)
@@ -205,6 +280,10 @@ def run_benchmarks(
         flags += f" --reps {reps}"
     if seed is not None:
         flags += f" --seed {seed}"
+    if download:
+        flags += " --download"
+    if data_dir is not None:
+        flags += f" --data-dir {data_dir}"
     out: dict[str, dict[str, Any]] = {}
     for name in selected:
         command = f"missing-mass bench {name}{flags}"
@@ -214,6 +293,12 @@ def run_benchmarks(
             results = run_simulation_study(smoke=smoke, reps=reps, **kwargs)
             results["environment"] = environment()
             text = render_simulation(results, command)
+        elif name == PUBLIC:
+            if download:
+                fetch_collection(directory)
+            results = run_public_replay(directory, smoke=smoke, draws=reps, **kwargs)
+            results["environment"] = environment()
+            text = render_public(results, command)
         else:
             results = run_replay(smoke=smoke, draws=reps, **kwargs)
             results["environment"] = environment()

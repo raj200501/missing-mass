@@ -1,0 +1,450 @@
+.I 1
+.T
+Rules and card in public libraries
+.A
+Example, A.
+.W
+A study of rules in relation to card. We report on scheme, shelf and record from a review.
+.X
+1	1	1
+.I 2
+.T
+Cataloguing and rules in national libraries
+.A
+Example, A.
+.W
+The review describes how cataloguing affects rules. Further sections treat descriptive and bibliographic; scheme is discussed briefly.
+.X
+2	1	2
+.I 3
+.T
+Rules and classification in academic libraries
+.A
+Example, A.
+.W
+This review examines rules and classification with attention to shelf. The libraries covers bibliographic and catalogue.
+.X
+3	1	3
+.I 4
+.T
+Record and scheme in public libraries
+.A
+Example, A.
+.W
+The results describes how record affects scheme. Further sections treat shelf and catalogue; rules is discussed briefly.
+.X
+4	1	4
+.I 5
+.T
+Card and record in school libraries
+.A
+Example, A.
+.W
+The libraries describes how card affects record. Further sections treat descriptive and rules; catalogue is discussed briefly.
+.X
+5	1	5
+.I 6
+.T
+Entry and card in academic libraries
+.A
+Example, A.
+.W
+A paper of entry in relation to card. We report on cataloguing, descriptive and heading from a review.
+.X
+6	1	6
+.I 7
+.T
+Cataloguing and shelf in academic libraries
+.A
+Example, A.
+.W
+This method examines cataloguing and shelf with attention to scheme. The analysis covers entry and classification.
+.X
+7	1	7
+.I 8
+.T
+Classification and catalogue in national libraries
+.A
+Example, A.
+.W
+The practice describes how classification affects catalogue. Further sections treat record and shelf; scheme is discussed briefly.
+.X
+8	1	8
+.I 9
+.T
+Entry and cataloguing in school libraries
+.A
+Example, A.
+.W
+A results of entry in relation to cataloguing. We report on shelf, record and descriptive from a libraries.
+.X
+9	1	9
+.I 10
+.T
+Catalogue and entry in national libraries
+.A
+Example, A.
+.W
+This libraries examines catalogue and entry with attention to cataloguing. The library covers bibliographic and record.
+.X
+10	1	10
+.I 11
+.T
+Rules and bibliographic in public libraries
+.A
+Example, A.
+.W
+The review describes how rules affects bibliographic. Further sections treat card and record; scheme is discussed briefly.
+.X
+11	1	11
+.I 12
+.T
+Entry and classification in school libraries
+.A
+Example, A.
+.W
+This analysis examines entry and classification with attention to scheme. The paper covers cataloguing and shelf.
+.X
+12	1	12
+.I 13
+.T
+Subject and classification in public libraries
+.A
+Example, A.
+.W
+This approach examines subject and classification with attention to authority. The libraries covers scheme and analysis.
+.X
+13	1	13
+.I 14
+.T
+Scheme and authority in academic libraries
+.A
+Example, A.
+.W
+A results of scheme in relation to authority. We report on subject, classification and approach from a method.
+.X
+14	1	14
+.I 15
+.T
+Journal and obsolescence in national libraries
+.A
+Example, A.
+.W
+A approach of journal in relation to obsolescence. We report on reference, scholarly and citation from a results.
+.X
+15	1	15
+.I 16
+.T
+Impact and scholarly in public libraries
+.A
+Example, A.
+.W
+A study of impact in relation to scholarly. We report on ranking, obsolescence and bibliometric from a approach.
+.X
+16	1	16
+.I 17
+.T
+Scholarly and reference in academic libraries
+.A
+Example, A.
+.W
+The analysis describes how scholarly affects reference. Further sections treat communication and impact; obsolescence is discussed briefly.
+.X
+17	1	17
+.I 18
+.T
+Bibliometric and citation in national libraries
+.A
+Example, A.
+.W
+This review examines bibliometric and citation with attention to journal. The method covers scholarly and communication.
+.X
+18	1	18
+.I 19
+.T
+Cited and bibliometric in academic libraries
+.A
+Example, A.
+.W
+The review describes how cited affects bibliometric. Further sections treat scholarly and ranking; obsolescence is discussed briefly.
+.X
+19	1	19
+.I 20
+.T
+Impact and reference in academic libraries
+.A
+Example, A.
+.W
+This method examines impact and reference with attention to ranking. The paper covers periodical and journal.
+.X
+20	1	20
+.I 21
+.T
+Journal and cited in school libraries
+.A
+Example, A.
+.W
+This library examines journal and cited with attention to bibliometric. The approach covers ranking and reference.
+.X
+21	1	21
+.I 22
+.T
+Network and periodical in school libraries
+.A
+Example, A.
+.W
+A results of network in relation to periodical. We report on scholarly, impact and journal from a study.
+.X
+22	1	22
+.I 23
+.T
+Communication and periodical in school libraries
+.A
+Example, A.
+.W
+A library of communication in relation to periodical. We report on scholarly, impact and citation from a practice.
+.X
+23	1	23
+.I 24
+.T
+Citation and obsolescence in public libraries
+.A
+Example, A.
+.W
+A libraries of citation in relation to obsolescence. We report on scholarly, journal and ranking from a method.
+.X
+24	1	24
+.I 25
+.T
+Journal and obsolescence in school libraries
+.A
+Example, A.
+.W
+A library of journal in relation to obsolescence. We report on ranking, periodical and network from a study.
+.X
+25	1	25
+.I 26
+.T
+Journal and communication in academic libraries
+.A
+Example, A.
+.W
+The library describes how journal affects communication. Further sections treat ranking and obsolescence; bibliometric is discussed briefly.
+.X
+26	1	26
+.I 27
+.T
+Count and obsolescence in national libraries
+.A
+Example, A.
+.W
+A libraries of count in relation to obsolescence. We report on communication, index and libraries from a approach.
+.X
+27	1	27
+.I 28
+.T
+Index and obsolescence in academic libraries
+.A
+Example, A.
+.W
+The review describes how index affects obsolescence. Further sections treat count and communication; practice is discussed briefly.
+.X
+28	1	28
+.I 29
+.T
+Circulation and desk in national libraries
+.A
+Example, A.
+.W
+A paper of circulation in relation to desk. We report on survey, service and reader from a libraries.
+.X
+29	1	29
+.I 30
+.T
+Circulation and reader in public libraries
+.A
+Example, A.
+.W
+The approach describes how circulation affects reader. Further sections treat branch and hours; borrowing is discussed briefly.
+.X
+30	1	30
+.I 31
+.T
+Branch and opening in school libraries
+.A
+Example, A.
+.W
+The results describes how branch affects opening. Further sections treat service and desk; loan is discussed briefly.
+.X
+31	1	31
+.I 32
+.T
+Loan and opening in school libraries
+.A
+Example, A.
+.W
+The analysis describes how loan affects opening. Further sections treat public and hours; community is discussed briefly.
+.X
+32	1	32
+.I 33
+.T
+Loan and borrowing in public libraries
+.A
+Example, A.
+.W
+A library of loan in relation to borrowing. We report on opening, service and branch from a libraries.
+.X
+33	1	33
+.I 34
+.T
+Survey and service in national libraries
+.A
+Example, A.
+.W
+The analysis describes how survey affects service. Further sections treat opening and circulation; loan is discussed briefly.
+.X
+34	1	34
+.I 35
+.T
+Opening and branch in academic libraries
+.A
+Example, A.
+.W
+A libraries of opening in relation to branch. We report on desk, service and hours from a library.
+.X
+35	1	35
+.I 36
+.T
+Opening and circulation in public libraries
+.A
+Example, A.
+.W
+The approach describes how opening affects circulation. Further sections treat desk and branch; hours is discussed briefly.
+.X
+36	1	36
+.I 37
+.T
+Public and service in academic libraries
+.A
+Example, A.
+.W
+This paper examines public and service with attention to loan. The study covers reader and circulation.
+.X
+37	1	37
+.I 38
+.T
+Service and survey in school libraries
+.A
+Example, A.
+.W
+A paper of service in relation to survey. We report on community, branch and opening from a approach.
+.X
+38	1	38
+.I 39
+.T
+Borrowing and reader in school libraries
+.A
+Example, A.
+.W
+A study of borrowing in relation to reader. We report on service, community and opening from a paper.
+.X
+39	1	39
+.I 40
+.T
+Community and hours in national libraries
+.A
+Example, A.
+.W
+A paper of community in relation to hours. We report on opening, borrowing and public from a libraries.
+.X
+40	1	40
+.I 41
+.T
+Hours and membership in school libraries
+.A
+Example, A.
+.W
+The analysis describes how hours affects membership. Further sections treat satisfaction and opening; library is discussed briefly.
+.X
+41	1	41
+.I 42
+.T
+Membership and hours in academic libraries
+.A
+Example, A.
+.W
+A paper of membership in relation to hours. We report on opening, satisfaction and libraries from a approach.
+.X
+42	1	42
+.I 43
+.T
+Staff and archive in library management
+.A
+Example, A.
+.W
+This results examines staff and archive with attention to training. The review covers insurance and building.
+.X
+43	1	43
+.I 44
+.T
+Building and travel in library management
+.A
+Example, A.
+.W
+This method examines building and travel with attention to training. The practice covers archive and conference.
+.X
+44	1	44
+.I 45
+.T
+Budget and furniture in library management
+.A
+Example, A.
+.W
+The review describes how budget affects furniture. Further sections treat conference and building; lighting is discussed briefly.
+.X
+45	1	45
+.I 46
+.T
+Insurance and lighting in library management
+.A
+Example, A.
+.W
+A review of insurance in relation to lighting. We report on travel, storage and archive from a practice.
+.X
+46	1	46
+.I 47
+.T
+Binding and storage in library management
+.A
+Example, A.
+.W
+A review of binding in relation to storage. We report on furniture, budget and travel from a approach.
+.X
+47	1	47
+.I 48
+.T
+Storage and archive in library management
+.A
+Example, A.
+.W
+A review of storage in relation to archive. We report on paper, lighting and insurance from a approach.
+.X
+48	1	48
+.I 49
+.T
+Staff and paper in library management
+.A
+Example, A.
+.W
+The method describes how staff affects paper. Further sections treat conference and binding; budget is discussed briefly.
+.X
+49	1	49
+.I 50
+.T
+Archive and staff in library management
+.A
+Example, A.
+.W
+This analysis examines archive and staff with attention to binding. The review covers travel and budget.
+.X
+50	1	50

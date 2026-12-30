@@ -139,20 +139,33 @@ def _method_rows(history: CaptureHistory, methods: Sequence[str]) -> dict[str, A
     return out
 
 
-def _case(need: _Need, passes: Sequence[PassResult], methods: Sequence[str]) -> dict[str, Any]:
-    histories = {"resolved": _history(passes), "true": _true_history(passes)}
+def _case(
+    need: _Need,
+    passes: Sequence[PassResult],
+    methods: Sequence[str],
+    identities: Sequence[str] = IDENTITIES,
+) -> dict[str, Any]:
+    """Estimates of every method for one set of passes, with both reference recalls.
+
+    ``identities`` names the identity variants to evaluate: ``"resolved"``
+    (entity resolution on what the records show) and ``"true"`` (the true
+    entity identities).
+    """
+    builders = {"resolved": _history, "true": _true_history}
+    histories = {identity: builders[identity](passes) for identity in identities}
     found = _found(passes)
+    resolved = histories.get("resolved")
     return {
         "need": need.need_id,
         "k": len(passes),
         "truth": need.truth_size,
         "discoverable": len(need.universe),
         "found_true": len(found),
-        "found_resolved": histories["resolved"].n_observed,
+        "found_resolved": resolved.n_observed if resolved is not None else len(found),
         "true_recall_discoverable": len(found) / len(need.universe) if need.universe else math.nan,
         "true_recall_all": len(found) / need.truth_size,
         "methods": {
-            identity: _method_rows(histories[identity], methods) for identity in IDENTITIES
+            identity: _method_rows(history, methods) for identity, history in histories.items()
         },
     }
 
@@ -484,7 +497,7 @@ def _headline_block(results: dict[str, Any]) -> str:
     return "\n".join([text, "", *_table(columns, rows)])
 
 
-def _aggregate_block(results: dict[str, Any], identity: str) -> str:
+def _aggregate_block(results: dict[str, Any], identity: str, source: str | None = None) -> str:
     columns = (
         "passes",
         "estimator",
@@ -520,11 +533,12 @@ def _aggregate_block(results: dict[str, Any], identity: str) -> str:
         f"{_p(row['mean_true_recall_all'])} all"
         for k, row in sorted(by_k.items())
     )
-    source = (
-        "identities from entity resolution (what a user of the package gets)"
-        if identity == "resolved"
-        else "true entity identities (isolates the estimators from entity-resolution errors)"
-    )
+    if source is None:
+        source = (
+            "identities from entity resolution (what a user of the package gets)"
+            if identity == "resolved"
+            else "true entity identities (isolates the estimators from entity-resolution errors)"
+        )
     text = (
         f"Random subsets of the formulation pool as passes, {source}: {results['draws']} draws "
         f"per information need and number of passes, {results['n_needs']} needs. Errors are "
@@ -536,7 +550,7 @@ def _aggregate_block(results: dict[str, Any], identity: str) -> str:
     return "\n".join([text, "", *_table(columns, rows)])
 
 
-def _stopping_block(results: dict[str, Any]) -> str:
+def _stopping_block(results: dict[str, Any], runs: str = "entity-resolved runs") -> str:
     stopping = results["stopping"]
     columns = (
         "rule",
@@ -567,8 +581,8 @@ def _stopping_block(results: dict[str, Any]) -> str:
     ]
     text = (
         f"Stopping rules replayed over the first {stopping['max_passes']} formulations of "
-        "every need, evaluated after each pass with the default estimator on entity-resolved "
-        "runs. Cost is the number of documents whose match conditions had to be evaluated "
+        f"every need, evaluated after each pass with the default estimator on {runs}. "
+        "Cost is the number of documents whose match conditions had to be evaluated "
         f"(top-k per pass). The recall rule targets {stopping['target_recall']:g} with delta "
         f"{stopping['delta']:g}; a stop is premature when the true recall over the "
         "discoverable universe is below the target at that pass, and the next column counts "
@@ -582,7 +596,7 @@ def _stopping_block(results: dict[str, Any]) -> str:
     return "\n".join([text, "", *_table(columns, rows)])
 
 
-def _forecast_block(results: dict[str, Any]) -> str:
+def _forecast_block(results: dict[str, Any], runs: str = "entity-resolved runs") -> str:
     fc = results["forecast"]
     columns = (
         "mean predicted new entities",
@@ -604,7 +618,7 @@ def _forecast_block(results: dict[str, Any]) -> str:
     ]
     text = (
         f"Yield forecast for the next pass, {fc['cases']} cases (every need, after 2 to "
-        f"{results['stopping']['max_passes'] - 1} passes), entity-resolved runs."
+        f"{results['stopping']['max_passes'] - 1} passes), {runs}."
     )
     return "\n".join([text, "", *_table(columns, [row])])
 

@@ -440,9 +440,50 @@ the true yield of the next pass: cost saved against always running every
 pass, cost wasted against the oracle, and the number of stops that came too
 early.
 
-**A second replay on a public collection is not part of this milestone.** The
-offline corpus is synthetic. A public test collection with relevance
-judgements is the natural second test bed; see the roadmap in the README.
+**A second replay on a public test collection.** The offline corpus is
+synthetic, so its ground truth is exact but its documents are written by a
+generator. `missing-mass bench public` repeats the replay on CISI (1,460
+abstracts from information science, 76 queries with human relevance
+judgements), where neither the documents nor the judgements were made for
+this package. The decisions:
+
+* *Which collection.* It has to be reachable without an account, small enough
+  to download in seconds and to index with the BM25 of this package, and
+  judged per query with enough relevant documents to estimate anything. CISI
+  qualifies (a 775 kB archive, a median of 32 relevant documents per judged
+  query). Larger entity-centred collections were looked at and rejected for
+  this purpose: they are distributed as files of about a gigabyte in formats
+  that need more than numpy to read.
+* *The collection is not committed.* Its redistribution terms are not stated
+  where it is published, so the command downloads it on demand, verifies a
+  pinned SHA-256 before writing anything, and extracts only the three files
+  it reads under fixed names. The committed results refer to queries by
+  number and contain no text of the collection. The test suite uses a small
+  invented collection in the same format and never touches the network.
+* *What a pass is.* The collection has one wording per query. A formulation
+  is a random half of the query's content terms (stop words and terms that
+  occur in no document removed), and no two formulations of a query are the
+  same set of terms. This is a mechanical stand-in for rephrasing: each
+  formulation mentions some aspects of the need and omits others. It is not
+  a model of how a person rewrites a query, and formulations that share half
+  of their terms on average are correlated passes by construction, which is
+  the situation the estimators have to cope with in practice.
+* *Verification by judgement.* A pass evaluates its top 100 documents and
+  returns the ones judged relevant; the judgement plays the role of the
+  match-condition check of an entity-discovery system. Cost is counted as in
+  the synthetic replay: documents evaluated.
+* *Which queries.* Judged queries with at least 30 relevant documents and at
+  least 8 content terms: fewer relevant documents leave too little to
+  estimate, fewer terms do not allow sixteen distinct formulations that
+  differ enough. Both thresholds were fixed before the estimators were run on
+  the collection, and the counts of queries they exclude are reported.
+* *Identity is exact.* A document is an entity and is identified by its
+  number, so this replay measures the estimators without entity-resolution
+  errors, like the "true identities" variant of the synthetic replay.
+* *Incomplete judgements.* As in every pooled test collection, a document
+  nobody judged counts as not relevant. This affects the "all" reference
+  (the true number of relevant documents is at least the judged number) and
+  not what the estimators see.
 
 **Single process, fixed seeds.** Every study runs in one process and derives
 all random streams from one seed, so the committed results are reproducible
