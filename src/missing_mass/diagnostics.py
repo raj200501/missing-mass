@@ -347,6 +347,18 @@ def _design(history: CaptureHistory, pairs: Sequence[PairDependence]) -> list[De
                     "estimators do not apply to this pair",
                 )
             )
+    d = history.n_observed
+    containing = [ids[t] for t in range(k) if d > 0 and int(sizes[t]) == d]
+    if containing and len(containing) < k:
+        findings.append(
+            DesignFinding(
+                "warning",
+                f"run {containing[0]} returned every entity found: these runs show no entity "
+                "that it misses, so the estimates stay at or near the observed count and "
+                "their upper limit rests on the assumption that this run finds every entity "
+                "with the same probability",
+            )
+        )
     positive = sizes[sizes > 0]
     if positive.size >= 2 and float(np.max(positive)) / float(np.min(positive)) > 3.0:
         findings.append(

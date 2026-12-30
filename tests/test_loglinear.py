@@ -579,7 +579,9 @@ def test_total_overlap_gives_the_observed_count(k: int) -> None:
     estimate = loglinear(history)
     assert estimate.n_hat == 4.0
     assert estimate.se == 0.0
-    assert (estimate.ci_low, estimate.ci_high) == (4.0, 4.0)
+    # Four entities in every run: 1 / C(7, 4) = 1/35 = 0.0286 is still compatible at
+    # the 2.5% level and 1 / C(8, 4) = 1/70 = 0.0143 is not, so the limit is 7.
+    assert (estimate.ci_low, estimate.ci_high) == (4.0, 7.0)
     assert any("every entity was found by every run" in note for note in estimate.warnings)
     low, high = profile_interval(history, LogLinearModel(), 0.95)
     assert low == 4.0
@@ -637,6 +639,13 @@ def test_a_run_that_found_everything() -> None:
         {(1, 0, 0): 12, (1, 1, 0): 7, (1, 0, 1): 5, (1, 1, 1): 3}
     )
     estimate = loglinear(history, model="independence")
-    assert estimate.n_hat == pytest.approx(27.0, abs=1e-3)
-    assert estimate.ci_low >= 27.0
-    assert any("did not converge" in note for note in estimate.warnings)
+    assert estimate.n_hat == 27.0
+    assert estimate.ci_low == 27.0
+    # The other runs found 15 of the 27.  C(17, 12) / C(32, 27) = 6188 / 201376 = 0.0307
+    # is compatible at the 2.5% level, C(18, 12) / C(33, 27) = 18564 / 1107568 = 0.0168 is not.
+    assert estimate.ci_high == 32.0
+    assert any("returned every entity found" in note for note in estimate.warnings)
+    # The fit itself still runs into the boundary: the coefficient of run 0 diverges.
+    fit = fit_loglinear(history, LogLinearModel())
+    assert not fit.converged
+    assert fit.n_hat == pytest.approx(27.0, abs=1e-3)

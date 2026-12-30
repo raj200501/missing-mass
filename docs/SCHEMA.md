@@ -371,14 +371,17 @@ not apply).
 | `unseen` | `n_hat - n_observed` |
 | `recall`, `recall_ci` | `n_observed / n_hat` and the image of `ci` under that map |
 | `warnings` | Conditions that weaken the estimate (no overlap, two runs only, ...) |
-| `details` | Estimator-specific values; `selected_by: "auto"` when the default rule chose the method |
+| `details` | Estimator-specific values; `selected_by: "auto"` when the default rule chose the method; `containment_limit` when one run returned every entity found (the exact upper limit for `N` in that case, `null` when unbounded; `interval_method` is `exact` when it is the reported limit) |
 
 For the log-linear estimator `details` holds `model` (the model the search
 selected), `averaged` and `n_models_averaged`, `criterion`, `aic`, `bic`,
 `deviance`, `df_resid`, `n_params`, `converged` and `coefficients` of the
 selected model, `mu0` (the reported unseen count), `n_models_considered`, and
 `criterion_table`: up to 30 rows `{model, aic, bic, n_hat, weight}` ordered by
-the criterion, where `weight` is the share of the model in the average.
+the criterion, where `weight` is the share of the model in the average. When
+one run returned every entity found no model is fitted: `model` is the
+requested one (`auto` for the search), `mu0` is 0 and `criterion_table` is
+empty.
 
 ### `diagnose --json`
 

@@ -101,7 +101,8 @@ class _FitOnce:
         if cached is None:
             cached = self._cache[history.n_runs] = self._fn(history, level)
             return cached
-        if cached.interval_method != "log":
+        if cached.interval_method != "log" or "containment_limit" in cached.details:
+            # The exact limit for a run that contains everything depends on the level.
             return self._fn(history, level)
         low, high = log_interval(cached.n_hat, cached.se, cached.n_observed, level)
         return replace(cached, ci_low=low, ci_high=high, level=level)

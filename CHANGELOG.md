@@ -54,3 +54,10 @@ All notable changes to this project are documented here. The format follows
   clean virtual environment.
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
+- An exact upper limit for the case that one run returned every entity found
+  (`containment_upper_limit`). Chapman and the log-linear models put the
+  estimate at the observed count with a variance of zero there; the interval
+  now ends at the largest universe that is still compatible with that run
+  containing everything the other runs found, for every estimator, the
+  bootstrap and the stopping rules. Found on the public replay, fixed starting
+  from failing tests (`tests/test_containment.py`).

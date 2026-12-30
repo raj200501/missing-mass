@@ -27,6 +27,7 @@ __all__ = [
     "InsufficientDataError",
     "IntArray",
     "MissingMassError",
+    "containment_upper_limit",
     "json_float",
     "log_interval",
     "multinomial_delta_variance",
@@ -88,6 +89,85 @@ def log_interval(n_hat: float, se: float, n_observed: int, level: float) -> tupl
     return d + f0 / c, d + f0 * c
 
 
+#: A probability within this relative distance of ``alpha`` counts as reaching it.
+_TIE = 1e-9
+
+#: Terms summed per block when a containment probability is evaluated.
+_BLOCK = 1 << 20
+
+
+def _log_containment_probability(n_total: int, n_observed: int, n_marked: int) -> float:
+    """``log P(a random draw of n_observed out of n_total contains n_marked given entities)``.
+
+    The probability is ``prod_{i < m} (D - i) / (N - i)``, which is also
+    ``prod_{j < N - D} (1 - m / (N - j))``; the shorter product is summed.
+    """
+    unseen = n_total - n_observed
+    if unseen <= 0 or n_marked == 0:
+        return 0.0
+    total = 0.0
+    if n_marked <= unseen:
+        for start in range(0, n_marked, _BLOCK):
+            i = np.arange(start, min(start + _BLOCK, n_marked), dtype=np.float64)
+            total -= float(np.sum(np.log1p(unseen / (n_observed - i))))
+        return total
+    for start in range(0, unseen, _BLOCK):
+        j = np.arange(start, min(start + _BLOCK, unseen), dtype=np.float64)
+        total += float(np.sum(np.log1p(-n_marked / (n_total - j))))
+    return total
+
+
+def containment_upper_limit(n_observed: int, n_marked: int, alpha: float) -> float:
+    """Exact upper confidence limit for ``N`` when one sample contains the others.
+
+    One sample holds all ``n_observed`` entities that were found, among them
+    the ``n_marked`` entities that the other samples found.  If that sample is
+    a simple random draw from a universe of ``N`` entities, made independently
+    of the others, it contains all marked entities with probability
+
+    ``P(N) = C(N - n_marked, n_observed - n_marked) / C(N, n_observed)``,
+
+    the hypergeometric probability of the largest possible number of
+    recaptures.  ``P`` decreases in ``N``, and the function returns the largest
+    ``N`` with ``P(N) >= alpha``: the exact one-sided upper confidence limit at
+    level ``1 - alpha``, obtained by inverting the test of ``N`` against
+    smaller values.  A probability within one part in ``10**9`` of ``alpha``
+    counts as reaching it, so that a tie such as ``1/40`` against ``0.025``
+    does not depend on rounding.
+
+    With ``n_marked == 0`` the other samples found nothing, nothing bounds
+    ``N`` and the limit is infinite.
+    """
+    if n_observed < 1 or not 0 <= n_marked <= n_observed or not 0.0 < alpha < 1.0:
+        raise ValueError(
+            "the containment limit needs n_observed >= 1, 0 <= n_marked <= n_observed and "
+            f"0 < alpha < 1; got {n_observed!r}, {n_marked!r} and {alpha!r}"
+        )
+    d, m = int(n_observed), int(n_marked)
+    if m == 0:
+        return math.inf
+    target = math.log(alpha) + math.log1p(-_TIE)
+    # (D / N)**m >= P(N) >= ((D - m + 1) / (N - m + 1))**m brackets the limit
+    # between D + (D - m + 1) g and D + D g with g = exp(-target / m) - 1.
+    exponent = -target / m
+    if exponent + math.log(d) > 700.0:
+        return math.inf
+    growth = math.expm1(exponent)
+    low = max(d, d + math.floor((d - m + 1) * growth) - 1)
+    high = d + math.floor(d * growth) + 2
+    if _log_containment_probability(low, d, m) < target:
+        low = d
+    while _log_containment_probability(high, d, m) >= target:
+        low, high = high, 2 * high - d + 1
+    while high - low > 1:
+        middle = (low + high) // 2
+        if _log_containment_probability(middle, d, m) >= target:
+            low = middle
+        else:
+            high = middle
+    return float(low)
+
+
 def multinomial_delta_variance(gradient: FloatArray, freq: FloatArray, n_hat: float) -> float:
     """Delta-method variance of a smooth function of frequency counts.
 
@@ -136,7 +216,9 @@ class Estimate:
         Nominal two-sided confidence level.
     interval_method:
         How the interval was built (``"log"``, ``"wald"``, ``"poisson"``,
-        ``"t"``, ``"profile"``, ``"bootstrap"``).
+        ``"t"``, ``"profile"``, ``"bootstrap"``), or ``"exact"`` when the
+        upper limit is the exact limit for a run that returned every entity
+        found (:func:`containment_upper_limit`).
     n_observed:
         Number of distinct entities found across all runs.
     n_runs:

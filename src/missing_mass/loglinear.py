@@ -78,6 +78,7 @@ import numpy as np
 from scipy import optimize, stats
 from scipy.special import gammaln, xlogy
 
+from missing_mass.boundary import containment
 from missing_mass.core import Estimate, FloatArray, InsufficientDataError, log_interval
 from missing_mass.glm import PoissonFit, RankDeficientError, fit_poisson
 from missing_mass.history import CaptureHistory
@@ -803,9 +804,17 @@ def loglinear(
     Warnings are attached when only two runs are available (the independence
     assumption cannot be tested), when the fit did not converge, when the
     search fell back to the independence model because every better-scoring
-    candidate failed the eligibility rules, and for the two degenerate tables:
-    no overlap at all (``n_hat = inf``, interval ``(D, inf)``) and total overlap
-    (``n_hat = D`` with standard error 0).
+    candidate failed the eligibility rules, and for the degenerate tables:
+    no overlap at all (``n_hat = inf``, interval ``(D, inf)``) and a run that
+    returned every entity found, of which total overlap is a special case.
+
+    A run that contains every observed entity is fitted with a detection
+    probability of 1 by every model of the family, whatever its other terms,
+    so ``n_hat = D`` with a standard error of 0 and no model is fitted or
+    selected.  The interval is then ``(D, L)`` with ``L`` the exact limit of
+    :func:`missing_mass.core.containment_upper_limit` for that run against
+    the entities found by the other runs, ``interval_method`` is ``"exact"``
+    and ``details["containment_limit"]`` holds ``L``.
 
     Raises
     ------
@@ -842,7 +851,12 @@ def loglinear(
         )
 
     def build(
-        n_hat: float, se: float, low: float, high: float, details: dict[str, Any]
+        n_hat: float,
+        se: float,
+        low: float,
+        high: float,
+        details: dict[str, Any],
+        built: str = interval,
     ) -> Estimate:
         return Estimate(
             method="loglinear",
@@ -851,7 +865,7 @@ def loglinear(
             ci_low=low,
             ci_high=high,
             level=float(level),
-            interval_method=interval,
+            interval_method=built,
             n_observed=d,
             n_runs=k,
             warnings=tuple(notes),
@@ -866,12 +880,29 @@ def loglinear(
         )
         details = _degenerate_details(label, crit, math.inf)
         return build(math.inf, math.nan, float(d), math.inf, details)
-    if _total_overlap(history):
-        notes.append(
-            "every entity was found by every run: the estimate equals the number of "
-            "observed entities and its standard error of 0 understates the uncertainty"
-        )
-        return build(float(d), 0.0, float(d), float(d), _degenerate_details(label, crit, 0.0))
+    found = containment(history, float(level))
+    if found is not None:
+        # Raising the coefficient of a containing run and lowering the
+        # intercept by the same amount leaves every cell that the run is part
+        # of unchanged and shrinks all others, none of which holds a count:
+        # the likelihood of every model in the family increases all the way
+        # to an unseen cell of zero.  Fitting would only chase that limit.
+        if _total_overlap(history):
+            notes.append(
+                "every entity was found by every run: the estimate equals the number of "
+                "observed entities and its standard error of 0 understates the uncertainty"
+            )
+        else:
+            notes.append(
+                "a run that returned every entity found is fitted with a detection "
+                "probability of 1 by every model: the estimate equals the number of observed "
+                "entities, its standard error of 0 understates the uncertainty and no model "
+                "is selected"
+            )
+        notes.append(found.message())
+        details = _degenerate_details(label, crit, 0.0)
+        details["containment_limit"] = found.limit
+        return build(float(d), 0.0, float(d), max(float(d), found.limit), details, "exact")
 
     weights: dict[LogLinearModel, float] = {}
     if requested is None:

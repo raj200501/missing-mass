@@ -190,6 +190,11 @@ def bootstrap_estimate(
     observed count), and reports the bootstrap standard deviation as ``se``.
     The percentiles are order statistics rounded outwards, so an upper limit
     is unbounded exactly when enough replicates have an unbounded estimate.
+
+    When one run returned every entity found, the estimate sits at ``D``, no
+    replicate can contain an unseen entity and the percentile interval would
+    have zero width; the exact limit that the estimator reports for that case
+    (``details["containment_limit"]``) is kept as the upper limit.
     """
     if n_boot < 20:
         raise ValueError("n_boot must be at least 20")
@@ -225,6 +230,7 @@ def bootstrap_estimate(
     finite = arr[np.isfinite(arr)]
     se = float(finite.std(ddof=1)) if finite.size > 1 else math.nan
     d = float(history.n_observed)
+    limit = float(base.details.get("containment_limit", -math.inf))
     warnings = list(base.warnings)
     if failed:
         warnings.append(f"the estimator failed on {failed} of {n_boot} bootstrap replicates")
@@ -243,9 +249,9 @@ def bootstrap_estimate(
         n_hat=base.n_hat,
         se=se,
         ci_low=max(d, min(low, base.n_hat)),
-        ci_high=max(high, base.n_hat),
+        ci_high=max(high, base.n_hat, limit),
         level=level,
-        interval_method="bootstrap",
+        interval_method="exact" if limit >= max(high, base.n_hat) else "bootstrap",
         n_observed=base.n_observed,
         n_runs=base.n_runs,
         warnings=tuple(warnings),

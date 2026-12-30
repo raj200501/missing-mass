@@ -24,6 +24,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import stats
 
+from missing_mass.boundary import widen_for_containment
 from missing_mass.core import (
     Estimate,
     FloatArray,
@@ -123,6 +124,10 @@ def chapman(history: CaptureHistory, level: float = 0.95) -> Estimate:
     them every entity is equally likely to be found.  Heterogeneous
     discoverability or positively dependent runs make it under-estimate.
 
+    When one sample contains the other the variance formula gives zero; the
+    upper limit is then the exact hypergeometric limit of
+    :func:`missing_mass.core.containment_upper_limit`.
+
     With more than two runs the estimator is applied to two pooled samples:
     the first ``ceil(k / 2)`` runs against the rest.  That uses all the data
     but inherits the same assumptions, which is why it is kept as a baseline
@@ -151,7 +156,7 @@ def chapman(history: CaptureHistory, level: float = 0.95) -> Estimate:
         warnings.append(
             f"{k} runs were pooled into two samples (first {(k + 1) // 2} against the rest)"
         )
-    return Estimate(
+    estimate = Estimate(
         method="chapman",
         n_hat=n_hat,
         se=se,
@@ -163,6 +168,10 @@ def chapman(history: CaptureHistory, level: float = 0.95) -> Estimate:
         n_runs=k,
         warnings=tuple(warnings),
         details={"n1": n1, "n2": n2, "m": m},
+    )
+    # One sample inside the other (m = min(n1, n2)) makes the variance vanish.
+    return widen_for_containment(
+        pooled, estimate, None if k == 2 else "one of the two pooled samples"
     )
 
 
@@ -213,7 +222,7 @@ def schnabel(history: CaptureHistory, level: float = 0.95) -> Estimate:
         level,
     )
     n_hat = max(n_hat, float(d))
-    return Estimate(
+    estimate = Estimate(
         method="schnabel",
         n_hat=n_hat,
         se=se,
@@ -229,6 +238,7 @@ def schnabel(history: CaptureHistory, level: float = 0.95) -> Estimate:
             "recaptures": int(history.recaptures.sum()),
         },
     )
+    return widen_for_containment(history, estimate)
 
 
 def schumacher_eschmeyer_from_counts(
@@ -293,7 +303,7 @@ def schumacher_eschmeyer(history: CaptureHistory, level: float = 0.95) -> Estima
         high = max(high, n_hat)
     else:
         low = float(d)
-    return Estimate(
+    estimate = Estimate(
         method="schumacher-eschmeyer",
         n_hat=n_hat,
         se=se,
@@ -306,6 +316,7 @@ def schumacher_eschmeyer(history: CaptureHistory, level: float = 0.95) -> Estima
         warnings=tuple(warnings),
         details={"df": int(np.count_nonzero(history.run_sizes)) - 2},
     )
+    return widen_for_containment(history, estimate)
 
 
 # --------------------------------------------------------------- Chao estimators
@@ -363,7 +374,7 @@ def _chao_estimate(
             f"no entity was found exactly twice ({labels[1]} = 0): the estimate is a "
             "lower bound with no finite upper limit"
         )
-    return Estimate(
+    estimate = Estimate(
         method=method,
         n_hat=n_hat,
         se=se,
@@ -376,6 +387,7 @@ def _chao_estimate(
         warnings=tuple(warnings),
         details={labels[0]: f1, labels[1]: f2, "bias_corrected": bias_corrected},
     )
+    return widen_for_containment(history, estimate)
 
 
 def chao1(history: CaptureHistory, level: float = 0.95, bias_corrected: bool = True) -> Estimate:
@@ -455,7 +467,7 @@ def jackknife(history: CaptureHistory, level: float = 0.95, order: int = 1) -> E
         n_hat = float(d)
     se = math.sqrt(multinomial_delta_variance(grad, freq, n_hat))
     low, high = log_interval(n_hat, se, d, level)
-    return Estimate(
+    estimate = Estimate(
         method=f"jackknife{order}",
         n_hat=n_hat,
         se=se,
@@ -468,6 +480,7 @@ def jackknife(history: CaptureHistory, level: float = 0.95, order: int = 1) -> E
         warnings=tuple(warnings),
         details={"Q1": int(freq[0]), "Q2": int(freq[1]) if freq.size > 1 else 0, "order": order},
     )
+    return widen_for_containment(history, estimate)
 
 
 # ---------------------------------------------------------- coverage estimators
@@ -657,7 +670,12 @@ def _coverage_estimate(
                 f"found exactly once); {method} is undefined and the bias-corrected Chao "
                 "lower bound is reported instead",
             ),
-            details={"coverage": 0.0, "cv": math.nan, "fallback": base.method},
+            details={
+                "coverage": 0.0,
+                "cv": math.nan,
+                "fallback": base.method,
+                **{k: v for k, v in base.details.items() if k == "containment_limit"},
+            },
         )
     cv_positive = gamma2_raw > 0.0
 
@@ -680,7 +698,7 @@ def _coverage_estimate(
             f"estimated coverage of the rarely found entities is {cov:.2f}; below 0.5 "
             f"{method} is unstable and usually too low"
         )
-    return Estimate(
+    estimate = Estimate(
         method=method,
         n_hat=n_hat,
         se=se,
@@ -693,6 +711,7 @@ def _coverage_estimate(
         warnings=tuple(warnings),
         details={"coverage": cov, "cv": cv, "cutoff": cutoff},
     )
+    return widen_for_containment(history, estimate)
 
 
 def ace(history: CaptureHistory, level: float = 0.95, cutoff: int = DEFAULT_CUTOFF) -> Estimate:

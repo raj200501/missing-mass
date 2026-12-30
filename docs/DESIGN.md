@@ -87,6 +87,62 @@ warning; total overlap gives `N_hat = D` and a warning that identical runs and
 an exhausted universe cannot be told apart; one run without repeats, or no
 entities, raises. Non-finite numbers serialise as JSON `null`.
 
+**A run that returned every entity found gets an exact upper limit.** When one
+run contains everything the runs found together, the runs show no entity that
+this run misses, and the usual formulas turn that into certainty. Chapman's
+variance has the factor `n1 - m`, which is zero. A log-linear model with a main
+effect for that run fits a detection probability of 1 for it, whatever its
+other terms: raising the coefficient of the run and lowering the intercept by
+the same amount leaves the cells the run is part of unchanged and shrinks all
+others, which hold no count, so the likelihood increases all the way to an
+unseen cell of zero. The estimate is `D` with a standard error of 0. The data
+do not carry that: three entities from one run that all reappear among the
+thirty of a second run are compatible with a universe of a hundred. The defect
+was found on the public replay (section 11), where the default reported a
+recall of 100% with an interval of zero width for two queries.
+
+The upper limit is replaced by an exact one. If the containing run is a random
+draw of `D` entities out of `N`, made independently of the other runs, it
+contains all `m` entities that the other runs found with probability
+`C(N - m, D - m) / C(N, D)`. The limit is the largest `N` for which this is at
+least `(1 - level) / 2`: the hypergeometric test of `N` against smaller values,
+inverted at its largest outcome. `D = 15, m = 13` gives 17; `D = 30, m = 3`
+gives 100; five entities in every run give 7; fifty in every run give 50. The
+limit applies to every estimator (for Chapman to its two pooled samples), it
+only ever widens an interval, it is recorded as `details.containment_limit`
+with a warning, and the interval method reads `exact` when the limit is the
+reported upper limit. Decisions inside this:
+
+- *The other runs enter as one set.* The alternative, the product over the
+  runs of the probability that each is contained, treats all runs as
+  independent of each other and tightens with every run that agrees. Runs that
+  agree completely are more often copies of each other than evidence of an
+  exhausted universe, so the pooled form was chosen. Its price: the limit does
+  not tighten when several independent runs agree.
+- *No model is fitted at the boundary.* Every fit ends there with a diverging
+  coefficient. Before this change the result depended on which fits passed the
+  convergence check, and the reported standard error was 0 in every case.
+- *The profile-likelihood interval is not the replacement.* For the
+  independence model it ends at 33.8 for `D = 30, m = 3`, a third of the exact
+  limit (asserted in `tests/test_containment.py`).
+- *What it does not repair.* The limit assumes that the containing run finds
+  every entity with the same probability. Under unequal discoverability the
+  entities the other runs found are the easy ones, the containing run
+  recaptures them more readily than it would find a random entity, and the
+  limit is too low. It replaces a claim of certainty by the weakest claim the
+  equal-discoverability reading supports, nothing more.
+- *Measured effect.* The three benchmark reports were regenerated with the
+  limit in place. The simulation results are identical. The tables of the
+  synthetic replay are identical; in its data file the mean interval width of
+  Chapman, the independence model and the default with two passes and of
+  Chapman with three and six passes grew by at most 0.4 points of recall. On
+  the public collection the two zero-width intervals became 88% to 100% and
+  89% to 100% (discoverable recall 65% and 94%), the default's interval
+  contains the discoverable figure for 20 of the 24 queries of the headline
+  table instead of 19, and with two passes it does so in 60% of the cases
+  instead of 56%. The number of premature stops of the recall rule did not
+  change (5 of 24).
+
 **Recall interval.** Recall is `D / N`. `D` is observed, so the event
 `L <= N <= U` is the event `D/U <= D/N <= D/L`: the recall interval is the
 image of the interval for `N` and has exactly its coverage. No delta-method
@@ -116,6 +172,12 @@ is then reported as unbounded when more than `alpha/2` of the replicates are,
 where interpolation between a finite and an infinite value is undefined. A
 replicate on which the estimator fails is counted and reported, not dropped
 silently.
+
+At the boundary of section 2 (a run that returned every entity found) the
+estimate is `D`, no replicate can contain an unseen entity and every replicate
+estimates its own number of entities: the percentile interval has zero width
+for the same reason as the analytic one. The bootstrap result therefore keeps
+the exact limit of that section as its upper limit.
 
 ## 4. Log-linear models
 
@@ -374,6 +436,13 @@ cover (Chao2 under lognormal discoverability) the uncorrected rule stops
 falsely in 43% of the replicates and equal shares still in 10.5%; the default
 schedule gets to 1% only by almost never stopping. No schedule repairs an
 interval that is centred below `N`.
+
+**A look at the boundary uses the exact limit.** When a run returned every
+entity found so far, the bound of the recall rule is `D` over the exact limit
+of section 2 at the level of that look. Three identical runs of five entities
+give a bound of 5/7 at the first look and do not reach a target of 0.8; three
+identical runs of sixty entities give a bound of 1 and do. Before this limit
+existed both stopped with a bound of 1.
 
 **First look after three runs (judgement call).** With two runs the only
 estimate is Chapman's and its assumptions cannot be checked from the data. On
