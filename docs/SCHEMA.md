@@ -366,7 +366,7 @@ not apply).
 |---------------------|---------|
 | `method` | Estimator that produced the result |
 | `n_hat`, `se` | Estimated number of discoverable entities and its standard error |
-| `ci`, `level`, `interval_method` | Interval for `N`, its level, and how it was built (`log`, `wald`, `profile`, `exact`, `bootstrap`, ...) |
+| `ci`, `level`, `interval_method` | Interval for `N`, its level, and how it was built: `log` (log-normal on the unseen count, the default), `poisson` (Schnabel), `t` (Schumacher-Eschmeyer), `profile` (profile likelihood of a log-linear model, on request), `bootstrap`, `exact` (the upper limit is the exact limit for a run that returned every entity found), `none` (the naive count, which has no interval) |
 | `n_observed`, `n_runs` | `D` and `k` |
 | `unseen` | `n_hat - n_observed` |
 | `recall`, `recall_ci` | `n_observed / n_hat` and the image of `ci` under that map |

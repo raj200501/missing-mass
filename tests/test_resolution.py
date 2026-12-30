@@ -535,7 +535,7 @@ def _lincoln_petersen(history: CaptureHistory) -> Estimate:
     n1, n2 = (int(v) for v in history.run_sizes[:2])
     n_hat = n1 * n2 / history.overlap(0, 1)
     return Estimate(
-        "lp", n_hat, 1.0, n_hat - 1, n_hat + 1, 0.95, "wald", history.n_observed, history.n_runs
+        "lp", n_hat, 1.0, n_hat - 1, n_hat + 1, 0.95, "log", history.n_observed, history.n_runs
     )
 
 

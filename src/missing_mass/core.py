@@ -32,7 +32,6 @@ __all__ = [
     "log_interval",
     "multinomial_delta_variance",
     "normal_quantile",
-    "wald_interval",
 ]
 
 
@@ -49,16 +48,6 @@ def normal_quantile(level: float) -> float:
     if not 0.0 < level < 1.0:
         raise ValueError(f"confidence level must be in (0, 1), got {level!r}")
     return float(stats.norm.ppf(0.5 + level / 2.0))
-
-
-def wald_interval(n_hat: float, se: float, n_observed: int, level: float) -> tuple[float, float]:
-    """Symmetric normal interval, truncated below at the number of entities seen."""
-    if not math.isfinite(n_hat):
-        return float(n_observed), math.inf
-    if not math.isfinite(se):
-        return float(n_observed), math.inf
-    z = normal_quantile(level)
-    return max(float(n_observed), n_hat - z * se), max(float(n_observed), n_hat + z * se)
 
 
 def log_interval(n_hat: float, se: float, n_observed: int, level: float) -> tuple[float, float]:
@@ -215,10 +204,13 @@ class Estimate:
     level:
         Nominal two-sided confidence level.
     interval_method:
-        How the interval was built (``"log"``, ``"wald"``, ``"poisson"``,
-        ``"t"``, ``"profile"``, ``"bootstrap"``), or ``"exact"`` when the
-        upper limit is the exact limit for a run that returned every entity
-        found (:func:`containment_upper_limit`).
+        How the interval was built: ``"log"`` (:func:`log_interval`),
+        ``"poisson"`` (Schnabel), ``"t"`` (Schumacher-Eschmeyer),
+        ``"profile"`` (profile likelihood of a log-linear model),
+        ``"bootstrap"``, ``"exact"`` when the upper limit is the exact limit
+        for a run that returned every entity found
+        (:func:`containment_upper_limit`), or ``"none"`` for the naive count,
+        which has no interval.
     n_observed:
         Number of distinct entities found across all runs.
     n_runs:
