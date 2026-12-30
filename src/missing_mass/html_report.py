@@ -105,6 +105,19 @@ def _num(value: float, digits: int = 1) -> str:
     return f"{value:,.{digits}f}"
 
 
+def _tick_label(value: float, top: float) -> str:
+    """Axis label: in full on an axis below 10,000, compact (10K, 1.5M) beyond."""
+    if top < 10_000 or value == 0:
+        return _num(value)
+    if top < 1_000_000:
+        return f"{value / 1_000:g}K"
+    return f"{value / 1_000_000:g}M"
+
+
+def _runs(count: int) -> str:
+    return "1 run" if count == 1 else f"{count} runs"
+
+
 def _pct(value: float) -> str:
     return "not available" if math.isnan(value) else f"{100 * value:.1f}%"
 
@@ -176,7 +189,8 @@ def _chart(history: CaptureHistory, estimate: Estimate, forecast: YieldForecast 
         out.append(
             f'<line class="{css}" x1="{_LEFT}" x2="{right:.1f}" y1="{y(tick):.1f}" '
             f'y2="{y(tick):.1f}"/>'
-            f'<text x="{_LEFT - 8}" y="{y(tick) + 4:.1f}" text-anchor="end">{_num(tick)}</text>'
+            f'<text x="{_LEFT - 8}" y="{y(tick) + 4:.1f}" text-anchor="end">'
+            f"{_tick_label(tick, top)}</text>"
         )
     every = math.ceil(n_points / 14)
     for i in range(n_points):
@@ -247,7 +261,8 @@ def _chart(history: CaptureHistory, estimate: Estimate, forecast: YieldForecast 
             lines = [
                 f"run {i + 1}: {name}",
                 f"{_num(float(found[i]))} found so far",
-                f"{int(history.new_per_run[i])} new of {int(history.run_sizes[i])} returned",
+                f"{_num(float(history.new_per_run[i]))} new of "
+                f"{_num(float(history.run_sizes[i]))} returned",
             ]
             cy = y(float(found[i]))
         else:
@@ -261,7 +276,10 @@ def _chart(history: CaptureHistory, estimate: Estimate, forecast: YieldForecast 
             if j == 0:
                 pi_low, pi_high = forecast.prediction_interval_next
                 pct = round(100 * forecast.level)
-                lines.append(f"{pct}% prediction interval: {pi_low} to {pi_high} new")
+                lines.append(
+                    f"{pct}% prediction interval: {_num(float(pi_low))} to "
+                    f"{_num(float(pi_high))} new"
+                )
             cy = y(ahead[j])
         out.append(
             f'<g class="pt" tabindex="0" aria-label="{escape("; ".join(lines))}">'
@@ -279,7 +297,11 @@ def _tiles(estimate: Estimate) -> str:
     pct = round(100 * estimate.level)
     low, high = estimate.recall_ci
     tiles = [
-        ("Distinct entities found", _num(float(estimate.n_observed)), f"in {estimate.n_runs} runs"),
+        (
+            "Distinct entities found",
+            _num(float(estimate.n_observed)),
+            f"in {_runs(estimate.n_runs)}",
+        ),
         (
             "Estimated discoverable universe",
             _num(estimate.n_hat),
@@ -308,10 +330,10 @@ def _runs_table(history: CaptureHistory, forecast: YieldForecast | None) -> str:
     for i, run_id in enumerate(history.run_ids):
         cells = [
             f"{i + 1}: {escape(run_id)}",
-            str(int(history.run_sizes[i])),
-            str(int(history.new_per_run[i])),
-            str(int(history.recaptures[i])),
-            str(found[i]),
+            _num(float(history.run_sizes[i])),
+            _num(float(history.new_per_run[i])),
+            _num(float(history.recaptures[i])),
+            _num(float(found[i])),
         ]
         if history.costs is not None:
             cells.append(f"{history.costs[i]:g}")
@@ -386,7 +408,7 @@ def render_report(
     remarks = [*estimate.warnings, *(forecast.warnings if forecast is not None else ()), *notes]
     body: list[str] = [
         f"<h1>{escape(title)}</h1>",
-        f'<p class="sub">{estimate.n_runs} runs, estimator {escape(estimate.method)}, '
+        f'<p class="sub">{_runs(estimate.n_runs)}, estimator {escape(estimate.method)}, '
         f"{pct}% intervals (method: {escape(estimate.interval_method)})</p>",
         f'<div class="tiles">{_tiles(estimate)}</div>',
         f'<p class="note">{escape(RECALL_NOTE)}</p>',
@@ -410,8 +432,9 @@ def render_report(
         legend.append(
             "Open points: expected totals after further runs. The next run is expected to add "
             f"{_num(forecast.expected_new[0])} new entities ({round(100 * forecast.level)}% "
-            f"prediction interval {next_low} to {next_high}). The forecast is reliable for up "
-            f"to {forecast.valid_horizon} run(s) ahead and assumes that future runs differ from "
+            f"prediction interval {_num(float(next_low))} to {_num(float(next_high))}). "
+            "The forecast is reliable for up "
+            f"to {_runs(forecast.valid_horizon)} ahead and assumes that future runs differ from "
             "the past ones as the past ones differ from each other."
         )
     body.append(f'<p class="note">{escape(" ".join(legend))}</p>')

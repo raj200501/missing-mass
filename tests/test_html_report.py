@@ -19,9 +19,9 @@ from hypothesis import strategies as st
 from missing_mass import estimate
 from missing_mass.api import RECALL_NOTE, estimate_all, forecast
 from missing_mass.cli import main
-from missing_mass.core import Estimate
+from missing_mass.core import Estimate, MissingMassError
 from missing_mass.history import CaptureHistory
-from missing_mass.html_report import _num, _ticks, accumulation, render_report
+from missing_mass.html_report import _num, _tick_label, _ticks, accumulation, render_report
 
 EXAMPLES = sorted(
     str(path) for path in (Path(__file__).parent.parent / "examples" / "runs").glob("pass*.jsonl")
@@ -257,7 +257,7 @@ def test_a_single_run_with_repeated_detections() -> None:
     svg = _svg(document)
     assert len(_by_class(svg, "circle", "dot")) == 1
     _check_geometry(svg)
-    assert "in 1 runs" in document
+    assert ">in 1 run<" in document
 
 
 def test_an_estimate_without_a_finite_value_draws_no_reference_line() -> None:
@@ -338,3 +338,76 @@ def test_report_command_default_output_name(
     assert main(["report", *EXAMPLES]) == 0
     assert (tmp_path / "missing-mass-report.html").is_file()
     assert "wrote missing-mass-report.html" in capsys.readouterr().out
+
+
+def test_axis_labels_are_compact_for_large_counts() -> None:
+    assert [_tick_label(v, 800.0) for v in (0.0, 200.0, 800.0)] == ["0", "200", "800"]
+    assert [_tick_label(v, 8000.0) for v in (0.0, 2000.0, 8000.0)] == ["0", "2,000", "8,000"]
+    assert [_tick_label(v, 40000.0) for v in (0.0, 10000.0, 40000.0)] == ["0", "10K", "40K"]
+    assert [_tick_label(v, 250000.0) for v in (50000.0, 250000.0)] == ["50K", "250K"]
+    assert [_tick_label(v, 3e6) for v in (0.0, 500000.0, 3e6)] == ["0", "0.5M", "3M"]
+    history = CaptureHistory.from_patterns({(1, 0): 12000, (0, 1): 10000, (1, 1): 8000})
+    svg = _svg(render_report(history, estimate(history), forecast=forecast(history, 2)))
+    ticks = [node for node in svg.iter("text") if node.get("text-anchor") == "end"]
+    assert len(ticks) >= 3
+    for node in ticks:
+        text = node.text or ""
+        assert text == "0" or text.endswith("K"), text
+        # A right-aligned label must not start left of the picture.
+        assert float(node.attrib["x"]) - 6.7 * len(text) >= 0.0
+    _check_geometry(svg)
+    document = render_report(history, estimate(history), forecast=forecast(history, 2))
+    # Counts are written the same way in the figures, the table and the notes.
+    for text in (">30,000<", "<td>20,000</td>", "<td>18,000</td>", "<td>8,000</td>"):
+        assert text in document, text
+    body = re.sub(r"<(svg|style).*?</\1>", "", document, flags=re.DOTALL)
+    assert not re.search(r"\b\d{5,}\b", body)
+
+
+def test_counts_of_runs_are_worded_in_singular_and_plural() -> None:
+    history = _history(seed=6, k=2)
+    document = render_report(history, estimate(history), forecast=forecast(history, 1))
+    assert ">in 2 runs<" in document
+    assert "reliable for up to 2 runs ahead" in document
+    assert "run(s)" not in document
+    single = CaptureHistory.from_matrix(np.array([[1], [2], [1], [3], [1], [2], [1], [1]]))
+    assert '<p class="sub">1 run, estimator chao1' in render_report(single, estimate(single))
+
+
+@settings(max_examples=80, deadline=None)
+@given(
+    st.integers(min_value=1, max_value=7).flatmap(
+        lambda k: st.lists(
+            st.lists(st.integers(min_value=0, max_value=2), min_size=k, max_size=k),
+            min_size=1,
+            max_size=40,
+        )
+    ),
+    st.integers(min_value=0, max_value=3),
+)
+def test_any_history_renders_to_a_well_formed_picture(rows: list[list[int]], horizon: int) -> None:
+    matrix = np.array(rows)
+    if not matrix.any():
+        return
+    history = CaptureHistory.from_matrix(matrix)
+    try:
+        result = estimate(history)
+    except MissingMassError:
+        return
+    predicted = None
+    if horizon:
+        try:
+            predicted = forecast(history, horizon, allow_long_horizon=True)
+        except MissingMassError:
+            predicted = None
+    document = render_report(history, result, forecast=predicted)
+    parser = _Balance()
+    parser.feed(document)
+    assert parser.errors == []
+    assert parser.stack == []
+    svg = _svg(document)
+    _check_geometry(svg)
+    assert len(_by_class(svg, "circle", "dot")) == history.n_runs
+    assert len(_by_class(svg, "circle", "open")) == (0 if predicted is None else horizon)
+    words = set(re.findall(r"[a-z]+", document.lower()))
+    assert not words & {"nan", "inf"}
