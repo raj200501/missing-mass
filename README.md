@@ -458,7 +458,8 @@ passes and lists the estimators whose assumptions the data contradict.
 
 ## Design decisions and trade-offs
 
-The full list, with rejected alternatives, is in [`docs/DESIGN.md`](docs/DESIGN.md).
+The full list, with rejected alternatives, is in [`docs/DESIGN.md`](docs/DESIGN.md);
+the formulas and their derivations are in [`docs/THEORY.md`](docs/THEORY.md).
 The ones that shape the results:
 
 * **Interval on the unseen count.** Intervals are log-normal on `N - found`,
@@ -587,7 +588,6 @@ Three rules matter more than the choice of estimator:
 
 Not done yet:
 
-* `docs/THEORY.md` with the derivations behind the estimators and intervals
 * a larger simulation grid (more replicates, correlated passes in the
   stopping study)
 * a static HTML report with the species-accumulation curve

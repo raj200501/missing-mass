@@ -1,8 +1,9 @@
-"""The README must stay true: generated blocks in step, snippets runnable."""
+"""The README and the theory document must stay true to the code."""
 
 from __future__ import annotations
 
 import contextlib
+import importlib
 import importlib.util
 import io
 import re
@@ -12,6 +13,8 @@ from types import ModuleType
 import pytest
 
 from missing_mass.cli import build_parser
+from missing_mass.core import containment_upper_limit
+from missing_mass.stopping import spending
 
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
@@ -107,3 +110,31 @@ def test_required_sections_are_present_and_plain() -> None:
     ):
         assert required in headings, required
     assert all(ord(ch) < 128 for ch in text), "plain ASCII only: no emojis or typographic symbols"
+
+
+THEORY = ROOT / "docs" / "THEORY.md"
+
+
+def test_theory_names_functions_that_exist() -> None:
+    # docs/THEORY.md says which function computes each formula; a renamed or
+    # removed function must not leave a dangling name behind.
+    text = THEORY.read_text(encoding="utf-8")
+    names = set(re.findall(r"`([a-z_]+)\.([a-z_0-9]+)`", text))
+    modules = {module for module, _ in names}
+    assert {"estimators", "loglinear", "core", "glm", "forecasting", "stopping", "api"} <= modules
+    assert len(names) >= 20
+    for module, attribute in sorted(names):
+        loaded = importlib.import_module(f"missing_mass.{module}")
+        assert callable(getattr(loaded, attribute)), f"{module}.{attribute}"
+
+
+def test_theory_worked_numbers() -> None:
+    # The two numbers quoted for the exact limit, and the sum of the error shares.
+    assert containment_upper_limit(30, 3, 0.025) == 100.0
+    assert containment_upper_limit(50, 50, 0.025) == 50.0
+    assert sum(spending(t, 0.05) for t in range(1, 200_000)) == pytest.approx(0.05, rel=1e-5)
+    text = THEORY.read_text(encoding="utf-8")
+    assert "give 100; fifty entities found" in " ".join(text.split())
+    assert text.isascii()
+    for path in re.findall(r"\]\(([^)#]+)\)", text):
+        assert (THEORY.parent / path).exists(), path

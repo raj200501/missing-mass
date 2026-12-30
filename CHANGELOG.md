@@ -54,6 +54,10 @@ All notable changes to this project are documented here. The format follows
   clean virtual environment.
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
+- `docs/THEORY.md`: the formulas behind every estimator, interval, forecast
+  and stopping rule as they are implemented, with their derivations and the
+  function that computes each; a test checks that the functions it names
+  exist.
 - An exact upper limit for the case that one run returned every entity found
   (`containment_upper_limit`). Chapman and the log-linear models put the
   estimate at the observed count with a variance of zero there; the interval
