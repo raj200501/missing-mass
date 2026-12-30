@@ -67,7 +67,8 @@ invisible to every estimator. See Limitations.
 
 ## Quickstart
 
-Requires Python 3.11 or later; the runtime dependencies are numpy and scipy.
+Requires Python 3.11 or later; the runtime dependencies are numpy (1.26 or
+later) and scipy (1.11 or later).
 
 ```bash
 git clone https://github.com/raj200501/missing-mass.git
@@ -501,7 +502,11 @@ pytest
 missing-mass bench all --smoke
 ```
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CHANGELOG.md`](CHANGELOG.md).
+Continuous integration runs these on Python 3.11, 3.12 and 3.13 and the tests
+once more against the lowest supported numpy and scipy.
+`tools/release_check.sh` repeats all of it, and the quickstart above, from a
+fresh clone. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

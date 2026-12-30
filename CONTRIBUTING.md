@@ -19,9 +19,26 @@ mypy --strict src
 pytest
 ```
 
-The continuous-integration workflow runs the same commands on Python 3.11 and
-3.12, plus `missing-mass bench all --smoke` and `python examples/demo.py`.
-The test suite treats numerical warnings as errors.
+The continuous-integration workflow runs the same commands on Python 3.11,
+3.12 and 3.13, plus `missing-mass bench all --smoke` and
+`python examples/demo.py`, and runs the tests once more against the lowest
+numpy and scipy versions that `pyproject.toml` allows. The test suite treats
+numerical warnings as errors.
+
+## Release verification
+
+Before a release, verify the published state rather than the working tree:
+
+```bash
+tools/release_check.sh python3.11
+```
+
+The script clones the public repository into a temporary directory, creates a
+clean virtual environment and runs the install, the README quickstart
+commands, the comparison of the README with its sources, lint, the strict
+type check, the full test suite and the benchmark smoke run. A second
+argument names the directory to work in, a third a different repository (a
+local path works). Run it with the oldest and the newest supported Python.
 
 ## Ground rules
 

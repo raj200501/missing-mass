@@ -18,6 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Typing :: Typed",
 ]
@@ -37,7 +38,18 @@ Issues = "https://github.com/raj200501/missing-mass/issues"
 packages = ["src/missing_mass"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "bench", "examples", "docs", "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md"]
+include = [
+    "src",
+    "tests",
+    "tools",
+    "bench",
+    "examples",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+]
 
 [tool.ruff]
 line-length = 100

@@ -43,7 +43,11 @@ All notable changes to this project are documented here. The format follows
   runs, a single run, no overlap, complete overlap, repeats inside a run,
   malformed records, very large counts and costs. A result is printed without
   NaN, or the command exits with status 2 and a one-line message.
-- Continuous integration on Python 3.11 and 3.12: lint, formatting, strict
-  type check, tests, benchmark smoke run and the demo.
+- Continuous integration on Python 3.11, 3.12 and 3.13: lint, formatting,
+  strict type check, tests, benchmark smoke run and the demo; one more job
+  runs the tests against numpy 1.26 and scipy 1.11, the lowest versions the
+  package declares.
+- `tools/release_check.sh`, the release verification from a fresh clone in a
+  clean virtual environment.
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
