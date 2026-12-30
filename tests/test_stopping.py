@@ -258,7 +258,9 @@ def test_decision_stands_after_the_rule_has_fired() -> None:
     def shrinking_then_wide(history: CaptureHistory, level: float) -> Estimate:
         d = history.n_observed
         high = float(d) if history.n_runs == 3 else 10.0 * d
-        return Estimate("stub", d + 1.0, 1.0, float(d), high, level, "log", d, history.n_runs)
+        return Estimate(
+            "test-double", d + 1.0, 1.0, float(d), high, level, "log", d, history.n_runs
+        )
 
     history = saturating_history()
     decision = evaluate_stopping(history, shrinking_then_wide, rule="recall", target_recall=0.8)
@@ -349,11 +351,11 @@ def test_estimator_failures_mean_continue(rule: str) -> None:
 
     def infinite(history: CaptureHistory, level: float) -> Estimate:
         d = history.n_observed
-        return Estimate("stub", math.inf, math.nan, float(d), math.inf, level, "log", d, 2)
+        return Estimate("test-double", math.inf, math.nan, float(d), math.inf, level, "log", d, 2)
 
     def deaf(history: CaptureHistory, level: float) -> Estimate:
         d = history.n_observed
-        return Estimate("stub", d + 1.0, 0.5, float(d), d + 2.0, 0.5, "log", d, 2)
+        return Estimate("test-double", d + 1.0, 0.5, float(d), d + 2.0, 0.5, "log", d, 2)
 
     history = saturating_history()
     for estimator in (failing, infinite, deaf):

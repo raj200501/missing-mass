@@ -341,9 +341,10 @@ that the summary row hides (tables in `bench/sim/RESULTS.md`):
   intervals contain it in 0% to 38% of the replicates. The default is within
   2%, with a coverage of 85% to 89%.
 * **Zipf discoverability: nothing works.** The default overestimates `N` by
-  49% (coverage 23%); the others underestimate it by 16% to 43%. A single
-  heterogeneity term cannot describe a universe in which a few entities are
-  found by every pass and most by almost none.
+  49% (coverage 23%); the estimators without a heterogeneity term
+  underestimate it by 16% to 43%. A single heterogeneity term cannot describe
+  a universe in which a few entities are found by every pass and most by
+  almost none.
 
 The same study measures the stopping rule (false-stop rate with and without
 the sequential correction) and the effect of entity-resolution errors; see
@@ -394,7 +395,7 @@ The ones that shape the results:
 ## Limitations
 
 * **Discoverable universe.** The estimate cannot see entities that no pass of
-  the kind you ran can return. In the replay the two references differ by 9
+  the kind you ran can return. In the replay the two references differ by 8
   points of recall on average with four passes, and by more than 30 points for
   single needs. Different kinds of pass (other query attributes, other
   sources) are the only way to widen the universe.

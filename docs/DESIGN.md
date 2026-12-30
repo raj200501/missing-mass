@@ -416,9 +416,9 @@ benchmarks.
 **Simulation study.** Closed worlds with known `N` from
 `missing_mass.simulate`: discoverability that is equal, lognormal or Zipf
 distributed; dependence between passes through a Gaussian copula with exact
-marginals; three to eight runs; noisy names for the resolution block. Every
-estimator is scored on bias, RMSE, interval coverage and on how often the
-whole interval overstates recall.
+marginals; two, four and six runs (seven in the stopping block); noisy names
+for the resolution block. Every estimator is scored on bias, RMSE, interval
+coverage and on how often the whole interval overstates recall.
 
 **Retrieval replay.** A seeded corpus of fictional companies, a BM25
 implementation in the package and several query formulations per information
