@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -385,3 +387,29 @@ def test_bench_rejects_bad_arguments(capsys: pytest.CaptureFixture[str]) -> None
     assert "reps" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         main(["bench", "everything"])
+
+
+def test_a_reader_that_stops_early_is_not_reported_as_bad_input() -> None:
+    # What `missing-mass estimate ... | head` does once head has seen enough:
+    # the reading end of the pipe is closed while the command still writes.
+    code = "import sys; from missing_mass.cli import main; sys.exit(main())"
+    for arguments in (
+        ["estimate", *EXAMPLES, "--all"],
+        ["resolve", *EXAMPLES, "--sensitivity"],
+        ["estimate", *EXAMPLES, "--json"],
+    ):
+        process = subprocess.Popen(
+            [sys.executable, "-c", code, *arguments],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        assert process.stdout is not None
+        assert process.stderr is not None
+        process.stdout.close()
+        errors = process.stderr.read().decode()
+        status = process.wait(timeout=300)
+        process.stderr.close()
+        # No complaint, and the status a shell reports for a command that
+        # stopped because nobody was reading (128 + SIGPIPE), not 2.
+        assert errors == "", arguments
+        assert status == 141, arguments

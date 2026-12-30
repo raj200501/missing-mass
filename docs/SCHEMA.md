@@ -342,7 +342,10 @@ Every command prints text by default and one JSON document with `--json`.
 Numbers that are not finite (an unbounded upper limit, an undefined standard
 error) are `null` in JSON. On failure the exit status is 2, the message goes to
 standard error, and with `--json` standard output holds
-`{"error": "<message>", "type": "<exception class>"}`.
+`{"error": "<message>", "type": "<exception class>"}`. A command whose reader
+stops early (`missing-mass estimate ... | head`) ends without a message and
+with exit status 141, the status a shell reports for any command stopped
+because nobody reads its output.
 
 All commands that read runs put the same `input` object first:
 

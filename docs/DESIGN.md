@@ -668,6 +668,12 @@ full run.
   second, and `estimate dir/run*.jsonl` then read all three as one set. A
   directory that holds a run file the command would not replace is refused
   before anything is written.
+* A reader that stops early is not bad input. `missing-mass resolve ...
+  --sensitivity | head -3` printed "Broken pipe" and exited with status 2,
+  the status for input that cannot be used. The entry point now flushes
+  standard output itself, so that the closed pipe is noticed there and not
+  when the interpreter exits, says nothing and returns 141, which is what a
+  shell reports for any command that stopped because nobody was reading.
 * Option values are checked where a slip is likely. `--threshold` is a
   similarity between 0 and 1; the Python API reads a larger value as "no
   fuzzy merging", but on the command line `--threshold 90` is far more likely

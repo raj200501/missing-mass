@@ -104,6 +104,8 @@ started from a failing test.
   replace. A second, shorter simulation into the same directory used to leave
   the last run of the first world next to the new ones, where `run*.jsonl`
   reads them as one set of runs.
+- A reader that stops early (`missing-mass ... | head`) is no longer reported
+  as bad input: no "Broken pipe" message, exit status 141 instead of 2.
 - `should_stop` refuses an unknown estimator name. The rule reads an
   estimator that fails at a look as "continue", so a misspelt name used to
   give a rule that never stops.

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -36,6 +37,10 @@ __all__ = ["main"]
 EXIT_OK = 0
 EXIT_CONTINUE = 1
 EXIT_ERROR = 2
+
+#: Exit status when the reader of standard output went away: what a shell
+#: reports for a command stopped by SIGPIPE (128 + 13).
+EXIT_PIPE = 141
 
 #: Thresholds reported by ``resolve --sensitivity`` (above 1 means exact keys only).
 SENSITIVITY_THRESHOLDS: tuple[float, ...] = (1.01, 0.95, 0.90, 0.85, 0.80, 0.70)
@@ -957,6 +962,16 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _discard_stdout() -> None:
+    """Send what is left of standard output nowhere, so that the flush at exit cannot fail."""
+    try:
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        os.close(devnull)
+    except (OSError, ValueError, AttributeError):
+        pass
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point of the ``missing-mass`` command.  Returns the exit status."""
     parser = build_parser()
@@ -965,7 +980,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         seed = getattr(args, "seed", None)
         if seed is not None and seed < 0:
             raise ValueError(f"--seed must be a non-negative integer, got {seed}")
-        return int(args.func(args))
+        status = int(args.func(args))
+        # Flush here, so that a reader that went away is noticed inside this
+        # block and not when the interpreter flushes at exit.
+        sys.stdout.flush()
+        return status
+    except BrokenPipeError:
+        # Nobody is reading any more (`missing-mass ... | head`): not an
+        # error of the input, so no message and not the status for bad input.
+        _discard_stdout()
+        return EXIT_PIPE
     except MissingMassError as exc:
         if getattr(args, "json", False):
             print(json.dumps({"error": str(exc), "type": type(exc).__name__}, indent=2))
