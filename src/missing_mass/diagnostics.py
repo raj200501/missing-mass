@@ -348,11 +348,11 @@ def _design(history: CaptureHistory, pairs: Sequence[PairDependence]) -> list[De
                 )
             )
     positive = sizes[sizes > 0]
-    if positive.size >= 2 and float(positive.max()) / float(positive.min()) > 3.0:
+    if positive.size >= 2 and float(np.max(positive)) / float(np.min(positive)) > 3.0:
         findings.append(
             DesignFinding(
                 "warning",
-                f"run sizes range from {int(positive.min())} to {int(positive.max())}; the "
+                f"run sizes range from {int(np.min(positive))} to {int(np.max(positive))}; the "
                 "frequency-count estimators (chao2, ice, jackknife) treat runs as replicates "
                 "and are no longer lower bounds when run sizes differ this much; prefer the "
                 "log-linear models, which have a parameter per run",
@@ -416,7 +416,7 @@ def _assumptions(
     untested = "with two runs neither homogeneity nor independence can be checked"
     no_overlap = k >= 2 and int(q[2:].sum()) == 0 and d > 0
     positive = sizes[sizes > 0]
-    unequal = positive.size >= 2 and float(positive.max()) / float(positive.min()) > 3.0
+    unequal = positive.size >= 2 and float(np.max(positive)) / float(np.min(positive)) > 3.0
     checks: list[AssumptionCheck] = []
 
     def add(method: str, applicable: bool, notes: list[str]) -> None:

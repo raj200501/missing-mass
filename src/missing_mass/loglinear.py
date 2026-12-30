@@ -250,11 +250,11 @@ def _check_model(model: LogLinearModel) -> LogLinearModel:
 
 
 def _no_overlap(history: CaptureHistory) -> bool:
-    return int(history.detections.max()) <= 1
+    return int(np.max(history.detections)) <= 1
 
 
 def _total_overlap(history: CaptureHistory) -> bool:
-    return int(history.detections.min()) == history.n_runs
+    return int(np.min(history.detections)) == history.n_runs
 
 
 # ------------------------------------------------------------------------- design
@@ -590,7 +590,7 @@ def average_models(
         return ModelAverage(chosen.n_hat, chosen.se, (chosen,), (1.0,), chosen, evaluated)
     usable.sort(key=lambda fit: (fit.criterion(crit), fit.model.name))
     values = np.array([fit.criterion(crit) for fit in usable], dtype=np.float64)
-    raw = np.exp(-0.5 * (values - values.min()))
+    raw = np.exp(-0.5 * (values - np.min(values)))
     weights = raw / raw.sum()
     estimates = np.array([fit.n_hat for fit in usable], dtype=np.float64)
     errors = np.array([fit.se for fit in usable], dtype=np.float64)

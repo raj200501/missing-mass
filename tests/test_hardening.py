@@ -1,0 +1,383 @@
+"""Degenerate, malformed and extreme inputs, end to end.
+
+Every command must either produce a result that says what is wrong with the
+input or fail with one clear message.  A traceback, a silent ``nan`` or a
+numpy warning is a defect.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import warnings
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+from missing_mass.api import bootstrap_estimate, estimate, estimate_all, forecast, should_stop
+from missing_mass.cli import main
+from missing_mass.core import InsufficientDataError
+from missing_mass.diagnostics import diagnose
+from missing_mass.estimators import ace, chao1, chao2, sample_coverage
+from missing_mass.history import ABUNDANCE_CAP, CaptureHistory
+
+
+@pytest.fixture(autouse=True)
+def _warnings_are_errors() -> Iterator[None]:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        yield
+
+
+def _ids(*values: object) -> list[dict[str, Any]]:
+    return [{"id": str(value)} for value in values]
+
+
+# Each case: file name -> lines (objects are serialised, strings written as they are).
+CASES: dict[str, dict[str, list[Any]]] = {
+    "one_empty_file": {"a.jsonl": []},
+    "all_runs_empty": {"a.jsonl": [], "b.jsonl": [], "c.jsonl": []},
+    "single_run_without_repeats": {"a.jsonl": _ids(*range(20))},
+    "single_run_with_repeats": {"a.jsonl": _ids(*range(20), *range(8), 0, 1)},
+    "one_entity_one_run": {"a.jsonl": _ids(1)},
+    "one_entity_three_runs": {"a.jsonl": _ids(1), "b.jsonl": _ids(1), "c.jsonl": _ids(1)},
+    "two_runs_zero_overlap": {"a.jsonl": _ids(*range(20)), "b.jsonl": _ids(*range(20, 45))},
+    "two_runs_total_overlap": {"a.jsonl": _ids(*range(20)), "b.jsonl": _ids(*range(20))},
+    "three_runs_zero_overlap": {
+        "a.jsonl": _ids(*range(20)),
+        "b.jsonl": _ids(*range(20, 45)),
+        "c.jsonl": _ids(*range(45, 60)),
+    },
+    "three_runs_total_overlap": {
+        "a.jsonl": _ids(*range(20)),
+        "b.jsonl": _ids(*range(20)),
+        "c.jsonl": _ids(*range(20)),
+    },
+    "one_empty_two_full": {
+        "a.jsonl": [],
+        "b.jsonl": _ids(*range(20)),
+        "c.jsonl": _ids(*range(10, 30)),
+    },
+    "two_empty_one_full": {"a.jsonl": [], "b.jsonl": [], "c.jsonl": _ids(*range(10, 30))},
+    "duplicates_inside_runs": {
+        "a.jsonl": _ids(*([1, 1, 1, 2, 3] * 5)),
+        "b.jsonl": _ids(*([1, 2, 2, 9] * 3)),
+        "c.jsonl": _ids(3, 3, 9, 10, 11),
+    },
+    "one_shared_entity": {
+        "a.jsonl": _ids(1, 2, 3),
+        "b.jsonl": _ids(1, 4, 5),
+        "c.jsonl": _ids(1, 6, 7),
+    },
+    "nested_runs": {
+        "a.jsonl": _ids(*range(5)),
+        "b.jsonl": _ids(*range(10)),
+        "c.jsonl": _ids(*range(20)),
+    },
+    "huge_counts": {
+        "a.jsonl": [{"id": "1", "count": 10**15}, {"id": "2", "count": 1}],
+        "b.jsonl": [{"id": "1", "count": 3}, {"id": "3", "count": 10**12}],
+        "c.jsonl": _ids(2, 3, 4),
+    },
+    "huge_costs": {
+        "a.jsonl": [{"run_cost": 1e300}, *_ids(*range(20))],
+        "b.jsonl": [{"run_cost": 1e300}, *_ids(*range(10, 30))],
+        "c.jsonl": [{"run_cost": 1e-300}, *_ids(*range(5, 25))],
+    },
+    "zero_costs": {
+        "a.jsonl": [{"run_cost": 0}, *_ids(*range(20))],
+        "b.jsonl": [{"run_cost": 0}, *_ids(*range(10, 30))],
+        "c.jsonl": [{"run_cost": 0}, *_ids(*range(5, 25))],
+    },
+    "malformed_records": {
+        "a.jsonl": [
+            '{"id": "1"',
+            "not json",
+            "[]",
+            "42",
+            '{"name": ""}',
+            '{"id": "ok1"}',
+            '{"id": "ok2", "count": -1}',
+            '{"id": "ok3", "count": 1.5}',
+            '{"id": "ok4", "count": "x"}',
+            "",
+            '{"id": "ok5", "url": 12}',
+            '{"run_cost": "free"}',
+            '{"run_cost": -3}',
+            '{"id": "ok6", "count": 1e400}',
+            '{"id": "ok7", "count": 99999999999999999999999999}',
+        ],
+        "b.jsonl": ['{"id": "ok1"}', '{"id": "ok6"}', '\ufeff{"id": "ok7"}', '{"id": "ok8"}\r'],
+        "c.jsonl": ['{"id": "ok1"}', '{"id": "ok8"}'],
+    },
+    "unusual_names": {
+        "a.jsonl": [
+            {"name": "Ünïcødé GmbH"},
+            {"name": "x" * 5000},
+            {"name": "!!!"},
+            {"name": "  "},
+            {"name": "A"},
+            {"name": "The"},
+            {"name": "Inc."},
+            {"name": "東京株式会社"},
+        ],
+        "b.jsonl": [
+            {"name": "unicode gmbh"},
+            {"name": "x" * 5000},
+            {"name": "Unicode"},
+            {"name": "東京 株式会社"},
+            {"name": "a"},
+        ],
+        "c.jsonl": [
+            {"name": "UNICODE"},
+            {"name": "x" * 4999 + "y"},
+            {"name": "\u0000"},
+            {"name": "Inc"},
+        ],
+    },
+    "thirteen_runs": {f"r{t:02d}.jsonl": _ids(*range(t, t + 15)) for t in range(13)},
+    "thirty_runs": {f"r{t:02d}.jsonl": _ids(*range(t, t + 15)) for t in range(30)},
+}
+
+COMMANDS: list[list[str]] = [
+    ["estimate"],
+    ["estimate", "--all"],
+    ["estimate", "--all", "--json"],
+    ["estimate", "--bootstrap", "20", "--seed", "1", "--json"],
+    ["estimate", "--method", "loglinear", "--json"],
+    ["estimate", "--method", "chao1", "--json"],
+    ["estimate", "--method", "ace"],
+    ["estimate", "--method", "schnabel", "--json"],
+    ["diagnose"],
+    ["diagnose", "--json"],
+    ["forecast"],
+    ["forecast", "--json", "--horizon", "3"],
+    ["forecast", "--method", "chao2", "--json"],
+    ["stop", "--rule", "recall", "--target-recall", "0.8", "--method", "chao2"],
+    ["stop", "--rule", "recall", "--target-recall", "0.8", "--method", "chao2", "--json"],
+    ["stop", "--rule", "cost", "--budget", "1", "--method", "chao2"],
+    ["stop", "--rule", "cost", "--budget", "1", "--point", "--method", "chao2", "--json"],
+    ["resolve"],
+    ["resolve", "--json", "--sensitivity"],
+]
+
+
+def _write(directory: Path, files: dict[str, list[Any]]) -> list[str]:
+    paths = []
+    for name, lines in files.items():
+        path = directory / name
+        text = "".join(
+            (line if isinstance(line, str) else json.dumps(line)) + "\n" for line in lines
+        )
+        path.write_text(text, encoding="utf-8")
+        paths.append(str(path))
+    return paths
+
+
+def _reject_constant(token: str) -> float:
+    raise ValueError(f"non-standard JSON constant {token}")
+
+
+@pytest.mark.parametrize("case", sorted(CASES))
+def test_every_command_handles_degenerate_input(
+    case: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    paths = _write(tmp_path, CASES[case])
+    for command in COMMANDS:
+        code = main([command[0], *paths, *command[1:]])
+        out, err = capsys.readouterr()
+        label = f"{case}: {' '.join(command)}"
+        assert code in (0, 2), label
+        assert "Traceback" not in out + err, label
+        if code == 2:
+            assert err.startswith("missing-mass:"), label
+            assert len(err.strip().splitlines()) == 1, label
+        if "--json" in command:
+            document = json.loads(out, parse_constant=_reject_constant)
+            assert isinstance(document, dict), label
+            assert ("error" in document) == (code == 2), label
+        else:
+            assert "nan" not in out.lower().split(), label
+            assert "nan%" not in out.lower(), label
+            assert "inf%" not in out.lower(), label
+
+
+# ------------------------------------------------------------------ huge counts
+
+
+def test_abundance_statistics_do_not_allocate_by_the_largest_count() -> None:
+    # Entity totals: 10**15 + 3, 2, 10**12 + 1, 1, 1, 2 -> f_1 = 2, f_2 = 2.
+    history = CaptureHistory.from_matrix(
+        [[10**15, 3, 0], [1, 0, 1], [0, 10**12, 1], [0, 0, 1], [1, 0, 0], [1, 1, 0]]
+    )
+    freq = history.abundance_freq
+    assert freq.size <= ABUNDANCE_CAP + 2
+    assert int(freq.sum()) == history.n_observed == 6
+    assert (int(freq[1]), int(freq[2])) == (2, 2)
+    assert int(freq[ABUNDANCE_CAP + 1]) == 2  # the two huge totals share the last cell
+
+    n = history.total_detections
+    assert n == 10**15 + 10**12 + 10
+    expected = 6 + ((n - 1) / n) * 2 * (2 - 1) / (2 * (2 + 1))
+    assert chao1(history).n_hat == pytest.approx(expected, rel=1e-12)
+    # ACE: every entity with a total above the cut-off counts once, whatever its total.
+    small = CaptureHistory.from_matrix(
+        [[50, 3, 0], [1, 0, 1], [0, 40, 1], [0, 0, 1], [1, 0, 0], [1, 1, 0]]
+    )
+    assert ace(history).n_hat == pytest.approx(ace(small).n_hat, rel=1e-9)
+    assert ace(history).se == pytest.approx(ace(small).se, rel=1e-6)
+    coverage = sample_coverage(history, form="abundance")
+    assert 0.0 <= coverage.estimate <= 1.0
+    assert math.isfinite(coverage.se)
+
+
+def test_pooling_of_large_totals_changes_no_estimate() -> None:
+    # Totals 1..5 and one above the cap: the frequency counts below the cap are untouched.
+    rows = [[1, 0], [1, 1], [2, 1], [2, 2], [3, 2], [ABUNDANCE_CAP, 7]]
+    history = CaptureHistory.from_matrix(rows)
+    freq = history.abundance_freq
+    assert [int(freq[j]) for j in range(1, 6)] == [1, 1, 1, 1, 1]
+    assert int(freq[ABUNDANCE_CAP + 1]) == 1
+    assert freq.size == ABUNDANCE_CAP + 2
+    # A history whose totals all stay below the cap keeps the plain frequency table.
+    plain = CaptureHistory.from_matrix([[1, 0], [1, 1], [2, 2]])
+    assert plain.abundance_freq.tolist() == [0, 1, 1, 0, 1]
+
+
+def test_ace_cutoff_is_limited_to_the_pooling_cap() -> None:
+    history = CaptureHistory.from_matrix([[ABUNDANCE_CAP + 500, 0], [1, 1], [1, 0], [2, 0], [0, 1]])
+    assert ace(history, cutoff=10**6).n_hat == pytest.approx(
+        ace(history, cutoff=ABUNDANCE_CAP).n_hat
+    )
+
+
+def test_totals_that_overflow_64_bits_are_refused() -> None:
+    with pytest.raises(ValueError, match="too large"):
+        CaptureHistory.from_matrix([[2**62, 2**62], [1, 0]])
+    with pytest.raises(ValueError, match="too large"):
+        CaptureHistory.from_matrix([[2**62, 2**61, 2**61]])
+    with pytest.raises(ValueError, match="too large"):
+        CaptureHistory.from_matrix(np.array([[2**63 + 5, 1]], dtype=np.uint64))
+    with pytest.raises(ValueError, match="too large"):
+        CaptureHistory.from_matrix([[1e300, 1.0]])
+    # Just below the limit is accepted and summed exactly.
+    history = CaptureHistory.from_matrix([[2**61, 2**60], [1, 0]])
+    assert history.total_detections == 2**61 + 2**60 + 1
+    assert history.n_observed == 2
+
+
+def test_matrices_that_are_not_whole_numbers_are_refused() -> None:
+    for bad in ([[0.5, 1.0]], [[math.nan, 1.0]], [[math.inf, 1.0]], [["a", "b"]]):
+        with pytest.raises(ValueError, match=r"whole numbers|integers"):
+            CaptureHistory.from_matrix(bad)
+    with pytest.raises(ValueError, match="non-negative"):
+        CaptureHistory.from_matrix([[-1, 2], [1, 1]])
+    # Integral floats and booleans are fine.
+    assert CaptureHistory.from_matrix([[1.0, 0.0], [2.0, 1.0]]).total_detections == 4
+    assert CaptureHistory.from_matrix(np.array([[True, False], [True, True]])).n_observed == 2
+
+
+# -------------------------------------------------------------------- bootstrap
+
+
+def test_bootstrap_with_unbounded_replicates_reports_an_unbounded_limit() -> None:
+    # Three runs that share a single entity: many replicates lose that entity,
+    # have no overlap at all and an unbounded estimate.
+    history = CaptureHistory.from_runs([["s", "a", "b"], ["s", "c", "d"], ["s", "e", "f"]])
+    result = bootstrap_estimate(history, chao2, n_boot=40, seed=1)
+    assert not math.isnan(result.ci_low)
+    assert not math.isnan(result.ci_high)
+    assert result.ci_low >= history.n_observed
+    assert result.ci_high >= result.n_hat
+    for method in ("auto", "chao2", "ice", "jackknife1", "loglinear"):
+        boot = estimate(history, method, bootstrap=30, seed=4)
+        assert not math.isnan(boot.ci_low), method
+        assert not math.isnan(boot.ci_high), method
+        assert boot.ci_low <= boot.n_hat <= boot.ci_high, method
+
+
+# --------------------------------------------------------------- Python API
+
+
+def _history(case: str) -> CaptureHistory:
+    runs = [
+        [str(line["id"]) for line in lines if isinstance(line, dict) and "id" in line]
+        for lines in CASES[case].values()
+    ]
+    return CaptureHistory.from_runs(runs)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "single_run_with_repeats",
+        "one_entity_three_runs",
+        "two_runs_zero_overlap",
+        "two_runs_total_overlap",
+        "three_runs_zero_overlap",
+        "three_runs_total_overlap",
+        "one_empty_two_full",
+        "two_empty_one_full",
+        "duplicates_inside_runs",
+        "one_shared_entity",
+        "nested_runs",
+        "thirteen_runs",
+    ],
+)
+def test_api_results_are_consistent_on_degenerate_input(case: str) -> None:
+    history = _history(case)
+    d = history.n_observed
+    for method, outcome in estimate_all(history).items():
+        if isinstance(outcome, str):
+            assert outcome, method  # the reason an estimator does not apply
+            continue
+        assert not math.isnan(outcome.n_hat), (case, method)
+        assert outcome.n_hat >= d - 1e-9 or method.startswith("jackknife"), (case, method)
+        assert not math.isnan(outcome.ci_low), (case, method)
+        assert not math.isnan(outcome.ci_high), (case, method)
+        assert outcome.ci_low <= outcome.ci_high, (case, method)
+        assert 0.0 <= outcome.recall_ci[0] <= outcome.recall_ci[1] <= 1.0, (case, method)
+    report = diagnose(history)
+    json.dumps(report.to_dict(), allow_nan=True)
+    if history.n_runs >= 2:
+        prediction = forecast(history)
+        assert all(value >= 0.0 and math.isfinite(value) for value in prediction.expected_new)
+        decision = should_stop(history, target_recall=0.9, method="chao2")
+        assert decision.stop in (True, False)
+
+
+def test_empty_input_raises_one_documented_error() -> None:
+    empty = CaptureHistory.from_runs([[], [], []])
+    assert empty.n_observed == 0
+    with pytest.raises(InsufficientDataError, match="entit"):
+        estimate(empty)
+    with pytest.raises(InsufficientDataError, match="entit"):
+        diagnose(empty)
+    for method, outcome in estimate_all(empty).items():
+        assert isinstance(outcome, str), method
+        assert outcome, method
+
+
+# ------------------------------------------------------------------ large input
+
+
+def test_several_hundred_thousand_detections_are_handled() -> None:
+    rng = np.random.default_rng(11)
+    n = 400_000
+    weights = rng.lognormal(0.0, 1.0, n)
+    probability = 1.0 - np.exp(-0.25 * weights / weights.mean())
+    runs = [np.flatnonzero(rng.random(n) < probability).tolist() for _ in range(4)]
+    total = sum(len(run) for run in runs)
+    assert total > 300_000
+    history = CaptureHistory.from_runs(runs)
+    result = estimate(history)
+    assert history.n_observed < result.n_hat
+    assert result.ci_low <= result.n_hat <= result.ci_high
+    # The world has 400 000 entities; an estimate within a factor of two is the
+    # sanity check here, the accuracy is measured by the simulation study.
+    assert 0.5 * n < result.n_hat < 2.0 * n
+    assert diagnose(history).heterogeneity.verdict in {"strong", "moderate", "weak", "none"}
+    assert forecast(history).expected_new[0] > 0.0

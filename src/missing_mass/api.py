@@ -188,6 +188,8 @@ def bootstrap_estimate(
     The returned estimate keeps the analytic point estimate, replaces the
     interval by the percentile interval of the replicates (never below the
     observed count), and reports the bootstrap standard deviation as ``se``.
+    The percentiles are order statistics rounded outwards, so an upper limit
+    is unbounded exactly when enough replicates have an unbounded estimate.
     """
     if n_boot < 20:
         raise ValueError("n_boot must be at least 20")
@@ -201,17 +203,25 @@ def bootstrap_estimate(
     for _ in range(n_boot):
         replicate = history.resample(rng, population)
         try:
-            values.append(estimator(replicate, level).n_hat)
+            value = estimator(replicate, level).n_hat
         except InsufficientDataError:
             failed += 1
+            continue
+        if math.isnan(value):
+            failed += 1
+        else:
+            values.append(value)
     if len(values) < max(20, n_boot // 2):
         return base.with_warnings(
             f"bootstrap skipped: the estimator failed on {failed} of {n_boot} replicates"
         )
     arr = np.asarray(values, dtype=np.float64)
     alpha = 1.0 - level
-    low = float(np.quantile(arr, alpha / 2.0))
-    high = float(np.quantile(arr, 1.0 - alpha / 2.0))
+    # Order statistics, not interpolated quantiles: a replicate without any
+    # overlap has an unbounded estimate, and interpolating between two infinite
+    # values is undefined.  Rounding outwards keeps the interval conservative.
+    low = float(np.quantile(arr, alpha / 2.0, method="lower"))
+    high = float(np.quantile(arr, 1.0 - alpha / 2.0, method="higher"))
     finite = arr[np.isfinite(arr)]
     se = float(finite.std(ddof=1)) if finite.size > 1 else math.nan
     d = float(history.n_observed)
@@ -335,8 +345,11 @@ def estimate_all(
     either its :class:`Estimate` or the reason it could not be computed.
     """
     history = as_history(runs)
+    names = tuple(methods) if methods is not None else METHODS
+    if history.n_observed == 0:
+        return dict.fromkeys(names, "the runs returned no entities")
     out: dict[str, Estimate | str] = {}
-    for name in methods if methods is not None else METHODS:
+    for name in names:
         try:
             out[name] = _point_estimator(name, {})(history, level)
         except InsufficientDataError as exc:

@@ -18,10 +18,18 @@ from numpy.typing import NDArray
 
 from missing_mass.core import IntArray
 
-__all__ = ["MAX_PATTERN_RUNS", "CaptureHistory"]
+__all__ = ["ABUNDANCE_CAP", "MAX_PATTERN_RUNS", "CaptureHistory"]
 
 #: Capture-pattern tables have ``2**k`` cells; refuse to build them beyond this.
 MAX_PATTERN_RUNS = 20
+
+#: Entities returned more often than this share the last cell of
+#: :attr:`CaptureHistory.abundance_freq`.
+ABUNDANCE_CAP = 1000
+
+# Counts are 64-bit integers; a grand total below this bound cannot overflow in
+# any of the sums taken over the matrix.
+_MAX_TOTAL = 2**62
 
 
 @dataclass(frozen=True, eq=False)
@@ -54,8 +62,12 @@ class CaptureHistory:
         if not np.issubdtype(counts.dtype, np.integer):
             raise ValueError("counts must be an integer array")
         counts = np.ascontiguousarray(counts, dtype=np.int64)
-        if counts.size and int(counts.min()) < 0:
+        if counts.size and int(np.min(counts)) < 0:
             raise ValueError("counts must be non-negative")
+        if counts.size and float(counts.sum(dtype=np.float64)) >= _MAX_TOTAL:
+            raise ValueError(
+                "counts are too large: the total number of detections must stay below 2**62"
+            )
         if counts.shape[0] and counts.shape[1] and not bool(np.all(counts.sum(axis=1) > 0)):
             raise ValueError("every entity must be detected by at least one run")
         if counts.shape[1] == 0 and counts.shape[0] > 0:
@@ -119,12 +131,29 @@ class CaptureHistory:
         """Build a history from an entity-by-run count (or 0/1) matrix.
 
         All-zero rows are dropped, since an undetected entity is unobserved.
+        Counts must be whole numbers; a matrix of floats is accepted only if
+        every value is a finite integer.
         """
         arr = np.asarray(matrix)
         if arr.ndim != 2:
             raise ValueError("matrix must be 2-D (entities x runs)")
-        arr = arr.astype(np.int64)
-        arr = arr[arr.sum(axis=1) > 0] if arr.shape[1] else arr[:0]
+        if np.issubdtype(arr.dtype, np.floating):
+            if not bool(np.all(np.isfinite(arr))) or not bool(np.all(arr == np.floor(arr))):
+                raise ValueError("matrix entries must be finite whole numbers")
+            if arr.size and float(np.abs(arr).max()) >= _MAX_TOTAL:
+                raise ValueError(
+                    "counts are too large: the total number of detections must stay below 2**62"
+                )
+        elif not (np.issubdtype(arr.dtype, np.integer) or arr.dtype == np.bool_):
+            raise ValueError("matrix entries must be integers")
+        try:
+            arr = arr.astype(np.int64, casting="unsafe" if arr.dtype.kind in "fb" else "safe")
+        except TypeError:
+            raise ValueError(
+                "counts are too large: the total number of detections must stay below 2**62"
+            ) from None
+        # Any non-zero entry keeps the row; summing the row could overflow.
+        arr = arr[(arr != 0).any(axis=1)] if arr.shape[1] else arr[:0]
         k = arr.shape[1]
         ids = tuple(f"e{i + 1}" for i in range(arr.shape[0]))
         names = tuple(run_ids) if run_ids is not None else tuple(f"run{t + 1}" for t in range(k))
@@ -208,7 +237,7 @@ class CaptureHistory:
     @property
     def has_multiplicity(self) -> bool:
         """True when some run returned some entity more than once."""
-        return bool(self.counts.size) and int(self.counts.max()) > 1
+        return bool(self.counts.size) and int(np.max(self.counts)) > 1
 
     # ---------------------------------------------------- frequency of frequencies
 
@@ -227,9 +256,16 @@ class CaptureHistory:
 
         Index 0 is always 0.  The array is at least two entries long past the
         origin so that ``f_1`` and ``f_2`` can always be read.
+
+        Entities returned more than :data:`ABUNDANCE_CAP` times are counted
+        together in the last cell, index ``ABUNDANCE_CAP + 1``, so the length
+        of the array does not grow with the largest count.  No estimator
+        distinguishes between totals above its rare-count cut-off, and pooling
+        cells that enter an estimate in the same way leaves its multinomial
+        variance unchanged, so nothing is lost.
         """
-        top = int(self.abundances.max()) if self.n_observed else 0
-        return np.bincount(self.abundances, minlength=max(top, 2) + 1).astype(np.int64)
+        pooled = np.minimum(self.abundances, ABUNDANCE_CAP + 1)
+        return np.bincount(pooled, minlength=3).astype(np.int64)
 
     # ------------------------------------------------------- sequential statistics
 
@@ -289,7 +325,7 @@ class CaptureHistory:
     def overlap_matrix(self) -> IntArray:
         """``k x k`` matrix of pairwise overlaps (run sizes on the diagonal)."""
         inc = self.incidence.astype(np.int64)
-        return (inc.T @ inc).astype(np.int64)
+        return np.asarray(inc.T @ inc, dtype=np.int64)
 
     # ------------------------------------------------------------ transformations
 

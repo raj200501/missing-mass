@@ -33,7 +33,7 @@ from missing_mass.core import (
     multinomial_delta_variance,
     normal_quantile,
 )
-from missing_mass.history import CaptureHistory
+from missing_mass.history import ABUNDANCE_CAP, CaptureHistory
 
 __all__ = [
     "Coverage",
@@ -718,6 +718,9 @@ def ace(history: CaptureHistory, level: float = 0.95, cutoff: int = DEFAULT_CUTO
             "ace needs repeated detections: every entity was returned exactly once"
         )
     freq = history.abundance_freq[1:].astype(np.float64)
+    # Totals above ABUNDANCE_CAP share one cell of the frequency table, so the
+    # rare group cannot reach beyond it.
+    cutoff = min(cutoff, ABUNDANCE_CAP)
     return _coverage_estimate(
         history, freq, cutoff, float(history.total_detections - 1), 1.0, False, level, "ace", chao1
     )

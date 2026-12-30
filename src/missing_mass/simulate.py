@@ -373,7 +373,7 @@ def solve_efforts(weights: FloatArray, targets: Sequence[float] | FloatArray) ->
     reachable = float(np.count_nonzero(w)) / w.size
     if bool(np.any(m >= reachable)):
         raise SimulationError(
-            f"mean detection {float(m.max()):g} is unreachable: only a share {reachable:g} of "
+            f"mean detection {float(np.max(m)):g} is unreachable: only a share {reachable:g} of "
             "the entities has a positive discoverability; reduce sigma or zipf_exponent"
         )
 
@@ -810,7 +810,7 @@ def _draw_discoverability(config: WorldConfig, rng: np.random.Generator) -> Floa
             log_w = -config.zipf_exponent * np.log(ranks)
         else:
             return np.ones(n, dtype=np.float64)
-        weights: FloatArray = np.exp(log_w - log_w.max())
+        weights: FloatArray = np.exp(log_w - np.max(log_w))
         weights /= weights.mean()
     if not bool(np.all(np.isfinite(weights))):
         raise SimulationError(
@@ -886,7 +886,7 @@ def _simulate(config: WorldConfig, rng: np.random.Generator) -> World:
         prob: FloatArray = -np.expm1(-np.multiply.outer(weights, efforts))
     if config.rho > 0.0:
         _, group_index = np.unique(np.asarray(config.run_groups), return_inverse=True)
-        shared = rng.standard_normal((n, int(group_index.max()) + 1))
+        shared = rng.standard_normal((n, int(np.max(group_index)) + 1))
         latent = math.sqrt(config.rho) * shared[:, group_index.ravel()]
         latent += math.sqrt(1.0 - config.rho) * rng.standard_normal((n, k))
         uniform: FloatArray = np.asarray(special.ndtr(latent), dtype=np.float64)

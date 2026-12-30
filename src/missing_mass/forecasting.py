@@ -465,8 +465,8 @@ def forecast_yield(
     if next_size is not None:
         ratio = min(_checked_number(next_size, "next_size") / mean_size, _MAX_RATIO)
     sizes = history.run_sizes
-    smallest = int(sizes.min())
-    if smallest == 0 or int(sizes.max()) > _RUN_SIZE_SPREAD * smallest:
+    smallest = int(np.min(sizes))
+    if smallest == 0 or int(np.max(sizes)) > _RUN_SIZE_SPREAD * smallest:
         notes.append(
             "past run sizes differ by more than a factor of "
             f"{_RUN_SIZE_SPREAD:g}; the forecast treats the runs as exchangeable and refers "

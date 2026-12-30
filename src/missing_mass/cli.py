@@ -231,10 +231,10 @@ def _diagnostics_lines(report: Diagnostics) -> list[str]:
             label = f"{pair.run_a[:15]} ~ {pair.run_b[:15]}"
             odds = "n/a" if math.isnan(pair.log_odds) else f"{pair.log_odds:+.2f}"
             p_adj = "n/a" if math.isnan(pair.p_adjusted) else f"{pair.p_adjusted:.3g}"
+            jaccard = "n/a" if math.isnan(pair.jaccard) else f"{pair.jaccard:.2f}"
             verdict = "dependent" if pair.flagged else "-"
             lines.append(
-                f"  {label:<34}{pair.overlap:>8}{pair.jaccard:>9.2f}{odds:>10}{p_adj:>10}"
-                f"  {verdict}"
+                f"  {label:<34}{pair.overlap:>8}{jaccard:>9}{odds:>10}{p_adj:>10}  {verdict}"
             )
     lines.append("")
     lines.append("estimator assumptions on this input")

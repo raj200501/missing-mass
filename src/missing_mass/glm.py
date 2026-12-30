@@ -179,7 +179,7 @@ def _triangular_ok(r: FloatArray, n: int) -> bool:
     diag = np.abs(np.diag(r))
     if not bool(np.all(np.isfinite(diag))):
         return False
-    return bool(diag.min() > diag.max() * n * float(np.finfo(np.float64).eps))
+    return bool(np.min(diag) > np.max(diag) * n * float(np.finfo(np.float64).eps))
 
 
 def _weighted_least_squares(

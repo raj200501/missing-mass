@@ -64,3 +64,7 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# A numerical warning anywhere, or any warning attributed to this package, is a
+# defect and fails the test.  Deprecations that third-party libraries trigger
+# in each other are not ours to fix and stay warnings.
+filterwarnings = ["error::RuntimeWarning", "error:::missing_mass"]
