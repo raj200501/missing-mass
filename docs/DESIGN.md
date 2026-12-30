@@ -688,6 +688,12 @@ full run.
   the process killed by the operating system, which reports nothing about
   the cause. `--entities` times `--runs` is limited to 10,000,000 (about
   2 GB); the message names both options.
+* Text output is folded at 88 characters. A code block on a repository page
+  does not wrap, so the long lines of `estimate`, `stop` and `forecast` shown
+  in the README were cut off there, the sentence about the discoverable
+  universe among them. The commands now break such lines at spaces and
+  indent the continuation; the table of `stop` lost a few blanks. JSON output
+  is unchanged.
 * Option values are checked where a slip is likely. `--threshold` is a
   similarity between 0 and 1; the Python API reads a larger value as "no
   fuzzy merging", but on the command line `--threshold 90` is far more likely

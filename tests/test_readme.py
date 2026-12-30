@@ -51,6 +51,19 @@ def test_every_table_with_measurements_is_generated() -> None:
     assert not [line for line in hand_written if re.search(r"\d\s*%|\d\.\d", line)]
 
 
+def test_code_blocks_fit_the_width_of_a_repository_page() -> None:
+    # A code block does not wrap on a repository page: what is wider than
+    # about 88 characters is cut off there.
+    inside = False
+    wide = []
+    for number, line in enumerate(README.read_text(encoding="utf-8").splitlines(), start=1):
+        if line.startswith("```"):
+            inside = not inside
+        elif inside and len(line) > 88:
+            wide.append((number, len(line)))
+    assert not wide
+
+
 def test_python_snippets_run(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(ROOT)
     snippets = _blocks("python")

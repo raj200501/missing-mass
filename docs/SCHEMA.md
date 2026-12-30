@@ -339,6 +339,9 @@ error.
 ## Output
 
 Every command prints text by default and one JSON document with `--json`.
+The text is for reading: a line that would be wider than 88 characters is
+folded at spaces to at most 80 and continued on indented lines. Programs
+should read the JSON.
 Numbers that are not finite (an unbounded upper limit, an undefined standard
 error) are `null` in JSON. On failure the exit status is 2, the message goes to
 standard error, and with `--json` standard output holds

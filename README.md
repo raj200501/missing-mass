@@ -32,13 +32,13 @@ over entities known, is 100% by construction.
 ## How it works
 
 ```
- pass1.jsonl -+                        entity    p1 p2 p3 p4
- pass2.jsonl -+-> entity resolution -> acme       1  1  0  1 -> estimators -> N with interval
- pass3.jsonl -+   (domain, name,       globex     0  1  0  0    recall = found / N
- pass4.jsonl -+    fuzzy matching,     initech    1  0  0  0
-                   merge log)          ...                   -> diagnostics
-                                       capture history       -> forecast of the next pass
-                                                             -> stop or continue
+pass1.jsonl -+
+pass2.jsonl -+-> entity resolution -> capture history -> estimators
+pass3.jsonl -+   (domain, name,       entity  p1 p2 p3    |-> N with interval,
+pass4.jsonl -+    fuzzy matching,     acme     1  1  0    |   recall = found / N
+                  merge log)          globex   0  1  0    |-> diagnostics
+                                      initech  1  0  0    |-> yield forecast
+                                                          |-> stop or continue
 ```
 
 1. **Entity resolution** decides which records in different passes are the
@@ -91,14 +91,17 @@ missing-mass estimate examples/runs/pass*.jsonl
   pass3                        108      46           62       2.5
   pass4                        114      37           77       2.5
 
-method: loglinear (selected by auto), weighted average of 23 models (best: heterogeneity+pair(0,1)+pair(1,3))
+method: loglinear (selected by auto), weighted average of 23 models (best:
+    heterogeneity+pair(0,1)+pair(1,3))
   estimated total N    433.7   (se 72.7)
   95% interval for N   [332.6, 630.0]   (log)
   estimated unseen     208.7
   estimated recall     51.9%   95% interval [35.7%, 67.7%]
   naive recall         100.0%   (found / union of all runs, by construction)
 
-Recall is relative to the discoverable universe of these runs: the entities that a pass of this kind can return. Entities that no pass can ever reach are invisible to every estimator and are not counted.
+Recall is relative to the discoverable universe of these runs: the entities that
+    a pass of this kind can return. Entities that no pass can ever reach are
+    invisible to every estimator and are not counted.
 ```
 <!-- end -->
 
@@ -112,14 +115,18 @@ missing-mass stop examples/runs/pass*.jsonl --rule recall --target-recall 0.8
 <!-- begin: run: missing-mass stop examples/runs/pass*.jsonl --rule recall --target-recall 0.8 -->
 ```text
 4 runs, 225 distinct entities after resolution
-rule: recall; estimator auto; total error probability 0.05 spread over the looks (schedule basel)
-  after run   found         N   recall  recall >=  new next  cost/new  cum. cost  decision
-          3     188     585.5    32.1%      15.1%      24.5     0.102        7.5  continue
-          4     225     433.7    51.9%      32.2%      20.5     0.122         10  continue
+rule: recall; estimator auto; total error probability 0.05 spread over the looks
+    (schedule basel)
+  after run  found        N  recall  recall >= new next cost/new cum. cost  decision
+          3    188    585.5   32.1%      15.1%     24.5    0.102       7.5  continue
+          4    225    433.7   51.9%      32.2%     20.5    0.122        10  continue
 
-CONTINUE after run 4: the lower bound for recall at confidence 0.992401 is 0.3217, below the target 0.8
+CONTINUE after run 4: the lower bound for recall at confidence 0.992401 is
+    0.3217, below the target 0.8
 
-Recall is relative to the discoverable universe of these runs: the entities that a pass of this kind can return. Entities that no pass can ever reach are invisible to every estimator and are not counted.
+Recall is relative to the discoverable universe of these runs: the entities that
+    a pass of this kind can return. Entities that no pass can ever reach are
+    invisible to every estimator and are not counted.
 ```
 <!-- end -->
 
@@ -138,10 +145,13 @@ yield forecast for the next 3 run(s) after 4 runs and 225 entities (method gauss
       +2           15.2         35.7
       +3           11.2         47.0
 
-next run: 20.5 new entities expected (se 2.3); lower bound 20.5, Good-Turing upper bound 27.8
+next run: 20.5 new entities expected (se 2.3); lower bound 20.5, Good-Turing
+    upper bound 27.8
   95% prediction interval for the number actually returned: 11 to 31
   cost of the next run 2.5: 0.122 per expected new entity (95% interval 0.098 to 0.151)
-valid range: the point forecast is reliable up to 4 run(s) ahead; it assumes future runs differ from the past ones as the past ones differ from each other
+valid range: the point forecast is reliable up to 4 run(s) ahead; it assumes
+    future runs differ from the past ones as the past ones differ from each
+    other
 ```
 <!-- end -->
 

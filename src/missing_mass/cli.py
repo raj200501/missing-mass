@@ -7,6 +7,7 @@ import json
 import math
 import os
 import sys
+import textwrap
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -128,6 +129,33 @@ def _load(args: argparse.Namespace) -> tuple[LoadResult, Resolution]:
     return loaded, resolve(loaded.runs, config)
 
 
+#: A line of text output wider than ``_WIDTH`` is folded to ``_FOLDED_WIDTH``.
+#: 88 characters is about what a code block on a repository page shows before
+#: it cuts a line off; folded lines keep to a terminal's 80.
+_WIDTH = 88
+_FOLDED_WIDTH = 80
+
+
+def _fold(line: str) -> list[str]:
+    """``line`` as it is, or broken at spaces when it is wider than ``_WIDTH``."""
+    if len(line) <= _WIDTH:
+        return [line]
+    indent = len(line) - len(line.lstrip(" "))
+    return textwrap.wrap(
+        line,
+        width=_FOLDED_WIDTH,
+        subsequent_indent=" " * (indent + 4),
+        break_long_words=False,
+        break_on_hyphens=False,
+    )
+
+
+def _say(text: str = "") -> None:
+    """Print text output for a reader; lines wider than ``_WIDTH`` are folded."""
+    for line in text.split("\n"):
+        print("\n".join(_fold(line)))
+
+
 def _input_summary(loaded: LoadResult, resolution: Resolution) -> dict[str, Any]:
     summary: dict[str, Any] = dict(resolution.history.summary())
     summary["records"] = loaded.n_records
@@ -225,17 +253,17 @@ def _cmd_estimate(args: argparse.Namespace) -> int:
             }
         _dump(payload)
         return EXIT_OK
-    print("\n".join(_input_lines(loaded, history)))
-    print("\n".join(_runs_table(history)))
-    print()
-    print("\n".join(_estimate_lines(result)))
+    _say("\n".join(_input_lines(loaded, history)))
+    _say("\n".join(_runs_table(history)))
+    _say()
+    _say("\n".join(_estimate_lines(result)))
     if args.all:
-        print()
-        print("\n".join(_comparison_lines(history, args.level)))
-    print()
-    print(RECALL_NOTE)
+        _say()
+        _say("\n".join(_comparison_lines(history, args.level)))
+    _say()
+    _say(RECALL_NOTE)
     for warning in result.warnings:
-        print(f"warning: {warning}")
+        _say(f"warning: {warning}")
     return EXIT_OK
 
 
@@ -307,8 +335,8 @@ def _cmd_diagnose(args: argparse.Namespace) -> int:
         _dump({"input": _input_summary(loaded, resolution), "diagnostics": report.to_dict()})
         return EXIT_OK
     if loaded.n_skipped:
-        print(f"skipped {loaded.n_skipped} malformed record(s); use --strict to fail instead")
-    print("\n".join(_diagnostics_lines(report)))
+        _say(f"skipped {loaded.n_skipped} malformed record(s); use --strict to fail instead")
+    _say("\n".join(_diagnostics_lines(report)))
     return EXIT_OK
 
 
@@ -365,8 +393,8 @@ def _cmd_forecast(args: argparse.Namespace) -> int:
     if args.json:
         _dump({"input": _input_summary(loaded, resolution), "forecast": result.to_dict()})
         return EXIT_OK
-    print("\n".join(_input_lines(loaded, history)))
-    print("\n".join(_forecast_lines(history, result)))
+    _say("\n".join(_input_lines(loaded, history)))
+    _say("\n".join(_forecast_lines(history, result)))
     return EXIT_OK
 
 
@@ -425,16 +453,16 @@ def _stop_lines(decision: StopDecision, method: str) -> list[str]:
         )
     lines = [f"rule: {decision.rule}; estimator {method}; {control}"]
     lines.append(
-        f"  {'after run':>9}{'found':>8}{'N':>10}{'recall':>9}{'recall >=':>11}"
-        f"{'new next':>10}{'cost/new':>10}{'cum. cost':>11}  decision"
+        f"  {'after run':>9}{'found':>7}{'N':>9}{'recall':>8}{'recall >=':>11}"
+        f"{'new next':>9}{'cost/new':>9}{'cum. cost':>10}  decision"
     )
     for look in decision.looks:
         verdict = "STOP" if look.stop else "continue"
         lines.append(
-            f"  {look.run_index:>9}{look.n_observed:>8}{_fmt(look.n_hat):>10}"
-            f"{_pct(look.recall_hat):>9}{_pct(look.recall_lower):>11}"
-            f"{_fmt(look.expected_new):>10}{_fmt(look.cost_per_new, 3):>10}"
-            f"{look.cumulative_cost:>11g}  {verdict}"
+            f"  {look.run_index:>9}{look.n_observed:>7}{_fmt(look.n_hat):>9}"
+            f"{_pct(look.recall_hat):>8}{_pct(look.recall_lower):>11}"
+            f"{_fmt(look.expected_new):>9}{_fmt(look.cost_per_new, 3):>9}"
+            f"{look.cumulative_cost:>10g}  {verdict}"
         )
     lines.append("")
     word = "stop" if decision.stop else "continue"
@@ -463,11 +491,11 @@ def _cmd_stop(args: argparse.Namespace) -> int:
     if args.json:
         _dump({"input": _input_summary(loaded, resolution), "decision": decision.to_dict()})
         return status
-    print("\n".join(_input_lines(loaded, history)))
-    print("\n".join(_stop_lines(decision, args.method)))
+    _say("\n".join(_input_lines(loaded, history)))
+    _say("\n".join(_stop_lines(decision, args.method)))
     if args.rule == "recall":
-        print()
-        print(RECALL_NOTE)
+        _say()
+        _say(RECALL_NOTE)
     return status
 
 
@@ -566,21 +594,21 @@ def _cmd_resolve(args: argparse.Namespace) -> int:
         _dump(payload)
         return EXIT_OK
     if loaded.n_skipped:
-        print(f"skipped {loaded.n_skipped} malformed record(s); use --strict to fail instead")
-    print("\n".join(_resolve_lines(resolution, args.limit)))
+        _say(f"skipped {loaded.n_skipped} malformed record(s); use --strict to fail instead")
+    _say("\n".join(_resolve_lines(resolution, args.limit)))
     for key in args.explain or ():
-        print()
+        _say()
         try:
-            print("\n".join(resolution.explain(key)))
+            _say("\n".join(resolution.explain(key)))
         except KeyError:
             raise ValueError(
                 f"unknown entity key {key!r}; keys are listed in the first column"
             ) from None
     if args.sensitivity:
-        print()
-        print("\n".join(_sensitivity_lines(resolution, loaded.runs, args.level)))
+        _say()
+        _say("\n".join(_sensitivity_lines(resolution, loaded.runs, args.level)))
     if args.output:
-        print()
+        _say()
         print(f"wrote the resolved runs to {args.output}")
     return EXIT_OK
 
@@ -673,7 +701,7 @@ def _cmd_simulate(args: argparse.Namespace) -> int:
     if args.json:
         _dump(truth)
         return EXIT_OK
-    print(
+    _say(
         f"simulated world: {world.n_entities} entities, {world.n_runs} runs; "
         f"{world.n_found} found by at least one run (true recall {_pct(truth['true_recall'])})"
     )

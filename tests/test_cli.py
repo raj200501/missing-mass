@@ -482,3 +482,30 @@ def test_strict_option_on_every_command_that_reads_runs(
         captured = capsys.readouterr()
         if command[0] in ("estimate", "resolve"):
             assert "skipped 8 malformed record(s)" in captured.out, command
+
+
+def test_text_output_is_at_most_88_columns_wide(capsys: pytest.CaptureFixture[str]) -> None:
+    # Wider lines are cut off in a code block on a repository page and wrap
+    # badly in a terminal; long sentences are folded, tables are narrower.
+    commands = [
+        ["estimate"],
+        ["estimate", "--all"],
+        ["diagnose"],
+        ["forecast", "--horizon", "3"],
+        ["forecast", "--horizon", "9", "--allow-long-horizon"],
+        ["stop", "--rule", "recall", "--target-recall", "0.8"],
+        ["stop", "--rule", "recall", "--target-recall", "0.3"],
+        ["stop", "--rule", "cost", "--budget", "0.1"],
+        ["stop", "--rule", "cost", "--budget", "0.1", "--point"],
+        ["resolve"],
+        ["resolve", "--sensitivity"],
+    ]
+    for command in commands:
+        assert main([*command, *EXAMPLES]) in (0, 1), command
+        lines = capsys.readouterr().out.splitlines()
+        assert lines, command
+        assert max(len(line) for line in lines) <= 88, command
+    # Folding breaks at spaces only and keeps every word.
+    assert main(["estimate", *EXAMPLES]) == 0
+    folded = " ".join(capsys.readouterr().out.split())
+    assert "Entities that no pass can ever reach are invisible to every estimator" in folded
