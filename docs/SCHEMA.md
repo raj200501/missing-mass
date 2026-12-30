@@ -101,7 +101,7 @@ All fields are optional, but **at least one of `id`, `name` and `url` (or
 | `location` | string            | Free-text location, used to tell apart entities that share a name. Never sufficient as an identifier on its own. |
 | `count`    | positive integer  | How many times the run returned this entity (for example the number of retrieved documents that mention it). Default 1. An integral float such as `3.0` is accepted. The largest accepted value is `2**63 - 1`. |
 | `run`      | string or integer | Run id. Required on every record in the long layout; integers are converted to strings. |
-| `run_cost` | number ≥ 0        | Cost of the run this record belongs to; see below. |
+| `run_cost` | number >= 0       | Cost of the run this record belongs to; see below. |
 
 Text values are stripped of surrounding whitespace; a string that is empty
 after stripping is treated as absent, and so is `null`. **Unknown fields are

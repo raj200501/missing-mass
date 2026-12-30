@@ -84,6 +84,7 @@ def test_commands_in_the_readme_exist() -> None:
         "estimate",
         "diagnose",
         "forecast",
+        "report",
         "stop",
         "resolve",
         "simulate",

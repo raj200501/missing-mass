@@ -28,6 +28,7 @@ missing-mass diagnose examples/runs/pass*.jsonl
 missing-mass forecast examples/runs/pass*.jsonl --horizon 3
 missing-mass stop examples/runs/pass*.jsonl --rule recall --target-recall 0.8
 missing-mass resolve examples/runs/pass*.jsonl --sensitivity
+missing-mass report examples/runs/pass*.jsonl
 ```
 
 ## `demo.py`

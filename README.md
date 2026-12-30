@@ -178,7 +178,7 @@ Other commands: `missing-mass diagnose` (heterogeneity, dependent passes,
 violated assumptions, run-design findings), `missing-mass resolve` (entity
 resolution with a merge log and a sensitivity report over merge thresholds),
 `missing-mass simulate` (worlds with a known answer), `missing-mass bench`
-(the studies below). The commands that print results take `--json`.
+(the studies below). Every command except `report` and `bench` takes `--json`.
 
 `missing-mass report` writes the same numbers as one static HTML file: the
 accumulation curve (distinct entities found after each pass), the estimated
