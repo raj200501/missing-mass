@@ -258,6 +258,34 @@ def test_an_output_file_never_replaces_an_input_file(
     assert Path(paths[0]).read_bytes() == before
 
 
+def test_option_values_outside_their_range_are_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    paths = _write(tmp_path, {"a.jsonl": _ids(*range(20)), "b.jsonl": _ids(*range(10, 30))})
+    report = ["-o", str(tmp_path / "r.html")]
+    cases = [
+        (["estimate", *paths, "--threshold", "90"], "--threshold is a similarity between 0 and 1"),
+        (["report", *paths, *report, "--threshold", "1.5"], "--threshold is a similarity"),
+        (["resolve", *paths, "--threshold", "2"], "--threshold is a similarity"),
+        (
+            ["stop", *paths, "--rule", "recall", "--target-recall", "0.8", "--threshold", "1.01"],
+            "--threshold is a similarity",
+        ),
+        (["estimate", *paths, "--bootstrap", "-3"], "--bootstrap takes 0"),
+        (["estimate", *paths, "--bootstrap", "5"], "--bootstrap takes 0"),
+    ]
+    for arguments, message in cases:
+        assert main(arguments) == 2, arguments
+        err = capsys.readouterr().err
+        assert message in err, arguments
+        assert len(err.strip().splitlines()) == 1, arguments
+    assert not (tmp_path / "r.html").exists()
+    # The ends of the ranges are accepted.
+    assert main(["estimate", *paths, "--threshold", "1"]) == 0
+    assert main(["estimate", *paths, "--bootstrap", "0"]) == 0
+    assert main(["estimate", *paths, "--bootstrap", "20", "--method", "chapman"]) == 0
+
+
 # ------------------------------------------------------------------ huge counts
 
 

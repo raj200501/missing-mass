@@ -631,6 +631,12 @@ full run.
   path that names one of the inputs (directly, by another spelling or through
   a link) is refused before anything is read or written. Found by trying it:
   the report replaced the first run file with HTML.
+* Option values are checked where a slip is likely. `--threshold` is a
+  similarity between 0 and 1; the Python API reads a larger value as "no
+  fuzzy merging", but on the command line `--threshold 90` is far more likely
+  to be 0.90 mistyped than a request to merge nothing, so it is refused and
+  `--no-fuzzy` is the way to switch fuzzy matching off. `--bootstrap` takes 0
+  or at least 20 replicates and says so in terms of the option.
 * Every measured number in the README sits in a block that
   `tools/sync_readme.py` copies from command output or from the committed
   benchmark reports, and a test fails when a block is stale. Sentences that

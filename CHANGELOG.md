@@ -55,7 +55,8 @@ All notable changes to this project are documented here. The format follows
 - `tools/sync_readme.py`, which copies command output and benchmark tables
   into the README; a test fails when the README is stale.
 - `report -o` and `resolve --output` refuse to write over one of their input
-  files.
+  files; `--threshold` above 1 and `--bootstrap` between 1 and 19 are refused
+  with a message that names the option.
 - `missing-mass report`: a static HTML report in one file (no script, no
   external resource) with the species-accumulation curve, the estimate and
   its interval, the yield forecast and the tables behind them.

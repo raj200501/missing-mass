@@ -79,7 +79,8 @@ def _add_input_options(parser: argparse.ArgumentParser) -> None:
         "--threshold",
         type=float,
         default=0.90,
-        help="name-similarity threshold for merging near-duplicate entities (default 0.90)",
+        help="name-similarity threshold between 0 and 1 for merging near-duplicate entities "
+        "(default 0.90)",
     )
     parser.add_argument(
         "--no-fuzzy", action="store_true", help="merge on exact canonical keys only"
@@ -100,6 +101,13 @@ def _refuse_overwrite(output: str, inputs: Sequence[str]) -> None:
 
 
 def _load(args: argparse.Namespace) -> tuple[LoadResult, Resolution]:
+    if args.threshold > 1.0:
+        # The Python API reads a value above 1 as "no fuzzy merging"; on the
+        # command line that is far more likely to be 90 typed for 0.90.
+        raise ValueError(
+            f"--threshold is a similarity between 0 and 1, got {args.threshold:g}; "
+            "use --no-fuzzy to switch fuzzy matching off"
+        )
     loaded = load_runs(args.paths, layout=args.layout, adapter=args.adapter, strict=args.strict)
     config = ResolutionConfig(threshold=args.threshold, fuzzy=not args.no_fuzzy)
     return loaded, resolve(loaded.runs, config)
@@ -179,6 +187,11 @@ def _comparison_lines(history: CaptureHistory, level: float) -> list[str]:
 
 
 def _cmd_estimate(args: argparse.Namespace) -> int:
+    if args.bootstrap < 0 or 0 < args.bootstrap < 20:
+        raise ValueError(
+            f"--bootstrap takes 0 (analytic interval) or at least 20 replicates, "
+            f"got {args.bootstrap}"
+        )
     loaded, resolution = _load(args)
     history = resolution.history
     result = estimate(
